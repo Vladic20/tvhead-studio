@@ -226,3 +226,25 @@ dialog#playDlg { max-width: min(96vw, 1100px); border: var(--line) solid var(--i
 #playVid { width: 100%; max-height: 78vh; background: #000; border-radius: 8px; } #playVid.tall { width: auto; height: 74vh; margin: 0 auto; display: block; }
 .dlg.play .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .dlg.play .row b { margin-right: auto; }
 .notice { border: var(--line) solid var(--accent); background: #fff6ee; border-radius: 12px; padding: 10px 14px; margin: 10px 0; line-height: 1.4; } .notice code { background: #f1ece6; padding: 0 5px; border-radius: 4px; }
+
+/* 3.0 shell: seven tabs in the header, the plan summary inside a job, shared bits for the feature views */
+.top { position: sticky; top: 0; z-index: 20; background: var(--paper); border-bottom: var(--line) solid var(--ink); margin-bottom: 22px; }
+.tabs { flex: 1 1 auto; justify-content: center; }
+.tabs button { white-space: nowrap; }
+.tabs button:hover:not([aria-current=page]) { background: #fff; }
+.brief { top: 92px; max-height: calc(100vh - 104px); overflow-y: auto; scrollbar-width: thin; }
+@media (max-width: 1180px) { .tabs { order: 3; flex: 1 0 100%; justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: thin; } .brief { top: 140px; max-height: none; overflow: visible; } }
+@media (max-width: 960px) { .top { position: static; margin-bottom: 16px; } }
+.notice.quick { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin: 0 0 16px; font-size: 14px; }
+.notice.quick span { flex: 1 1 220px; }
+.planbrief .planlist { margin: 8px 0; padding-left: 22px; display: grid; gap: 6px; max-width: 80ch; }
+.planbrief p { max-width: 80ch; margin: 8px 0; }
+.planbrief a.chip { text-decoration: none; }
+main[data-view] .empty { color: var(--ink-2); max-width: 70ch; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+.top { flex-wrap: nowrap; gap: 10px; padding: 10px 22px; }
+.top .brand { font-size: 24px; flex: 0 0 auto; } .top .brand svg { width: 32px; height: 32px; }
+.tabs { gap: 5px; flex-wrap: nowrap; min-width: 0; }
+.tabs button { font-size: 18px; padding: 3px 11px 4px; }
+.top .pills { flex: 0 0 auto; flex-wrap: nowrap; gap: 6px; } .top .pill { font-size: 16px; padding: 2px 10px 3px; }
+@media (max-width: 1400px) { .top { flex-wrap: wrap; } }

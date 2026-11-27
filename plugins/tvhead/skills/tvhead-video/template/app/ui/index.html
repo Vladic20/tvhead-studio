@@ -41,6 +41,7 @@
 <main class="layout" id="studioView" data-view="studio" hidden>
   <section class="card brief" aria-labelledby="hBrief">
     <h2 id="hBrief" data-i18n="brief.h">New video</h2>
+    <p class="notice quick"><span data-i18n="quick.hint"></span> <button type="button" class="btn" id="toPlan" data-i18n="quick.btn">Plan</button></p>
     <form id="briefForm" autocomplete="off">
       <label class="field"><span data-i18n="brief.topic">Topic</span>
         <textarea name="topic" rows="3" required data-i18n-ph="brief.topic.ph"></textarea></label>
@@ -103,7 +104,8 @@
 
       <div class="field engine"><span data-i18n="engine">Who makes the video</span>
         <label class="check" id="cliOpt"><input type="radio" name="engine" value="cli" checked> <span data-i18n="engine.cli"></span></label>
-        <label class="check"><input type="radio" name="engine" value="session"> <span data-i18n="engine.session"></span></label></div>
+        <label class="check"><input type="radio" name="engine" value="session"> <span data-i18n="engine.session"></span></label>
+        <label class="check" id="codexOpt" hidden><input type="radio" name="engine" value="codex"> <span data-i18n="engine.codex"></span></label></div>
 
       <label class="field"><span data-i18n="notes">Notes</span>
         <textarea name="notes" rows="2" data-i18n-ph="notes.ph"></textarea></label>

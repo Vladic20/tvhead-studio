@@ -1,1 +1,87 @@
-/* stub (3.0) */
+/* Clipper tab (3.0): Stream Clipper inside the studio. Everything is scoped under #clipperView or prefixed .clipper- */
+#clipperView .clipper-grid { display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); gap: 22px; align-items: start; }
+@media (max-width: 960px) { #clipperView .clipper-grid { grid-template-columns: minmax(0, 1fr); } }
+#clipperView .clipper-side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; }
+@media (max-width: 960px) { #clipperView .clipper-side { position: static; max-height: none; } }
+#clipperView .clipper-work { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+#clipperView .clipper-head { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin-bottom: 8px; }
+#clipperView .clipper-head h2, #clipperView .clipper-head h3 { margin: 0; }
+#clipperView .clipper-head .link { margin-left: auto; align-self: center; }
+#clipperView .clipper-lead { margin: 0 0 16px; max-width: 70ch; }
+#clipperView p { margin: 0 0 8px; max-width: 70ch; }
+#clipperView input[type=number] { width: 100%; font: inherit; color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: 9px; padding: 9px 11px; }
+#clipperView .clipper-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 12px; }
+#clipperView .clipper-side .clipper-two { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+#clipperView .clipper-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+#clipperView .clipper-actions.small .btn { font-size: 17px; padding: 3px 10px 4px; }
+#clipperView a.btn { text-decoration: none; display: inline-block; color: var(--ink); }
+#clipperView .btn[aria-pressed=true] { background: var(--ink); color: #fff; }
+#clipperView .link { font-size: 13px; }
+#clipperView .empty { border: 2px dashed var(--ink); border-radius: 10px; padding: 16px; background: rgba(255, 255, 255, .55); margin: 0; max-width: none; }
+#clipperView .formmsg { margin: 4px 0 0; min-height: 0; font-size: 13px; }
+#clipperView .formmsg:empty { display: none; }
+#clipperView .clipper-open { margin: 0 0 16px; }
+#clipperView .clipper-open a { font: 20px Hand, system-ui; }
+#clipperView .clipper-keys { margin-top: 16px; border-top: 2px dashed var(--ink); padding-top: 8px; }
+#clipperView .clipper-cmd { display: block; padding: 8px; overflow-wrap: anywhere; user-select: all; font-size: 13px; }
+#clipperView .clipper-log { margin: 8px 0; padding: 8px; max-height: 240px; overflow: auto; background: #fff; border: 2px solid var(--ink); border-radius: 8px; font: 12px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+#clipperView details > summary { cursor: pointer; font-weight: 600; }
+
+/* estimate */
+#clipperView .clipper-est { margin-top: 16px; border: 2px dashed var(--ink); border-radius: 10px; padding: 12px; background: #fff; }
+#clipperView .clipper-est h3 { margin: 0 0 4px; }
+#clipperView .clipper-est dl { margin: 8px 0; display: grid; gap: 0; }
+#clipperView .clipper-est dl > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 8px; padding: 6px 0; border-top: 1px solid var(--paper); font-size: 14px; }
+#clipperView .clipper-est dt { color: var(--ink-2); }
+#clipperView .clipper-est dd { margin: 0; overflow-wrap: anywhere; }
+#clipperView .clipper-est .bad dt, #clipperView .clipper-est .bad dd { color: #b3261e; font-weight: 600; }
+
+/* runs strip and the live job */
+#clipperView .jobs { padding-bottom: 8px; }
+#clipperView .job { font: inherit; color: var(--ink); min-width: 200px; }
+#clipperView .job .meta { display: block; font-size: 13px; white-space: nowrap; }
+#clipperView .clipper-job .steps { margin: 8px 0; }
+#clipperView .clipper-job .bar i { transition: none; }
+#clipperView .clipper-target { overflow-wrap: anywhere; }
+#clipperView .clipper-msg { margin: 8px 0; min-height: 1.45em; overflow-wrap: anywhere; }
+
+/* run detail */
+#clipperView .clipper-run h2 { overflow-wrap: anywhere; font-size: 26px; }
+#clipperView .clipper-acc { display: grid; gap: 4px; justify-items: end; font-size: 14px; color: var(--ink-2); }
+#clipperView .clipper-acc b:not(:empty) { background: var(--accent); color: #fff; border-radius: 999px; padding: 0 10px 1px; font-weight: 600; }
+#clipperView .clipper-clips { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 16px; margin: 16px 0; }
+#clipperView .clipper-clip { border: var(--line) solid var(--ink); border-radius: 12px; background: #fff; overflow: hidden; display: flex; flex-direction: column; box-shadow: 3px 3px 0 var(--ink); min-width: 0; }
+#clipperView .clipper-clip.approve { box-shadow: 3px 3px 0 var(--ok); border-color: var(--ok); }
+#clipperView .clipper-clip.reject { box-shadow: none; }
+#clipperView .clipper-clip.reject .clipper-frame { opacity: .55; }
+#clipperView .clipper-frame { position: relative; aspect-ratio: 9 / 16; background: #111; display: grid; place-items: center; border-bottom: 2px solid var(--ink); max-height: min(70vh, 480px); width: 100%; }
+#clipperView .clipper-frame video { width: 100%; height: 100%; object-fit: contain; display: block; background: #111; }
+#clipperView .clipper-frame .hint { color: #d9dcde; }
+#clipperView .clipper-frame .num { position: absolute; left: 8px; top: 8px; background: var(--ink); color: #fff; font: 17px/1 Hand, system-ui; padding: 4px 8px 5px; border-radius: 6px; pointer-events: none; }
+#clipperView .clipper-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+#clipperView .clipper-body .field, #clipperView .clipper-body p { margin: 0; }
+#clipperView .clipper-body .field > span { font-size: 13px; margin-bottom: 4px; }
+#clipperView .clipper-body input, #clipperView .clipper-body textarea, #clipperView .clipper-body select { font-size: 14px; padding: 6px 8px; }
+#clipperView .clipper-body [data-f=own] { margin-top: 8px; }
+#clipperView .clipper-chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+#clipperView .clipper-reason { font-size: 14px; color: var(--ink-2); }
+#clipperView .clipper-tags { font-size: 13px; overflow-wrap: anywhere; }
+#clipperView .clipper-body .clipper-actions { margin: 0; }
+#clipperView .clipper-body .clipper-actions:not(.small) .btn { flex: 1 1 0; }
+
+/* candidates */
+#clipperView .clipper-cands, #clipperView .clipper-signal { margin-top: 16px; border-top: 2px dashed var(--ink); padding-top: 12px; }
+#clipperView .clipper-cands ul { list-style: none; margin: 8px 0 0; padding: 0; border: 2px solid var(--ink); border-radius: 10px; background: #fff; max-height: 60vh; overflow: auto; }
+#clipperView .clipper-cands li { display: grid; grid-template-columns: 28px 64px auto minmax(0, 1fr); gap: 4px 8px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--paper); font-size: 14px; }
+#clipperView .clipper-cands li.in { grid-template-columns: auto 64px auto minmax(0, 1fr); background: var(--card); }
+#clipperView .clipper-cands li .why { grid-column: 1 / -1; color: var(--ink-2); font-size: 13px; }
+#clipperView .clipper-cands li .why:empty { display: none; }
+#clipperView .clipper-cands input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--ink); }
+#clipperView .clipper-cands .chip { font-size: 13px; }
+#clipperView .clipper-signal img { display: block; width: 100%; margin-top: 8px; border: 2px solid var(--ink); border-radius: 10px; background: #fff; }
+@media (max-width: 480px) {
+  #clipperView .card { padding: 14px; }
+  #clipperView .clipper-cands li { grid-template-columns: 28px 64px minmax(0, 1fr); }
+  #clipperView .clipper-cands li .meta { grid-column: 1 / -1; }
+  #clipperView .clipper-acc { justify-items: start; }
+}

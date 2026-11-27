@@ -315,7 +315,7 @@ const server = http.createServer(async (req, res) => {
         writeJson(file, story); setStatus(id, 'storyboarding', 'Текст обновлён, перерисовываю кадры'); restill(id);
         return send(res, 200, getJob(id));
       }
-      if (M === 'POST' && action === 'retry') { if (getJob(id).status === 'error') setStatus(id, existsSync(path.join(jobDir(id), 'story.json')) ? 'storyboard' : 'brief', 'Повтор'); return send(res, 200, getJob(id)); }
+      if (M === 'POST' && action === 'retry') { if (getJob(id).status === 'error') setStatus(id, existsSync(path.join(jobDir(id), 'story.json')) ? 'storyboard' : 'brief', 'Повтор'); if (readJson(path.join(jobDir(id), 'brief.json'))?.engine === 'codex' && getJob(id).status === 'brief') startClaudeCli(id); return send(res, 200, getJob(id)); }
       if (M === 'POST' && action === 'cancel') { const pr = running.get(id); if (pr) pr.kill(); setStatus(id, 'error', 'Остановлено пользователем', { error: 'cancelled' }); return send(res, 200, getJob(id)); }
     }
     send(res, 404, { error: 'not found' });

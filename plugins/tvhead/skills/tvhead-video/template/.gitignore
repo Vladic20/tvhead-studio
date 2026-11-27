@@ -22,3 +22,6 @@ handoff/
 cache/
 packs/
 tests/.tmp/
+.clipper.json
+episodes/*/codex.log
+docs/references/

@@ -43,7 +43,7 @@ async function refreshStatus() {
     pt.className = 'pill ' + (s.tts ? 'on' : 'warn');
     pt.textContent = s.tts ? t('pill.tts.on', { p: s.tts === 'openrouter' ? 'OpenRouter' : 'Fish' }) : t('pill.tts.none');
     pt.title = s.tts ? '' : t('pill.tts.title');
-    $('#cliOpt').hidden = !s.claude.cli;
+    $('#cliOpt').hidden = !s.claude.cli; $('#codexOpt').hidden = !s.codex?.cli;
     if (!s.claude.cli) { const ses = document.querySelector('[name=engine][value=session]'); if (ses) ses.checked = true; }
     if (!state.voicesBuilt) buildVoices();
     TVH.emit('status', s);
@@ -156,7 +156,7 @@ form.addEventListener('submit', async e => {
     const job = await api('/api/jobs', { method: 'POST', body });
     state.selected = job.id; LS.set('job', job.id);
     form.topic.value = ''; form.notes.value = ''; form.castIdeas.value = ''; form.worldIdeas.value = ''; state.refs = []; drawRefs(); state.picked.clear(); drawPick();
-    msg(t(job.brief?.engine === 'cli' ? 'sent.cli' : job.notice === 'cli_login' ? 'sent.login' : state.status?.claude.watching ? 'sent.listening' : 'sent.waiting'));
+    msg(t(job.brief?.engine === 'codex' ? 'sent.codex' : job.brief?.engine === 'cli' ? 'sent.cli' : job.notice === 'cli_login' ? 'sent.login' : state.status?.claude.watching ? 'sent.listening' : 'sent.waiting'));
     await refreshJobs(); await refreshDetail(true); TVH.emit('jobs:changed', job);
   } catch (err) { msg(err.message, true); }
   $('#sendBtn').disabled = false;
@@ -203,12 +203,13 @@ async function refreshDetail(force) {
     <ol class="steps">${STEPS.map((k, i) => `<li class="step ${i < step || j.status === 'done' ? 'done' : i === step ? 'now' : ''}">${h(t('step.' + k))}</li>`).join('')}</ol>`;
 
   if (j.status === 'brief' || j.status === 'revise' || j.status === 'storyboarding') {
-    const listening = state.status?.claude.watching, cli = j.brief?.engine === 'cli';
-    const text = t(j.status === 'storyboarding' ? 'wait.storyboarding' : listening || cli ? (j.status === 'revise' ? 'wait.revise' : 'wait.ack') : 'wait.idle');
+    const listening = state.status?.claude.watching, codex = j.brief?.engine === 'codex', cli = j.brief?.engine === 'cli' || codex;
+    const text = t(codex ? (j.status === 'storyboarding' ? 'wait.codex' : 'wait.codex.ack') : j.status === 'storyboarding' ? 'wait.storyboarding' : listening || cli ? (j.status === 'revise' ? 'wait.revise' : 'wait.ack') : 'wait.idle');
     const last = j.history?.length ? j.history[j.history.length - 1] : null;
     html += `<div class="wait">${tvSvg()}<div><b>${h(text)}</b>${last ? `<div class="meta">${h(I18N.en['hist.' + last.status] ? t('hist.' + last.status) : last.msg)}</div>` : ''}</div></div>`;
     if (j.notice === 'cli_login' && j.status === 'brief') html += `<div class="notice">${t('cli.login')}</div>`;
   }
+  if (j.brief?.plan || j.brief?.references?.length) html += briefPlanHtml(j.brief);
   if (j.brief && (j.brief.libraryItems?.length || j.brief.castIdeas || j.brief.worldIdeas)) html += briefCastHtml(j.brief);
   if (j.storyboard?.cast && ['storyboard', 'rendering', 'done', 'revise', 'error'].includes(j.status)) html += castHtml(j.storyboard);
   if (j.storyboard && ['storyboard', 'rendering', 'done', 'revise', 'error'].includes(j.status)) html += boardHtml(j);
@@ -314,6 +315,17 @@ function tvSvg() {
 
 // ─── cast & world: what the user asked for, and what Claude designed ─────
 const kindText = k => I18N.en['kind.' + k] ? t('kind.' + k) : k;
+// the approved plan and motion references that travel with the brief (3.0). Plan text comes from an LLM: always escaped.
+function briefPlanHtml(b) {
+  const p = b.plan || {}, str = v => typeof v === 'string' ? v : v && typeof v === 'object' ? [v.line, v.title, v.summary, v.text].find(x => typeof x === 'string') || '' : '';
+  const scenes = Array.isArray(p.structure) ? p.structure : [], refs = Array.isArray(b.references) ? b.references : [];
+  return `<details class="castbrief planbrief"${b.plan ? ' open' : ''}><summary>${h(t('pb.summary'))}${scenes.length ? ` · ${h(t('pb.scenes', { n: scenes.length }))}` : ''}${refs.length ? ` · ${h(t('pb.refs', { n: refs.length }))}` : ''}</summary>
+    ${str(p.angle) ? `<p><b>${h(t('pb.angle'))}</b> ${h(str(p.angle))}${p.angle?.pitch ? ` <span class="meta">${h(p.angle.pitch)}</span>` : ''}</p>` : ''}
+    ${str(p.hook) ? `<p><b>${h(t('pb.hook'))}</b> ${h(str(p.hook))}${p.hook?.visual ? ` <span class="meta">${h(p.hook.visual)}</span>` : ''}</p>` : ''}
+    ${scenes.length ? `<ol class="planlist">${scenes.map(s => `<li>${s?.beat ? `<span class="chip">${h(s.beat)}</span> ` : ''}${h(str(s))}${s?.visual_metaphor ? `<div class="meta">${h(s.visual_metaphor)}</div>` : ''}</li>`).join('')}</ol>` : ''}
+    ${str(p.ending) ? `<p><b>${h(t('pb.ending'))}</b> ${h(str(p.ending))}</p>` : ''}
+    ${refs.length ? `<p><b>${h(t('pb.refs.h'))}</b> ${refs.map(r => `<a class="chip" href="${h(/^https:\/\//.test(r.url) ? r.url : '#')}" target="_blank" rel="noopener">${h(r.author ? '@' + String(r.author).replace(/^@/, '') : r.title || r.id)}</a>`).join(' ')}</p>` : ''}</details>`;
+}
 function briefCastHtml(b) {
   const items = b.libraryItems || [];
   return `<details class="castbrief"><summary>${h(t('cb.summary'))}${items.length ? ` · ${h(t('cb.cards', { n: items.length }))}` : ''}</summary>
@@ -397,6 +409,7 @@ async function loadCatalog() {
   const P = await api(`/api/parts?lang=${UI}`).catch(() => null); if (!P) return; state.parts = P;
   $('#catalog').innerHTML = Object.entries(P).map(([k, v]) => `<div class="catrow"><b>${h(t('cat.' + k))}</b> ${Object.values(v).map(x => `<span class="chip">${h(x)}</span>`).join(' ')}</div>`).join('');
 }
+$('#toPlan').addEventListener('click', () => setView('plan'));
 $('#quitBtn').addEventListener('click', async () => {
   if (!confirm(t('quit.confirm'))) return;
   await api('/api/shutdown', { method: 'POST' }).catch(() => {});

@@ -8,11 +8,13 @@ TPL="$HERE/../template"
 SHORTCUT=0; ARGS=(); for a in "$@"; do [ "$a" = --shortcut ] && SHORTCUT=1 || ARGS+=("$a"); done
 STUDIO="${ARGS[0]:-${TVHEAD_STUDIO:-$HOME/tvhead-studio}}"
 mkdir -p "$STUDIO/episodes"
-for f in engine lib tools fonts lottie app make.mjs voices.mjs package.json package-lock.json .gitignore .env.example start-app.cmd start-app.sh; do
+for f in engine lib tools fonts lottie app make.mjs voices.mjs AGENTS.md package.json package-lock.json .gitignore .env.example start-app.cmd start-app.sh; do
   [ -e "$TPL/$f" ] || continue
   if [ "$f" = app ]; then mkdir -p "$STUDIO/app"; for a in "$TPL/app/"*; do n=$(basename "$a"); [ "$n" = thumbs ] && continue; rm -rf "$STUDIO/app/$n"; cp -R "$a" "$STUDIO/app/$n"; done; continue; fi
   rm -rf "$STUDIO/$f"; cp -R "$TPL/$f" "$STUDIO/$f"
 done
+# reference docs next to the studio, so handoff packages (Codex) are self-contained
+mkdir -p "$STUDIO/docs/references" && cp "$HERE/../references/"*.md "$STUDIO/docs/references/"
 # films: source files only, never remove a film's renders, voices or downloaded models
 [ -d "$TPL/films" ] && { mkdir -p "$STUDIO/films"; cp -R "$TPL/films/." "$STUDIO/films/"; }
 for ex in demo promo look-lottie look-ae3d look-desk3d look-noir look-dota look-blocks look-pixel look-comic look-stick look-beanie look-prehistoric look-cozy look-history look-underground look-marker; do [ -d "$STUDIO/episodes/$ex" ] || cp -R "$TPL/episodes/$ex" "$STUDIO/episodes/$ex"; done
