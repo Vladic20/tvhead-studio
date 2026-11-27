@@ -3,7 +3,7 @@
 // The interface language is independent of the narration language and is remembered per browser.
 const I18N = {
   ru: {
-    'nav.aria': 'Разделы', 'tab.studio': 'Студия', 'tab.library': 'Персонажи и мир', 'ui.aria': 'Язык интерфейса',
+    'nav.aria': 'Разделы', 'tab.plan': 'План', 'tab.refs': 'Референсы', 'tab.packs': 'Пакеты', 'tab.clipper': 'Клипер', 'tab.studio': 'Студия', 'tab.library': 'Персонажи и мир', 'ui.aria': 'Язык интерфейса',
     'pill.claude.title': 'Claude видит приложение, когда в сессии запущено ожидание (bridge wait)', 'pill.claude.on': 'Claude на связи', 'pill.claude.off': 'Claude не слушает', 'pill.server': 'Сервер недоступен',
     'pill.tts.on': 'Озвучка: {p}', 'pill.tts.none': 'Нет ключа озвучки', 'pill.tts.title': 'Добавь OPENROUTER_API_KEY в .env студии — без него видео будет без голоса',
     'quit.title': 'Выключить приложение (сервер остановится)', 'quit.aria': 'Выключить приложение', 'quit.confirm': 'Выключить tvhead studio? Идущий рендер остановится.',
@@ -111,7 +111,7 @@ const I18N = {
     "how.hint": "По умолчанию Claude работает сам, в фоне: отправь идею — раскадровка придёт сюда. Режим «в чате» — если хочешь вести Claude вручную.",
   },
   en: {
-    'nav.aria': 'Sections', 'tab.studio': 'Studio', 'tab.library': 'Cast & world', 'ui.aria': 'Interface language',
+    'nav.aria': 'Sections', 'tab.plan': 'Plan', 'tab.refs': 'References', 'tab.packs': 'Packs', 'tab.clipper': 'Clipper', 'tab.studio': 'Studio', 'tab.library': 'Cast & world', 'ui.aria': 'Interface language',
     'pill.claude.title': 'Claude sees the app while a session runs the bridge listener (bridge wait)', 'pill.claude.on': 'Claude is listening', 'pill.claude.off': 'Claude is not listening', 'pill.server': 'Server unreachable',
     'pill.tts.on': 'Voice: {p}', 'pill.tts.none': 'No voice key', 'pill.tts.title': 'Add OPENROUTER_API_KEY to the studio .env — without it videos have no narration',
     'quit.title': 'Shut down the app (the server stops)', 'quit.aria': 'Shut down the app', 'quit.confirm': 'Shut down tvhead studio? A running render will stop.',

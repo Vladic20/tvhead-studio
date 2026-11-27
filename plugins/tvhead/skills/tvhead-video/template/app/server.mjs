@@ -14,8 +14,16 @@ import { DEFAULT_VOICES, provider } from '../lib/voice.mjs';
 import { listLibrary, addLibraryItem, updateLibraryItem, deleteLibraryItem, attachToJob, seedLibrary } from './library.mjs';
 import { MOTION_STYLES, isMotionLook, MEDIA_ROOT, listMedia, mediaPath, mediaThumb, warmThumbs, motionBoard, startMotionRender, skillDir } from './motion.mjs';
 import { PARTS, PARTS_EN } from '../lib/parts.mjs';
+import { HAS_CODEX_CLI, startCodexCli } from '../lib/handoff.js';
+// feature modules (3.0): each exports route(ctx) → true when it answered, and optionally init(ctx) / dispose()
+import * as planApi from './plan-api.mjs';
+import * as handoffApi from './handoff-api.mjs';
+import * as refsApi from './refs.mjs';
+import * as clipperApi from './clipper.mjs';
+import * as packsApi from './packs.mjs';
+const FEATURES = [planApi, handoffApi, refsApi, clipperApi, packsApi];
 
-const PORT = +(process.env.TVHEAD_PORT || 4777), VERSION = '2.14.0';
+const PORT = +(process.env.TVHEAD_PORT || 4777), VERSION = '3.0.0';
 // .env (same loader as make.mjs) so the key status is accurate
 const envFile = path.join(STUDIO, '.env');
 if (existsSync(envFile)) for (const line of readFileSync(envFile, 'utf8').split(/\r?\n/)) {
@@ -133,12 +141,13 @@ function restill(id, next = 'storyboard') {
 
 // ─── autonomous mode: the app asks Claude Code (headless) to write the storyboard ───────────────
 function startClaudeCli(id, feedback) {
-  if (!HAS_CLAUDE_CLI || running.has(id)) return false;
   const brief = readJson(path.join(jobDir(id), 'brief.json')) || {};
+  if (brief.engine === 'codex') return startCodexCli(id, feedback, { running });
+  if (!HAS_CLAUDE_CLI || running.has(id)) return false;
   if (isMotionLook(brief.look)) return startClaudeMotion(id, brief, feedback);
   const prompt = `Use the tvhead-video skill. You are processing a job from the tvhead studio app in ${STUDIO}.
 Job id: ${id}. ${feedback ? `The user sent storyboard feedback: "${feedback}". Revise episodes/${id}/story.json accordingly.` : `Read episodes/${id}/brief.json (and any images in episodes/${id}/refs/) and write episodes/${id}/story.json.`}
-Follow SKILL.md section "App jobs": claim with \`node app/bridge.mjs claim ${id}\`, design the cast and world (story "characters" + scene "set", see references/cast-and-world.md; use the brief's castIdeas / worldIdeas / libraryItems images, invent the rest by meaning), write the story (every scene gets a "note"; say as {"en","ru"} for each language in the brief; copy the brief's "format", "look" and "arc" (unless "auto") into story.json, and "music" unless it is "auto" ("none" → "music": false)), then run \`node app/bridge.mjs storyboard ${id}\` and look at the sheet it prints; fix obvious problems once. Do not render the final video — the app does that after the user approves.`;
+${brief.plan ? 'The brief has an approved "plan" (angle, hook, scene structure with visual metaphors, rhythm, ending) and may have "references" (motion references: keep the order of elements, rhythm and camera moves; text, colours and data stay ours): follow the plan scene by scene, do not re-invent the structure. ' : ''}Follow SKILL.md section "App jobs": claim with \`node app/bridge.mjs claim ${id}\`, design the cast and world (story "characters" + scene "set", see references/cast-and-world.md; use the brief's castIdeas / worldIdeas / libraryItems images, invent the rest by meaning), write the story (every scene gets a "note"; say as {"en","ru"} for each language in the brief; copy the brief's "format", "look" and "arc" (unless "auto") into story.json, and "music" unless it is "auto" ("none" → "music": false)), then run \`node app/bridge.mjs storyboard ${id}\` and look at the sheet it prints; fix obvious problems once. Do not render the final video — the app does that after the user approves.`;
   const log = createWriteStream(path.join(jobDir(id), 'claude.log'), { flags: 'a' });
   const p = spawn('claude', ['-p', '--permission-mode', 'acceptEdits', '--allowedTools', 'Read', 'Write', 'Edit', 'Glob', 'Grep', 'Bash(node:*)'],
     { cwd: STUDIO, shell: process.platform === 'win32', env: { ...process.env } });
@@ -225,6 +234,20 @@ async function voices(lang, q) {
   return items.filter(v => ws.every(w => `${v.title} ${v.tags.join(' ')}`.toLowerCase().includes(w))).slice(0, 30);
 }
 
+// 3.0: an approved plan (lib/ideation.js), motion references (app/refs.mjs) and the style pack travel inside the brief
+const clip = (v, n) => String(v ?? '').slice(0, n);
+function planFields(b) {
+  const out = {};
+  if (b.plan && typeof b.plan === 'object' && JSON.stringify(b.plan).length < 80000) out.plan = b.plan;
+  if (Array.isArray(b.references) && b.references.length) out.references = b.references.slice(0, 8).map(r => ({ id: clip(r.id, 120), title: clip(r.title, 200), author: clip(r.author, 80), url: clip(r.url, 300), poster: clip(r.poster, 300),
+    tags: Array.isArray(r.tags) ? r.tags.slice(0, 12).map(x => clip(x, 40)) : [], prompt: clip(r.prompt, 8000), keep: clip(r.keep, 1000) }));
+  if (b.pack && typeof b.pack === 'object') out.pack = { id: clip(b.pack.id, 80), title: clip(b.pack.title, 120) };
+  if (b.planId) out.planId = clip(b.planId, 80);
+  return out;
+}
+// what a feature module gets: the request, helpers and the shared process table
+const ctx = (req, res, url) => ({ req, res, url, p: url.pathname, M: req.method, send, body: () => body(req), serveAbs: f => serveAbs(req, res, f), running, STUDIO, VERSION });
+
 // ─── HTTP ────────────────────────────────────────────────────────────────────────────────────
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x'), p = url.pathname, M = req.method;
@@ -232,9 +255,10 @@ const server = http.createServer(async (req, res) => {
     if (M === 'GET' && (p === '/' || p === '/index.html')) return serveFile(req, res, 'app/ui/index.html');
     if (M === 'GET' && p.startsWith('/ui/')) return serveFile(req, res, 'app' + p);
     if (M === 'GET' && p.startsWith('/files/')) return serveFile(req, res, p.slice(7));
+    for (const f of FEATURES) if (f.route && await f.route(ctx(req, res, url))) return;
     if (M === 'GET' && p === '/api/status') {
       const jobs = listJobs();
-      return send(res, 200, { ok: true, version: VERSION, studio: STUDIO, tts: provider() || null, claude: { watching: claudeWatching(), cli: HAS_CLAUDE_CLI, cliLogin: CLI_LOGIN },
+      return send(res, 200, { ok: true, version: VERSION, studio: STUDIO, tts: provider() || null, claude: { watching: claudeWatching(), cli: HAS_CLAUDE_CLI, cliLogin: CLI_LOGIN }, codex: { cli: HAS_CODEX_CLI }, ideation: !!process.env.OPENROUTER_API_KEY,
         defaults: { voices: DEFAULT_VOICES }, counts: Object.fromEntries(['brief', 'storyboarding', 'storyboard', 'revise', 'rendering', 'done', 'error'].map(s => [s, jobs.filter(j => j.status === s).length])) });
     }
     if (M === 'GET' && p === '/api/looks') return send(res, 200, { looks: [...Object.entries(LOOKS).map(([id, l]) => ({ id, label: l.label, theme: l.theme, music: l.music, family: 'tvhead' })), ...Object.entries(MOTION_STYLES).map(([id, l]) => ({ id, label: l.label, theme: null, music: l.music, family: 'motion' }))], music: Object.keys(MUSIC_PRESETS), media: MEDIA_ROOT });
@@ -260,15 +284,15 @@ const server = http.createServer(async (req, res) => {
       const brief = { topic: String(b.topic).trim().slice(0, 2000), languages: langs.length ? langs : ['en'], format: b.format === '9:16' || isMotionLook(b.look) ? '9:16' : '16:9', duration: Math.min(300, Math.max(15, +b.duration || 60)),
         theme: THEMES[b.theme] ? b.theme : b.theme === 'reference' ? 'reference' : 'paper', voices: b.voices || {}, notes: String(b.notes || '').slice(0, 4000),
         arc: ['heartbeat', 'payoff'].includes(b.arc) ? b.arc : 'auto', look: LOOKS[b.look] || isMotionLook(b.look) ? b.look : 'doodle', family: isMotionLook(b.look) ? 'motion' : 'tvhead', music: MUSIC_PRESETS[b.music] || b.music === 'none' ? b.music : 'auto',
-        captions: !!b.captions, autoRender: !!b.autoRender, engine: b.engine === 'session' || !HAS_CLAUDE_CLI ? 'session' : 'cli',
-        castIdeas: String(b.castIdeas || '').slice(0, 3000), worldIdeas: String(b.worldIdeas || '').slice(0, 3000), invent: b.invent !== false, uiLang: b.uiLang === 'ru' ? 'ru' : 'en' };
+        captions: !!b.captions, autoRender: !!b.autoRender, engine: b.engine === 'codex' && HAS_CODEX_CLI ? 'codex' : b.engine === 'session' || !HAS_CLAUDE_CLI ? 'session' : 'cli',
+        castIdeas: String(b.castIdeas || '').slice(0, 3000), worldIdeas: String(b.worldIdeas || '').slice(0, 3000), invent: b.invent !== false, uiLang: b.uiLang === 'ru' ? 'ru' : 'en', ...planFields(b) };
       const job = createJob(brief, Array.isArray(b.refs) ? b.refs.slice(0, 8) : []);
       if (Array.isArray(b.library) && b.library.length) {   // chosen library cards → copied into the job, snapshot in the brief
         const items = attachToJob(job.id, b.library.slice(0, 12)), file = path.join(jobDir(job.id), 'brief.json'), br = readJson(file);
         br.libraryItems = items; writeJson(file, br); const j = getJob(job.id); j.brief = br; saveJob(j);
       }
       if (brief.engine === 'cli' && CLI_LOGIN === false) { const bf = path.join(jobDir(job.id), 'brief.json'), br = readJson(bf); br.engine = 'session'; writeJson(bf, br); const jj = getJob(job.id); jj.brief = br; jj.notice = 'cli_login'; saveJob(jj); }
-      else if (brief.engine === 'cli') startClaudeCli(job.id);
+      else if (brief.engine === 'cli' || brief.engine === 'codex') startClaudeCli(job.id);
       return send(res, 200, getJob(job.id));
     }
     if (m) {
@@ -281,7 +305,7 @@ const server = http.createServer(async (req, res) => {
         if (!text) return send(res, 400, { error: 'The notes are empty', code: 'empty_feedback' });
         job.feedback = [...(job.feedback || []), { t: new Date().toISOString(), text }]; saveJob(job);
         setStatus(id, 'revise', 'Правки отправлены Claude');
-        if (job.brief?.engine === 'cli') startClaudeCli(id, text);
+        if (job.brief?.engine === 'cli' || job.brief?.engine === 'codex') startClaudeCli(id, text);
         return send(res, 200, getJob(id));
       }
       if (M === 'POST' && action === 'narration') {   // inline narration edits from the storyboard: { scenes: [{ i, say: { en, ru } }] }
@@ -309,6 +333,7 @@ server.listen(PORT, '127.0.0.1', () => {
   try { const n = seedLibrary(); if (n) console.log(`  library: +${n} built-in cards`); } catch (e) { console.warn('seed:', e.message); }
   console.log(`  videos: ${MEDIA_ROOT}`);
   setTimeout(() => { try { warmThumbs(); } catch (e) { console.warn('thumbs:', e.message); } }, 1500);
+  for (const f of FEATURES) Promise.resolve().then(() => f.init?.({ STUDIO, running, VERSION })).catch(e => console.warn('feature init:', e.message));
 });
-const bye = () => { try { if (readJson(APP_STATE)?.pid === process.pid) unlinkSync(APP_STATE); } catch {} process.exit(0); };
+const bye = () => { for (const f of FEATURES) try { f.dispose?.(); } catch {} try { if (readJson(APP_STATE)?.pid === process.pid) unlinkSync(APP_STATE); } catch {} process.exit(0); };
 process.on('SIGINT', bye); process.on('SIGTERM', bye);

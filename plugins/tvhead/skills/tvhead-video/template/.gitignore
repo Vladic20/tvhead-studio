@@ -17,3 +17,8 @@ films/*/voice/
 films/*/review/
 films/*/env.json
 films/*/voice.json
+plans/
+handoff/
+cache/
+packs/
+tests/.tmp/

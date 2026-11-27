@@ -7,6 +7,9 @@ const api = async (p, o = {}) => {
   if (!r.ok) throw new Error(j.code && I18N.en['err.' + j.code] ? t('err.' + j.code) : j.error || r.statusText);
   return j;
 };
+// 3.0 feature modules (ui/plan.js, refs.js, clipper.js, packs.js, handoff.js) plug in here: TVH.view(name, { show }) for a tab, TVH.on / TVH.emit for events
+const TVH = { views: {}, subs: {}, view(name, v) { this.views[name] = v; }, on(ev, fn) { (this.subs[ev] ||= []).push(fn); }, emit(ev, data) { (this.subs[ev] || []).forEach(fn => { try { fn(data); } catch (e) { console.error(ev, e); } }); } };
+window.TVH = TVH;
 const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem('tvh:' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('tvh:' + k, JSON.stringify(v)); } catch {} } };
 
 const STEPS = ['brief', 'storyboarding', 'storyboard', 'rendering', 'done'];
@@ -24,6 +27,7 @@ function setUI(l) {
   applyI18n();
   setLang(state.lang); setFormat(state.format); loadLooks(); $('#durLabel').textContent = `${$('#briefForm').duration.value} ${t('sec')}`;
   loadThemes(); buildVoices(); loadLibrary(); loadCatalog(); refreshStatus(); refreshJobs(); refreshDetail(true);
+  TVH.emit('ui:lang', l);
 }
 document.querySelectorAll('#uiLang button').forEach(b => b.addEventListener('click', () => setUI(b.dataset.ui)));
 
@@ -42,6 +46,7 @@ async function refreshStatus() {
     $('#cliOpt').hidden = !s.claude.cli;
     if (!s.claude.cli) { const ses = document.querySelector('[name=engine][value=session]'); if (ses) ses.checked = true; }
     if (!state.voicesBuilt) buildVoices();
+    TVH.emit('status', s);
   } catch { $('#pillClaude').textContent = t('pill.server'); $('#pillClaude').className = 'pill off'; }
 }
 
@@ -152,7 +157,7 @@ form.addEventListener('submit', async e => {
     state.selected = job.id; LS.set('job', job.id);
     form.topic.value = ''; form.notes.value = ''; form.castIdeas.value = ''; form.worldIdeas.value = ''; state.refs = []; drawRefs(); state.picked.clear(); drawPick();
     msg(t(job.brief?.engine === 'cli' ? 'sent.cli' : job.notice === 'cli_login' ? 'sent.login' : state.status?.claude.watching ? 'sent.listening' : 'sent.waiting'));
-    await refreshJobs(); await refreshDetail(true);
+    await refreshJobs(); await refreshDetail(true); TVH.emit('jobs:changed', job);
   } catch (err) { msg(err.message, true); }
   $('#sendBtn').disabled = false;
 });
@@ -216,6 +221,7 @@ async function refreshDetail(force) {
   if (j.status === 'done' || (j.outputs && Object.keys(j.outputs).length)) html += videosHtml(j);
   if (j.status === 'error') html += `<p class="err"><b>${h(t('err.label'))}</b> ${h(j.error || '')}</p><button class="btn" id="retry">${h(t('retry'))}</button>`;
   d.innerHTML = html;
+  TVH.emit('detail:render', { job: j, el: d });
 
   $('#goRender')?.addEventListener('click', async () => { await api(`/api/jobs/${j.id}/approve`, { method: 'POST' }); state.editing = false; refreshDetail(true); refreshJobs(); });
   $('#sendFb')?.addEventListener('click', async () => { const v = $('#fbText').value.trim(); if (!v) return; await api(`/api/jobs/${j.id}/feedback`, { method: 'POST', body: { text: v } }); state.editing = false; refreshDetail(true); refreshJobs(); });
@@ -329,7 +335,10 @@ function castHtml(sb) {
 function setView(v) {
   LS.set('view', v);
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.view === v ? 'page' : 'false'));
-  $('#studioView').hidden = v !== 'studio'; $('#libView').hidden = v !== 'library'; $('#mediaView').hidden = v !== 'media';
+  if (!document.querySelector(`main[data-view="${v}"]`)) v = 'plan';
+  state.view = v;
+  document.querySelectorAll('main[data-view]').forEach(m => m.hidden = m.dataset.view !== v);
+  TVH.views[v]?.show?.();
   if (v === 'library') loadLibrary();
   if (v === 'media') loadMedia();
 }
@@ -396,7 +405,7 @@ $('#quitBtn').addEventListener('click', async () => {
 
 // ─── boot ───────────────────────────────────────────────────────
 setUI(UI);
-setView(LS.get('view', 'studio'));
+window.addEventListener('DOMContentLoaded', () => setView(LS.get('view', 'plan')));   // after the feature scripts have registered their views
 api('/api/media').then(d => { $('#mediaCount').textContent = d.items.length || ''; }).catch(() => {});
 refreshJobs().then(() => refreshDetail(true));
 setInterval(refreshStatus, 4000);
