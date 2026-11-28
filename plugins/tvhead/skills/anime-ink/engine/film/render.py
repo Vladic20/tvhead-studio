@@ -4,9 +4,12 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np, cv2
 
 
+FILM = os.environ.get('FILM', 'legend')
+
+
 def _init():
     global legend, to8
-    from film import legend
+    import importlib; legend = importlib.import_module('film.' + FILM)
     from ak.finish import to8
 
 
@@ -19,7 +22,7 @@ if __name__ == '__main__':
     ap.add_argument('--jobs', type=int, default=6); ap.add_argument('--out', default='out/legend.mp4'); a = ap.parse_args()
     _init(); W, H, T = 1080, 1920, legend.TOTAL
     if a.stills or a.sheet:
-        fs = [int(v) for v in a.stills.split(',')] if a.stills else [s + d // 2 for s, d in zip(legend.START, legend.DUR)]
+        fs = [int(v) for v in a.stills.split(',')] if a.stills else getattr(legend, 'SHEET', None) or [s + d // 2 for s, d in zip(legend.START, legend.DUR)]
         with mp.get_context('spawn').Pool(min(a.jobs, len(fs)), _init) as p: res = dict(p.map(_one, fs))
         ims = [cv2.resize(res[f][..., ::-1], (360, 640), interpolation=cv2.INTER_AREA) for f in fs]
         while len(ims) % 4: ims.append(np.zeros_like(ims[0]))

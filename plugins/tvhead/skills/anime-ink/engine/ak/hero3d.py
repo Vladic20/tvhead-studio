@@ -28,6 +28,20 @@ ENEMY = dict(HERO,
     sash=M('#3a2e3e', '#1c1620', back='sash'), steel=M('#8a8496', '#45404e', '#1c1a22', hi='#e8e0f0', kind='metal'),
     edge=M('#ff4a30', '#ff4a30', kind='emit'))
 
+HUNTER3 = dict(HERO,
+    cloak=M('#ff8a2a', '#c2461a', '#6a1c0c', back='lining'), lining=M('#d0541c', '#7a240c', '#3a0e06', rim=.4),
+    tunic=M('#1e2032', '#0e0f1a', '#06070c', back='tunic_in'), tunic_in=M('#0e0f1a', '#06070c'), pants=M('#1e2032', '#0e0f1a', '#06070c'),
+    leather=M('#2a2430', '#141018', '#08060a', hi='#8a7aa0', kind='skin'), sash=M('#f2ece0', '#a8a0b8', back='sash'),
+    scarf=M('#ff3a3a', '#a01020', back='scarf'), metal=M('#3a3c52', '#1c1d2a', '#0a0a12', hi='#c8c8ff', kind='metal'),
+    hair=M('#2a2038', '#120c1a', '#06040a', hi='#8a78c8'), hairtip=M('#ff6a1a', '#b8300a', rim=1.2),
+    eyeg=M('#ff9a2a', '#ff9a2a', kind='emit'), edge=M('#ffb24a', '#ffb24a', kind='emit'))
+DEMON = dict(ENEMY,
+    cloak=M('#5a4a8a', '#2c2450', '#120e22', back='lining'), lining=M('#8a2aaa', '#3a0a4a', rim=.6),
+    tunic=M('#4a3a66', '#221a34', back='tunic_in'), pants=M('#3a2e50', '#1a1428'),
+    metal=M('#6a6290', '#2e2a44', '#0c0a12', hi='#b8a8ff', kind='metal'), bone=M('#e2dcf0', '#8a80a6', '#3a3450', kind='skin'),
+    eye=M('#effcff', '#effcff', kind='emit'), eyeg=M('#7af0ff', '#7af0ff', kind='emit'), maw=M('#b44aff', '#b44aff', kind='emit'),
+    sash=M('#3a2e4e', '#1c1628', back='sash'), edge=M('#c04aff', '#c04aff', kind='emit'))
+
 # ------------------------------------------------------------------ poses
 # root (x, y, z) m; pel / sp / hd (yaw, pitch fwd, roll) deg; aR aL (fwd, abd, twist, elbow); lR lL (flex, abd, knee, ankle); wp (pitch, yaw)
 BASE = dict(root=(0, 0, 0), pel=(0, 0, 0), sp=(0, 0, 0), hd=(0, 0, 0), aR=(6, 14, 0, 14), aL=(6, 14, 0, 14),
@@ -136,7 +150,7 @@ def body(J, kind='hero', f=0, vel=(0, 0, 0), wind=(0, 0, 0), blade=1., part0=0, 
     m = Mesh(); s = J['scale']; Rc, Rp, Rh = J['Rc'], J['Rp'], J['Rh']
     fwd = Rc @ [0, 0, 1.]; up = Rc @ [0, 1., 0]; side = Rc @ [1., 0, 0]
     pid = lambda k: part0 + k
-    bulk = 1.12 if kind == 'enemy' else 1.
+    bulk = {'enemy': 1.12, 'demon': 1.3}.get(kind, 1.)
     r_ = lambda v: v * s * bulk
     # legs
     for sd, sg in (('R', 1), ('L', -1)):
@@ -145,7 +159,7 @@ def body(J, kind='hero', f=0, vel=(0, 0, 0), wind=(0, 0, 0), blade=1., part0=0, 
         m.add(*G.loft(hip, knee, [(0, r_(.085)), (.5, r_(.07)), (1, r_(.055))], ref=fwd), 'pants', pid(1 if sg > 0 else 2))
         m.add(*G.loft(knee, ank, [(0, r_(.055)), (.3, r_(.058)), (1, r_(.04))], ref=fwd), 'pants', pid(1 if sg > 0 else 2))
         bt = knee + (ank - knee) * .38
-        m.add(*G.loft(bt, ank, [(0, r_(.066)), (.15, r_(.062)), (1, r_(.052))], ref=fwd), 'leather', pid(3 if sg > 0 else 4))
+        m.add(*G.loft(bt, ank, [(0, r_(.066)), (.15, r_(.062)), (1, r_(.052))], ref=fwd), 'sash' if kind == 'hunter' else 'leather', pid(3 if sg > 0 else 4))
         m.add(*G.loft(bt - (ank - knee) * .02, bt + (ank - knee) * .05, [(0, r_(.071)), (1, r_(.071))], ref=fwd, n=16), 'gold', pid(3 if sg > 0 else 4))
         m.add(*G.loft(ank - fdir * .03 * s, toe, [(0, r_(.05)), (.6, r_(.045)), (1, r_(.03))], sx=1.15, sy=.7, ref=(0, 1, 0)), 'leather', pid(3 if sg > 0 else 4))
         kd = unit(np.cross(unit(knee - hip), side * sg)) if False else unit((J['Rt' + sd] @ [0, 0, 1.]))
@@ -156,7 +170,7 @@ def body(J, kind='hero', f=0, vel=(0, 0, 0), wind=(0, 0, 0), blade=1., part0=0, 
     m.add(*G.loft(pel, chest, [(0, r_(.15)), (.5, r_(.14)), (1, r_(.17))], sx=1, sy=.72, ref=fwd), 'tunic', pid(8))
     m.add(*G.loft(waist, neck, [(0, r_(.15)), (.5, r_(.185)), (.85, r_(.17)), (1, r_(.08))], sx=1, sy=.68, ref=fwd), 'tunic', pid(8))
     # chest plate
-    m.add(*G.ellipsoid(chest + fwd * .085 * s + up * .06 * s, (r_(.14), r_(.09), r_(.05)), Rc, 16, 10), 'leather' if kind == 'hero' else 'metal', pid(9))
+    m.add(*G.ellipsoid(chest + fwd * .085 * s + up * .06 * s, (r_(.14), r_(.09), r_(.05)), Rc, 16, 10), {'hero': 'leather', 'hunter': 'tunic'}.get(kind, 'metal'), pid(9))
     # sash band + buckle
     m.add(*G.loft(waist - up * .06 * s, waist + up * .03 * s, [(0, r_(.163)), (1, r_(.158))], sx=1, sy=.74, ref=fwd, n=18, caps=False), 'sash', pid(10))
     m.add(*G.box(waist + fwd * .115 * s * bulk - up * .015 * s, (r_(.07), r_(.06), r_(.02)), Rc), 'gold', pid(11))
@@ -186,14 +200,15 @@ def body(J, kind='hero', f=0, vel=(0, 0, 0), wind=(0, 0, 0), blade=1., part0=0, 
         m.add(*G.loft(palm + hs_ * sg * .03 * s, palm + (hs_ * sg * .03 + hn * .04 + hdir * .02) * s, [(0, .012 * s), (1, .009 * s)], n=6), 'leather', pid(18 if sg > 0 else 19))
         # pauldron: layered plates
         Rpa = J['Ru' + sd]
+        if kind == 'hunter': continue
         o = sh + up * .03 * s + side * sg * .02 * s
-        big = 1.3 if kind == 'enemy' else 1.
+        big = {'enemy': 1.3, 'demon': 1.5, 'hunter': .8}.get(kind, 1.)
         m.add(*G.ellipsoid(o, (r_(.11) * big, r_(.07) * big, r_(.11) * big), Rpa @ Rz(-sg * .5), 14, 9,
                            cut=lambda L: L[:, 1] > -.25), 'metal', pid(20 if sg > 0 else 21))
         m.add(*G.ellipsoid(o - (Rpa @ [0, .045, 0]) * s, (r_(.118) * big, r_(.05) * big, r_(.118) * big), Rpa @ Rz(-sg * .5), 14, 8,
                            cut=lambda L: L[:, 1] > -.1), 'gold', pid(22 if sg > 0 else 23))
-        if kind == 'enemy':
-            for k in range(3):
+        if kind in ('enemy', 'demon'):
+            for k in range(3 if kind == 'enemy' else 5):
                 b0 = o + (Rpa @ Rz(-sg * .5) @ [sg * (.02 + .04 * k), .06, -.04 + .04 * k]) * s
                 m.add(*G.loft(b0, b0 + (up * .12 + side * sg * .05) * s, [(0, r_(.025)), (1, r_(.002))], n=8, caps=False), 'bone', pid(24))
     # neck, head
@@ -220,6 +235,36 @@ def body(J, kind='hero', f=0, vel=(0, 0, 0), wind=(0, 0, 0), blade=1., part0=0, 
             m.add(*G.ellipsoid(e, (.026 * s, .0105 * s, .005 * s), Re, 10, 6), 'sclera', pid(29))
             m.add(*G.ellipsoid(e + hf * .004 * s, (.0085 * s * (1 + .2 * glow), .0092 * s, .003 * s), Re, 10, 6), 'eyeg', pid(29))
             m.add(*G.ellipsoid(e + hf * .006 * s, (.003 * s, .0045 * s, .002 * s), Re, 6, 4), 'eye', pid(29))
+    elif kind == 'hunter':
+        m.add(*G.ellipsoid(hd, (.098 * s, .118 * s, .105 * s), Rh, 16, 12), 'skin', pid(26))
+        m.add(*G.ellipsoid(hd + hf * .082 * s - hu * .01 * s, (.018 * s, .026 * s, .026 * s), Rh, 8, 6), 'skin', pid(26))
+        for sg in (1, -1):
+            b = hd + hf * .095 * s + hs * sg * .04 * s + hu * .05 * s
+            m.add(*G.box(b, (.048 * s, .01 * s, .012 * s), Rh @ Rz(sg * .22)), 'hair', pid(30))
+            e = hd + hf * .097 * s + hs * sg * .038 * s + hu * .012 * s; Re = Rh @ Rz(-sg * .12)
+            m.add(*G.ellipsoid(e, (.028 * s, .016 * s, .006 * s), Re, 10, 6), 'sclera', pid(29))
+            m.add(*G.ellipsoid(e + hf * .004 * s, (.012 * s * (1 + .15 * glow), .014 * s, .003 * s), Re, 10, 6), 'eyeg', pid(29))
+            m.add(*G.ellipsoid(e + hf * .006 * s + hu * .004 * s, (.004 * s, .005 * s, .002 * s), Re, 6, 4), 'eye', pid(29))
+            m.add(*G.box(e + hu * .016 * s + hf * .003 * s, (.062 * s, .007 * s, .01 * s), Re), 'face', pid(30))
+        m.add(*G.ellipsoid(hd + hu * .025 * s - hf * .012 * s, (.112 * s, .128 * s, .118 * s), Rh, 18, 12,
+                           cut=lambda L: ~((L[:, 2] > .15) & (L[:, 1] < .5))), 'hair', pid(32))
+        Wv = np.asarray(wind, float); Vv = np.asarray(vel, float)
+        rng = np.random.default_rng(5)
+        for k in range(40):
+            az = (k / 40.) * 2 * math.pi + rng.uniform(-.1, .1); el = rng.uniform(-.1, .9)
+            if math.cos(az) > .55 and el < .6: continue
+            d = unit(hs * math.sin(az) * math.cos(el) + hf * math.cos(az) * math.cos(el) * .9 + hu * math.sin(el))
+            b0 = hd + hu * .02 * s + d * .1 * s
+            ln = rng.uniform(.14, .26) * s
+            tip = b0 + unit(d * 1. - hf * .7 + hu * .1 - hu * .3 * (el < .3)) * ln + (Wv * .04 - Vv * .015)
+            mid = b0 + (tip - b0) * .62
+            m.add(*G.loft(b0, mid, [(0, .05 * s), (1, .03 * s)], sx=1, sy=.5, ref=d, n=7), 'hair', pid(33))
+            m.add(*G.loft(mid, tip, [(0, .031 * s), (1, .002 * s)], sx=1, sy=.5, ref=d, n=7, caps=False), 'hairtip', pid(33))
+        for k in range(6):
+            x = (k - 2.5) / 2.5
+            b0 = hd + hu * .095 * s + hf * .07 * s + hs * x * .07 * s
+            tip = b0 + (hf * .045 - hu * (.1 + .03 * (k % 2)) + hs * x * .02) * s
+            m.add(*G.loft(b0, tip, [(0, .028 * s), (1, .002 * s)], sx=1, sy=.45, ref=hf, n=7, caps=False), 'hair', pid(34))
     else:
         m.add(*G.ellipsoid(hd, (.12 * s, .13 * s, .125 * s), Rh, 18, 12), 'metal', pid(26))
         m.add(*G.ellipsoid(hd + hf * .03 * s - hu * .05 * s, (.1 * s, .07 * s, .11 * s), Rh, 14, 8), 'metal', pid(27))
@@ -229,6 +274,12 @@ def body(J, kind='hero', f=0, vel=(0, 0, 0), wind=(0, 0, 0), blade=1., part0=0, 
                           n=10, bend=(hs * sg * -.6 + hu * .3, .07 * s)), 'bone', pid(28))
             e = hd + hf * .118 * s + hs * sg * .042 * s
             m.add(*G.ellipsoid(e, (.03 * s, .007 * s, .006 * s), Rh @ Rz(sg * .3), 10, 6), 'eye', pid(29))
+            if kind == 'demon':
+                for r in range(2):
+                    e2 = hd + hf * (.11 - .02 * r) * s + hs * sg * (.07 + .025 * r) * s + hu * (.045 + .04 * r) * s
+                    m.add(*G.ellipsoid(e2, (.017 * s, .008 * s, .006 * s), Rh @ Rz(sg * (.5 + .2 * r)), 8, 5), 'eyeg', pid(29))
+        if kind == 'demon':
+            m.add(*G.box(hd + hf * .12 * s - hu * .06 * s, (.11 * s, .012 * s, .02 * s), Rh), 'maw', pid(29))
     # cloak (sheet from the shoulders, lagging)
     nu, nv = 13, 12; uu = np.linspace(-1, 1, nu); vv = np.linspace(0, 1, nv)
     V = np.asarray(vel, float); Wv = np.asarray(wind, float)
@@ -249,7 +300,7 @@ def body(J, kind='hero', f=0, vel=(0, 0, 0), wind=(0, 0, 0), blade=1., part0=0, 
             Gd[j, i] = p
     m.add(*G.sheet(Gd), 'cloak', pid(30))
     # scarf / sash tails
-    if kind == 'hero':
+    if kind in ('hero', 'hunter'):
         for k, (base, ln, wd) in enumerate(((neck - fwd * .09 * s - up * .02 * s, .75, .055), (waist + side * .13 * s - fwd * .05 * s - up * .04 * s, .5, .05))):
             n = 10; rows = []
             for j in range(n):
@@ -259,8 +310,14 @@ def body(J, kind='hero', f=0, vel=(0, 0, 0), wind=(0, 0, 0), blade=1., part0=0, 
                 w = side * wd * s * (1 - .3 * v)
                 rows.append([c - w, c + w])
             m.add(*G.sheet(np.array(rows)), 'scarf' if k == 0 else 'sash', pid(31 + k))
+    if kind == 'demon':
+        for sd in ('R', 'L'):
+            h = J['hand' + sd]; hdir = unit(J['hand' + sd] - J['elb' + sd]); Rf_ = J['Rf' + sd]; hs_ = Rf_ @ [1., 0, 0]; hn = Rf_ @ [0, 0, 1.]
+            for i in range(4):
+                b0 = h + hdir * .06 * s + hs_ * (i - 1.5) * .028 * s
+                m.add(*G.loft(b0, b0 + (hdir * .2 + hn * .1) * s, [(0, .016 * s), (1, .001 * s)], n=6, caps=False, bend=(hn, .03 * s)), 'bone', pid(44))
     # weapon
-    if blade > 0:
+    if blade > 0 and kind != 'demon':
         h = J['handR']; bd = unit(J['bdir']); be = unit(J['bedge'] - bd * np.dot(J['bedge'], bd))
         g0 = h - bd * .1 * s; g1 = h + bd * .07 * s
         m.add(*G.loft(g0, g1, [(0, .02 * s), (1, .02 * s)], ref=be, n=10), 'grip', pid(40))
@@ -281,9 +338,10 @@ def blade_tip(J):
     s = J['scale']; bd = unit(J['bdir']); return J['handR'] + bd * (1.1 * s)
 
 
-def char(pose, pos=(0, 0, 0), heading=0., s=1., kind='hero', f=0, vel=(0, 0, 0), wind=(0, 0, 0), blade=1., part0=0, glow=1., grounded=True):
+def char(pose, pos=(0, 0, 0), heading=0., s=1., kind='hero', f=0, vel=(0, 0, 0), wind=(0, 0, 0), blade=1., part0=0, glow=1., grounded=True, cloak_len=None):
     J = skel(pose, pos, heading, s)
     if grounded:
         dy = ground_offset(J) + float(np.asarray(pos, float)[1])
         J = skel(add(P(pose) if isinstance(pose, str) else pose, root=(0, dy / s, 0)), pos, heading, s)
-    return body(J, kind, f, vel, wind, blade, part0, glow=glow), J
+    cl_ = cloak_len or {'hunter': .95, 'demon': 1.35}.get(kind, 1.18)
+    return body(J, kind, f, vel, wind, blade, part0, cloak_len=cl_, glow=glow), J

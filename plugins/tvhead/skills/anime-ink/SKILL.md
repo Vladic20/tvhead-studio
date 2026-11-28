@@ -28,6 +28,8 @@ Copy `engine/` to the project folder for a new film (`cp -r engine ~/Desktop/MOT
 - **Slow motion** on one key hit: remap output frames to action frames (`legend.SLOW` → `np.interp`, ¼ speed around contact), give the slow part its own slow orbit camera, after-images of the hero (2 ghost renders at −0.55/−1.1 action frames), desaturated cool grade, hanging dust, letterbox bars. Keep impact flashes on exactly one output frame. Pass float frames everywhere — `fx` casts seeds to int.
 - 2-D overlays (titles, kill feed, captions, focus lines, slashes) go on top of the 3-D frame.
 
+Second template: `film/hunter.py` (demon-hunter short: 2-D face close-ups from `ak/face2d`, flame sword forms from `ak/breath`, 3-D `hunter`/`demon` in `ak/street3d`). Pick films with `FILM=<module>`.
+
 ## 3. Check stills, then render
 ```bash
 $PY film/render.py --sheet                    # middle frame of each shot -> out/sheet.jpg

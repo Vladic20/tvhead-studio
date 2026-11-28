@@ -55,3 +55,13 @@
 - Cut every 0.5–1.2 s: a 4-s shot holds 4–6 camera set-ups. In a fight, give every hit two cuts: a close anticipation on the attacker's face, then the strike from a new angle.
 - Smash frames: on the 2–3 frames of each hit replace the set with a flat colour + focus lines (or speed lines for a dash) and thicken the outline (`lw` 4+).
 - Characters must face the camera in close-ups: with `orbit(yaw=180)` the eye sits on +z, so a figure must have heading ≈ 0 to show its face.
+
+## Anime faces, breath forms, demon fights (film/hunter.py, v7)
+- **Close-ups are 2-D, wides are 3-D.** `ak/face2d.bust()` draws a turnable head (yaw/pitch/roll) with a hard cel terminator across half the face, layered eyes (sclera, iris gradient, radial iris strokes, pupil, two catch-lights, heavy upper lid with lash flicks), brows, mouth states (`set`, `smile`, `shout`), sweat, tears, spiky hair with warm tips, a rim light and a key/shade colour wash. `eye_ecu()` is the extreme eye close-up for "eyes open" beats. Keep line width at `u * .5` (thicker reads as felt-tip).
+- Cut 3-D wide → 2-D face → 3-D hit. Every attack has a face shot before it (anger, shout, sweat).
+- **Breath forms** (`ak/breath`): `flame(c, path, w, t)` is a 4-layer ribbon (dark red → orange → yellow → cream) with scalloped tongues, curling spirals and an ink edge; drive the path from the real blade tip over the last 6–8 frames (`tip_path`). `ring()` wraps a flame around an orbit for spin attacks. `embers()` on every flame. `rain()` and `splashes()` for wet nights.
+- Each form gets a title bar (`form_title`: small number line + big name), shown only during the wind-up.
+- **Characters** (`hero3d.char(kind=...)`): `hunter` (no hood, 3-D hair spikes with orange tips, haori, white leg wraps), `demon` (`s=1.85`, six emissive eyes, glowing maw, claws, big horns). Light the demon with a violet kick light and keep its cloak mid-tone — a dark demon on a dark street disappears.
+- **Fight cameras with a big enemy:** stay 7–9 m away on the side (yaw 70–110 from the line of action). Closer than 5 m the demon fills the frame as a black wall.
+- **Set** (`ak/street3d`): neon street of stream screens; `alive(i)` per screen lets the demon "eat" screens (grey) and the ending relight them.
+- Story beat that ties anime to the stream theme: the enemy eats moments, the finisher turns it into flying clip cards that fly back into the screens.

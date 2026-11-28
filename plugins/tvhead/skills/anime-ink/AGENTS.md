@@ -11,7 +11,7 @@ Make short vertical anime-style videos where **every frame is drawn by Python co
 1. **Storyboard first**: 6–9 shots, one narration line each, written to `film/lines.json`; show the table (line | picture | main motion) to the user.
 2. **Copy the template** `engine/` to the project folder; write shots in `film/<name>.py` following `film/legend.py`.
 2b. **Shot design** (see SKILL.md §2): every figure in 3-D (`hero3d`, `props3d`), screens/cards as textured quads, a new camera every 0.5–1.2 s, two cuts per fight hit + smash frames, one slow-motion hit via a frame remap (`legend.SLOW`) with its own orbit camera, after-images and letterbox.
-3. **Stills**: `$PY film/render.py --sheet` and `--stills a,b,c` on every cut and peak; open the JPGs, fix problems, send the sheet to the user before the full render.
+3. **Stills**: `FILM=<name> $PY film/render.py --sheet` (uses `SHEET` frames of the film module) and `--stills a,b,c` on every cut and peak; open the JPGs, fix problems, send the sheet to the user before the full render.
 4. **Render**: `$PY film/render.py --jobs 6 --out out/film.mp4`.
 5. **QA**: `bash scripts/qa.sh out/film.mp4` — must be 1080×1920, 24 fps, yuv420p, no frozen stretch > 0.5 s outside of intended holds.
 6. **Audio** (if requested): voice → re-time shots to the voice → SFX on impact frames → −14 LUFS mix → mux.
@@ -22,6 +22,10 @@ Make short vertical anime-style videos where **every frame is drawn by Python co
 - `chars` — `hero_bust, hero_eyes, hero_figure(pose='crouch'|'leap'|'slash'), streamer, klip(mood='ok'|'joy'|'sad'|'fierce')`.
 - `rig` — jointed 2-D skeleton with clothing (cloak with lining and folds, hood or horned helm, pauldron, sash, straps, bracers, boots, blade with glowing edge): `POSES` (stand, ready, dash, leap, wind, follow, land, hero, stagger, walk), `pose_keys(f, [(frame, 'pose'), ...])`, `breathe`, `figure(cx, cy, s, pose, f, d=±1, pal=HERO|ENEMY)`, `lowangle(layer, k)`.
 - `bg` — cached plates `plate(name, fn)`: `room, minimap, tape_strip, sea`.
+- `face2d` — `bust(cx, cy, sc, f, pal=HUNTER|STREAMER, yaw, pitch, angry, look, mouth_kind, mouth_open, sweat, glow, key, shade, rim)`, `eye_ecu(...)` — detailed anime faces for close-ups.
+- `breath` — `flame, ring, embers, rain, splashes` — sword-form fire ribbons and weather.
+- `hero3d` — 3-D FK characters: `char(pose, pos, heading, kind='hero'|'enemy'|'hunter'|'demon')`, palettes `HERO, ENEMY, HUNTER3, DEMON`.
+- `street3d` — rainy neon street of stream screens: `render(cam, f, alive)`.
 - `text` — `text(s, x, y, px, col, face='title'|'mono'|'ui'|'cond'|'wide'|'russo', stroke, scol, shadow, rot, scale)`.
 - `g3d` — 3-D toon renderer (numba z-buffer): `Cam, orbit(target, dist, yaw, pitch, fov, roll)`, `Mesh`, `loft, ellipsoid, box, sheet`, materials `M(lit, sh, deep, hi, kind='cel'|'metal'|'skin'|'emit', back)`, `Scene().add(mesh, mats).render(cam, light, kick, fog)` → (RGBA layer, depth) with variable-width ink from silhouette/part/depth/crease, `shadow_mask`, `sample_pano`, `ground`.
 - `hero3d` — dressed 3-D characters: `POSES` (stand ready dash wind slash rise overhead chop land hero stagger fall guard), `seq(f, [(frame, pose)…])`, `walk(u)`, `add(pose, root=…)`, `char(pose, pos, heading, kind='hero'|'enemy', vel, wind)` → (mesh, joints); palettes `HERO, ENEMY`. Heading 0 faces +z; `orbit` yaw = heading+180 is a front view.
