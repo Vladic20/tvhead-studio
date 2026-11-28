@@ -16,24 +16,26 @@ PY=~/.venvs/anime-ink/bin/python; cd ${CLAUDE_SKILL_DIR}/engine
 Copy `engine/` to the project folder for a new film (`cp -r engine ~/Desktop/MOTION/<slug>`), never edit the template in place.
 
 ## 1. Brief → storyboard (send before building)
-- 30–40 s, 1080×1920, 24 fps (TV anime timing; motion on 2s, impacts on 1s).
-- 6–9 shots, one line of narration each (`film/lines.json`). Table: # | line | picture | the one motion that carries the shot.
-- Each shot has ONE through-object (the number, the eyes, the gold card, the mascot) — no unrelated cuts.
-- Plan the peak: charge (dark, focus lines in) → hit (1–2 impact frames) → follow-through (shake, shards, title slam) → hold 0.5 s.
+- 30–40 s, 1080×1920, 24 fps. 6–9 story beats, one narration line each (`film/lines.json`). Table: # | line | picture | main motion.
+- Each beat has ONE through-object (the number, the eyes, the gold card, the mascot).
+- Plan the peak: charge → hit (1–2 impact frames) → follow-through (shake, shards, title slam) → hold 0.5 s.
 
-## 2. Build shots (`film/<name>.py`)
-One function per shot `S(f) -> float RGB HxWx3`, `DUR=[...]` in frames, `frame(f)` picks the shot and applies `finish`.
-Layer order: plate/background → tone/lines → characters (`chars.*`, then `fx.rim`, `fx.aura`) → FX (slash, crack, shards) → UI/text → camera (`cam`, `affine` with `fx.shake`) → impact → caption → `finish(grade=...)`.
-API cheat-sheet in `references/techniques.md`. Full-body action = `ak/rig.py` (key poses + `pose_keys`, clothing, `lowangle`); busts and eyes = `ak/chars.py`. Change the camera angle 2–3 times per shot (wide, close, low, dutch, from behind). Characters are original and built from parts — add new ones in `ak/chars.py` the same way (Cel shapes + outline + shadow clip + rim).
+## 2. Build in 3-D, draw like anime (`film/<name>.py`, template `film/legend.py` + `film/scenes3d.py` + `film/fight3d.py`)
+- **Every figure is a 3-D mesh** drawn as a cel: `hero3d.char` (fighters, poses + `seq`), `props3d.streamer`, `props3d.klip`, phones, rooms, tables. Screens, cards, maps and UI are textured quads (`props3d.quad` + `compose`), so the camera can orbit them.
+- **Anime look comes from the shader, not from detail:** hard 2-tone cel + deep tone, ink hatching in shadow (`render(hatch=.42)`), variable-width outline, rim light, projected ground shadows, fog, then `finish` (bloom, grade, grain).
+- **Shot density:** a new camera every 0.5–1.2 s → 4–6 set-ups per beat (wide, close face, low, over-shoulder, top-down, orbit, insert on hands/eyes/blade). In close-ups the figure must face the camera (`orbit` yaw = heading + 180).
+- **Fights:** per hit two cuts — close anticipation on the attacker's face, then the strike from a new angle; 2–3 *smash frames* on contact (flat colour + focus lines, thick outline), blade trail from the real blade path, shards + shock ring, enemy stagger → fall, kill feed.
+- **Slow motion** on one key hit: remap output frames to action frames (`legend.SLOW` → `np.interp`, ¼ speed around contact), give the slow part its own slow orbit camera, after-images of the hero (2 ghost renders at −0.55/−1.1 action frames), desaturated cool grade, hanging dust, letterbox bars. Keep impact flashes on exactly one output frame. Pass float frames everywhere — `fx` casts seeds to int.
+- 2-D overlays (titles, kill feed, captions, focus lines, slashes) go on top of the 3-D frame.
 
 ## 3. Check stills, then render
 ```bash
 $PY film/render.py --sheet                    # middle frame of each shot -> out/sheet.jpg
-$PY film/render.py --stills 300,316,350       # any frames, look at the peak frames 1 by 1
+$PY film/render.py --stills 300,316,350       # any frames, look at every cut and every peak
 $PY film/render.py --jobs 6 --out out/film.mp4
 bash ${CLAUDE_SKILL_DIR}/scripts/qa.sh out/film.mp4
 ```
-Look at every sheet yourself before the full render. Typical fixes: text wider than 960 px, characters too big (lose shape), dark frames with no readable silhouette, caption overlapping the CTA.
+Send the contact sheet to the user before the full render. Typical fixes: mirrored text on a quad (seen from +z → right = −x), a figure seen from the back in a close-up, a prop that reads as something else behind a head, a camera too close for a screen or card (fit width: dist ≥ width / (2·tan(hfov/2)), hfov of 9:16 at fov 40 ≈ 23°), mini figures sunk into a table (`char` grounds feet at `pos.y`), captions over the CTA.
 
 ## 4. Voice, music, SFX (after the picture is approved)
 Use the voice/music pipeline of `tvhead-video` / `motion-studio` (Fish Audio, generated bed). Re-time `DUR` to the real voice (word timings from Whisper), put SFX on the impact frames (`hit` on each impact, `whoosh` on smears, `riser` under charge), mix to −14 LUFS, mux with ffmpeg.

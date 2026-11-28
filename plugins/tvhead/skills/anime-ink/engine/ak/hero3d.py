@@ -284,6 +284,6 @@ def blade_tip(J):
 def char(pose, pos=(0, 0, 0), heading=0., s=1., kind='hero', f=0, vel=(0, 0, 0), wind=(0, 0, 0), blade=1., part0=0, glow=1., grounded=True):
     J = skel(pose, pos, heading, s)
     if grounded:
-        dy = ground_offset(J)
+        dy = ground_offset(J) + float(np.asarray(pos, float)[1])
         J = skel(add(P(pose) if isinstance(pose, str) else pose, root=(0, dy / s, 0)), pos, heading, s)
     return body(J, kind, f, vel, wind, blade, part0, glow=glow), J

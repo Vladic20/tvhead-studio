@@ -10,7 +10,8 @@ Make short vertical anime-style videos where **every frame is drawn by Python co
 ## Workflow (do all steps, in order)
 1. **Storyboard first**: 6–9 shots, one narration line each, written to `film/lines.json`; show the table (line | picture | main motion) to the user.
 2. **Copy the template** `engine/` to the project folder; write shots in `film/<name>.py` following `film/legend.py`.
-3. **Stills**: `$PY film/render.py --sheet` and `--stills a,b,c` around every peak; open the JPGs and fix problems before going on.
+2b. **Shot design** (see SKILL.md §2): every figure in 3-D (`hero3d`, `props3d`), screens/cards as textured quads, a new camera every 0.5–1.2 s, two cuts per fight hit + smash frames, one slow-motion hit via a frame remap (`legend.SLOW`) with its own orbit camera, after-images and letterbox.
+3. **Stills**: `$PY film/render.py --sheet` and `--stills a,b,c` on every cut and peak; open the JPGs, fix problems, send the sheet to the user before the full render.
 4. **Render**: `$PY film/render.py --jobs 6 --out out/film.mp4`.
 5. **QA**: `bash scripts/qa.sh out/film.mp4` — must be 1080×1920, 24 fps, yuv420p, no frozen stretch > 0.5 s outside of intended holds.
 6. **Audio** (if requested): voice → re-time shots to the voice → SFX on impact frames → −14 LUFS mix → mux.

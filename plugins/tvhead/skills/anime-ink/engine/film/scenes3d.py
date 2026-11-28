@@ -356,13 +356,13 @@ def S8(f):
     lg = Lg(); q = f - lg.START[7]; x, y = grid()
     im0 = ramp(np.clip(np.hypot(x - W / 2, y - 800) / 1400, 0, 1), [(0, '#2a1a10'), (1, '#07040a')])
     c = Cel(); fx.focus_lines(c, W / 2, 800, 700, n=140, col=ORG, seed=q // 3, a=.18); im0 = put(im0, c.layer())
-    if q < 30: cam = G.orbit((0, 2.1, 0), lerp(3.0, 2.6, q / 30.), 192 - 10 * q / 30., 6, fov=42, roll=.04)
+    if q < 30: cam = G.orbit((0, 1.95, 0), lerp(2.9, 2.6, q / 30.), 192 - 10 * q / 30., 6, fov=42, roll=.04)
     elif q < 60: cam = G.orbit((0, 1.15, 0), 3.0, 180 + 8 * math.sin(q * .03), 2 + 3 * math.sin(q * .02), fov=46)
     elif q < 85: cam = G.orbit((1.05, .42, .6), 1.4, 195, 4, fov=38, roll=-.05)
     else: cam = G.orbit((0, 1.1, 0), lerp(3.4, 3.8, seg(q, 85, 120)), 180, 4, fov=48)
-    t = eo(seg(q, 0, 10)); cy = lerp(4., 2.15, t)
+    t = eo(seg(q, 0, 10)); cy = lerp(4., 1.95, t)
     Rc = G.Ry(math.pi + .12 * math.sin(q * .05)) @ G.Rx(.05)
-    card = P.quad(cam, P.rectC((0, cy, -.1), Rc @ [1, 0, 0], Rc @ [0, 1, 0], 1.84, .82), tex_bot(q), 1.)
+    card = P.quad(cam, P.rectC((0, cy, -.1), Rc @ [1, 0, 0], Rc @ [0, 1, 0], 1.12, .5), tex_bot(q), 1.)
     sc = G.Scene(); qs = [card]
     for k in range(2):
         s_ = eo(seg(q, 22 + k * 6, 32 + k * 6))

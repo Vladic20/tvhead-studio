@@ -223,10 +223,13 @@ def fight_bg(q, tone=1.):
 KCAM = [(1.0, -.08, 1, 'side'), (1.7, .14, -1, 'blade'), (.9, .05, 1, 'behind'), (1.5, -.16, -1, 'low'), (1.2, .0, 1, 'side')]
 
 
+SLOW = ((0, 0), (45, 45), (49, 47), (65, 51), (120, 106))   # output frame -> action frame: 3rd kill at 1/4 speed
+
+
 def S4(f):
-    q = f - START[3]
-    im = F3.shot(q, f)
-    if 24 <= q < 76: im = kill_feed(im, q)
+    qo = f - START[3]; q = float(np.interp(qo, *zip(*SLOW)))
+    im = F3.shot(q, f, qo)
+    if 24 <= q < 76: im = kill_feed(im, int(q))
     if q >= 76:
         u = q - 76
         t = seg(u, 14, 22); s = 1 + 1.6 * (1 - spring(t * 1.2, 9, 4.5))
@@ -239,7 +242,7 @@ def S4(f):
         if u in (16, 17): im = fx.impact(im, 'red' if u == 16 else 'bw')
         im = fx.chroma_split(im, 8 * (1 - seg(u, 16, 30)), W / 2, 700)
         if u < 14: im = kill_feed(im, 75)
-    return caption(im, 3, q)
+    return caption(im, 3, qo)
 
 
 # ------------------------------------------------------------------ S5  the moment sinks into the recording

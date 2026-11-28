@@ -87,7 +87,7 @@ def screentone(mask, pitch=7., ang=.785, dark=.35):
 
 
 def hatch(cel, region, ang, gap=8., w=1.6, col='#120e14', seed=0, a=1., length=None):
-    P = np.asarray(region, float); r = np.random.default_rng(seed)
+    P = np.asarray(region, float); r = np.random.default_rng(int(seed))
     d = np.array([math.cos(ang), math.sin(ang)]); nrm = np.array([-d[1], d[0]]); u = P @ d; v = P @ nrm
     cel.clip(P)
     for vv in np.arange(v.min(), v.max(), gap):
@@ -102,7 +102,7 @@ def hatch(cel, region, ang, gap=8., w=1.6, col='#120e14', seed=0, a=1., length=N
 
 def focus_lines(cel, cx, cy, r0, r1=2600, n=160, w=8., col='#07060a', seed=0, ry=1., a=1.):
     """concentration lines: wedges from far r1 in to a ragged inner ellipse r0"""
-    r = np.random.default_rng(seed)
+    r = np.random.default_rng(int(seed))
     for t in np.sort(r.uniform(0, 2 * math.pi, n)):
         q = r0 * r.uniform(.85, 1.6); ww = w * r.random() ** 2 * 2 + .8; c, s = math.cos(t), math.sin(t)
         tip = np.array([cx + c * q, cy + s * q * ry]); far = np.array([cx + c * r1, cy + s * r1 * ry]); nr = np.array([-s, c]) * ww
@@ -111,7 +111,7 @@ def focus_lines(cel, cx, cy, r0, r1=2600, n=160, w=8., col='#07060a', seed=0, ry
 
 
 def speed_lines(cel, ang, n=90, w=6., L=(300, 1600), col='#07060a', seed=0, box=None, a=1.):
-    r = np.random.default_rng(seed); d = np.array([math.cos(ang), math.sin(ang)]); nr = np.array([-d[1], d[0]])
+    r = np.random.default_rng(int(seed)); d = np.array([math.cos(ang), math.sin(ang)]); nr = np.array([-d[1], d[0]])
     x0, y0, x1, y1 = box or (0, 0, ak.W, ak.H)
     for _ in range(n):
         p = np.array([r.uniform(x0, x1), r.uniform(y0, y1)]); ln = r.uniform(*L); ww = w * r.random() ** 2 + .5
@@ -122,7 +122,7 @@ def speed_lines(cel, ang, n=90, w=6., L=(300, 1600), col='#07060a', seed=0, box=
 def radial_streaks(cx, cy, n, r0, r1, seed, col, w=.006, amt=.4):
     """thin light streaks out of a point -> premult RGBA"""
     x, y = grid(); ang = np.arctan2(y - cy, x - cx); d = np.hypot(x - cx, y - cy)
-    r = np.random.default_rng(seed); m = np.zeros_like(x)
+    r = np.random.default_rng(int(seed)); m = np.zeros_like(x)
     for t in r.uniform(-math.pi, math.pi, n):
         dd = np.abs(np.angle(np.exp(1j * (ang - t)))); m = np.maximum(m, np.exp(-(dd / (w * r.uniform(.4, 1.6))) ** 2) * r.uniform(.3, 1))
     m = m * smooth(r0, r0 * 1.6, d) * (1 - smooth(r1 * .5, r1, d)) * amt
@@ -132,7 +132,7 @@ def radial_streaks(cx, cy, n, r0, r1, seed, col, w=.006, amt=.4):
 # ------------------------------------------------------------------ camera shock
 def shake(f, amp, seed=0, decay=None, t0=0):
     """hand-held / impact shake: new offset each frame; decay (frames) after t0"""
-    r = np.random.default_rng(seed * 977 + int(f))
+    r = np.random.default_rng(int(seed) * 977 + int(f))
     k = 1. if decay is None else (math.exp(-max(0, f - t0) / decay) if f >= t0 else 0.)
     return r.normal(0, 1, 2) * amp * k
 
@@ -180,7 +180,7 @@ def shock_ring(img, cx, cy, rad, width, amp):
 
 # ------------------------------------------------------------------ bolts, cracks, shards, slashes
 def bolt_line(p0, p1, seed, jag=.3, n=None):
-    r = np.random.default_rng(seed); p0, p1 = np.asarray(p0, float), np.asarray(p1, float); d = p1 - p0; L = np.hypot(*d)
+    r = np.random.default_rng(int(seed)); p0, p1 = np.asarray(p0, float), np.asarray(p1, float); d = p1 - p0; L = np.hypot(*d)
     n = n or max(5, int(L / 40)); t = np.linspace(0, 1, n); nr = np.array([-d[1], d[0]]) / (L + 1e-9)
     off = r.normal(0, 1, n) * L * jag / n ** .5; off[0] = off[-1] = 0
     return p0 + d * t[:, None] + nr * off[:, None]
@@ -188,7 +188,7 @@ def bolt_line(p0, p1, seed, jag=.3, n=None):
 
 def bolt(cel, p0, p1, w, col, seed=0, jag=.3, branch=.5, depth=2, a=1.):
     """lightning tree: kite-shaped segments that taper toward the end"""
-    P = bolt_line(p0, p1, seed, jag); n = len(P); r = np.random.default_rng(seed + 1)
+    P = bolt_line(p0, p1, seed, jag); n = len(P); r = np.random.default_rng(int(seed) + 1)
     for i in range(n - 1):
         ww = w * (1 - i / n) ** .8 + .6; d = P[i + 1] - P[i]; L = np.hypot(*d) + 1e-9; nr = np.array([-d[1], d[0]]) / L
         cel.fill(np.array([P[i] - d * .15, P[i] + nr * ww, P[i + 1] + d * .1, P[i] - nr * ww]), col, a)
@@ -199,7 +199,7 @@ def bolt(cel, p0, p1, w, col, seed=0, jag=.3, branch=.5, depth=2, a=1.):
 
 
 def crack(cel, x, y, ang, L, w=6., depth=3, seed=0, col='#07060a', a=1.):
-    r = np.random.default_rng(seed)
+    r = np.random.default_rng(int(seed))
     P = [np.array([x, y], float)]
     for i in range(max(3, int(L / 34))):
         ang += r.normal(0, .35); P.append(P[-1] + (L / max(3, int(L / 34))) * np.array([math.cos(ang), math.sin(ang)]))
@@ -212,20 +212,20 @@ def crack(cel, x, y, ang, L, w=6., depth=3, seed=0, col='#07060a', a=1.):
 
 def crack_web(cel, cx, cy, R, n=9, t=1., seed=0, col='#07060a', ring=True, w=7.):
     """radial crack web opening with t in 0..1"""
-    r = np.random.default_rng(seed)
+    r = np.random.default_rng(int(seed))
     for i in range(n):
         ang = i / n * 2 * math.pi + r.normal(0, .25); crack(cel, cx, cy, ang, R * t * r.uniform(.6, 1.1), w, 2, seed * 100 + i, col)
     if ring and t > .4:
         for k in (1, 2):
             rr = R * k * .33 * t; pts = ellipse(cx, cy, rr, rr * .9, 36)
-            pts += np.random.default_rng(seed + k).normal(0, rr * .05, pts.shape)
+            pts += np.random.default_rng(int(seed) + k).normal(0, rr * .05, pts.shape)
             for j in range(0, 36, 4): cel.line(pts[j:j + 3], w * .5, col, taper=(.3, .3), seed=seed + j)
     return cel
 
 
 def shards(cel, cx, cy, t, n=40, speed=1400., size=30., seed=0, col='#07060a', edge=None, grav=900., dirn=None, spread=math.pi):
     """flat polygon debris flying out from (cx,cy); t seconds"""
-    r = np.random.default_rng(seed)
+    r = np.random.default_rng(int(seed))
     for i in range(n):
         ang = (r.uniform(-math.pi, math.pi) if dirn is None else dirn + r.normal(0, spread / 3)); v = speed * r.uniform(.3, 1.)
         d = 1 - math.exp(-2.2 * t); x = cx + math.cos(ang) * v * d / 2.2; y = cy + math.sin(ang) * v * d / 2.2 + grav * t * t * .5
@@ -251,7 +251,7 @@ def slash(cel, p0, p1, w, t, col='#ffffff', edge='#07060a', bow=.12):
 
 # ------------------------------------------------------------------ atmosphere
 def motes(cel, f, n, seed, col, box=None, size=(1.5, 5), drift=(8, -20), a=(.2, .8)):
-    r = np.random.default_rng(seed); x0, y0, x1, y1 = box or (0, 0, ak.W, ak.H)
+    r = np.random.default_rng(int(seed)); x0, y0, x1, y1 = box or (0, 0, ak.W, ak.H)
     for i in range(n):
         x = x0 + (r.uniform(0, 1) * (x1 - x0) + drift[0] * f / 24 * r.uniform(.5, 1.5) + 30 * noise(f / 40 + i, i)) % (x1 - x0)
         y = y0 + (r.uniform(0, 1) * (y1 - y0) + drift[1] * f / 24 * r.uniform(.5, 1.5)) % (y1 - y0)
@@ -261,7 +261,7 @@ def motes(cel, f, n, seed, col, box=None, size=(1.5, 5), drift=(8, -20), a=(.2, 
 
 def smoke(cel, f, cx, cy, R, seed, pal, n=9, rise=60.):
     """flat cel smoke puffs: lit / mid / dark tiers with ink edges"""
-    r = np.random.default_rng(seed)
+    r = np.random.default_rng(int(seed))
     for i in range(n):
         a = r.uniform(0, 6.283); d = R * r.uniform(.2, 1.) * (1 + f / 40); x = cx + math.cos(a) * d; y = cy + math.sin(a) * d * .5 - rise * f / 24
         rr = R * r.uniform(.25, .5) * (1 + f / 30)
