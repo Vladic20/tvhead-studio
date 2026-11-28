@@ -22,6 +22,7 @@ Make short vertical anime-style videos where **every frame is drawn by Python co
 - `chars` — `hero_bust, hero_eyes, hero_figure(pose='crouch'|'leap'|'slash'), streamer, klip(mood='ok'|'joy'|'sad'|'fierce')`.
 - `rig` — jointed 2-D skeleton with clothing (cloak with lining and folds, hood or horned helm, pauldron, sash, straps, bracers, boots, blade with glowing edge): `POSES` (stand, ready, dash, leap, wind, follow, land, hero, stagger, walk), `pose_keys(f, [(frame, 'pose'), ...])`, `breathe`, `figure(cx, cy, s, pose, f, d=±1, pal=HERO|ENEMY)`, `lowangle(layer, k)`.
 - `bg` — cached plates `plate(name, fn)`: `room, minimap, tape_strip, sea`.
+- `face2d` — `bust(style=hunter|streamer|mentor|girl|brute|villain, visor, marks)`, `eye_ecu`; `hand2d` — `hand(pose=open|reach|sign|fist|point|pinch|claw|flat)`; `plates` — painted backdrops (corridor, city_night, blackhole, red_domain, burning, …) and `orb, black_flash, aura_bolts`.
 - `face2d` — `bust(cx, cy, sc, f, pal=HUNTER|STREAMER, yaw, pitch, angry, look, mouth_kind, mouth_open, sweat, glow, key, shade, rim)`, `eye_ecu(...)` — detailed anime faces for close-ups.
 - `breath` — `flame, ring, embers, rain, splashes` — sword-form fire ribbons and weather.
 - `hero3d` — 3-D FK characters: `char(pose, pos, heading, kind='hero'|'enemy'|'hunter'|'demon')`, palettes `HERO, ENEMY, HUNTER3, DEMON`.

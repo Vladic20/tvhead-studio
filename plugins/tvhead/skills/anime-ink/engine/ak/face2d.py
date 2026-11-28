@@ -84,36 +84,55 @@ def face_hull(H):
 
 
 # ------------------------------------------------------------------ hair
+STY = dict(hunter=dict(seed=5, span=(1.08, .84), crown=(46, 22), side=74, nb=8, bang=1.),
+           streamer=dict(seed=8, span=(1.08, .84), crown=(16, 8), side=44, nb=7, bang=.75),
+           mentor=dict(seed=12, span=(1.04, .92), crown=(64, 34), up=True, side=34, nb=6, bang=.5, flick=2.),
+           girl=dict(seed=14, span=(1.0, 1.0), crown=(5, 4), side=128, sidew=30, nb=10, bang=.62, flick=.2),
+           brute=dict(seed=16, span=(1.1, .8), crown=(7, 4), side=24, nb=5, bang=.28),
+           villain=dict(seed=18, span=(1.06, .88), crown=(36, 18), side=52, nb=8, bang=.8))
+MENTOR = dict(HUNTER, hair='#e6eaf6', hair_sh='#8e98c0', hair_tip='#cfe0ff', hair_tip_sh='#7a8ac8', sheen='#ffffff', brow='#c8d0e8',
+              iris_t='#0a2a6a', iris_m='#2a7aff', iris_b='#bff0ff', uni='#141826', uni_sh='#0a0c14', haori='#1c2234', haori_sh='#10141f', haori_pat='#2a7aff')
+GIRL = dict(HUNTER, hair='#4a2470', hair_sh='#220e38', hair_tip='#ff5a9a', hair_tip_sh='#a0285a', sheen='#c08aff', brow='#3a1a58',
+            iris_t='#3a1a0a', iris_m='#c0701a', iris_b='#ffd27a', uni='#18141e', haori='#2a2236', haori_sh='#17121f', haori_pat='#ff5a9a', lips='#c0606a')
+BRUTE = dict(HUNTER, skin='#e2b294', skin_sh='#a8706a', skin_deep='#6e4048', hair='#20140e', hair_sh='#0e0806', hair_tip='#3a2416', hair_tip_sh='#1a0e08',
+             iris_t='#1a0e06', iris_m='#5a3a1a', iris_b='#a8804a', uni='#2a2e3a', haori='#3a3e52', haori_sh='#22253a', haori_pat='#ffc23a')
+VILLAIN = dict(HUNTER, skin='#efd2c4', hair='#16080e', hair_sh='#080306', hair_tip='#c0182a', hair_tip_sh='#5a0812', sheen='#ff4a5a',
+               iris_t='#3a0006', iris_m='#e0102a', iris_b='#ff8a6a', uni='#0c080c', uni_sh='#050305', haori='#1a0a10', haori_sh='#0c0408', haori_pat='#c0182a', brow='#16080e')
+
+
 def _hair_polys(H, f, wind, style):
     """back mass (behind face) and bangs (over the face) in screen px"""
-    r = np.random.default_rng(5 if style == 'hunter' else 8)
+    S = STY.get(style, STY['hunter'])
+    r = np.random.default_rng(S['seed'])
     yaw = H.yaw; back = []
     # back silhouette: spiky crown, sides down to the jaw
     pts = []; n = 15
     for i in range(n + 1):
-        a = math.pi * (1.08 + .84 * i / n) - yaw * .25            # from left-side (behind ear) over the top to right
-        R0 = 92 + 6 * math.sin(i * 1.7); L = (46 + 22 * r.random()) if style == 'hunter' else (16 + 8 * r.random())
+        a = math.pi * (S['span'][0] + S['span'][1] * i / n) - yaw * .25
+        R0 = 92 + 6 * math.sin(i * 1.7); L = S['crown'][0] + S['crown'][1] * r.random()
+        if S.get('up'): L *= .4 + .9 * max(0., -math.sin(a)) ** 2
         tw = (wind * 18 + 6 * math.sin(f * .3 + i)) * (i / n)
         root = np.array([math.cos(a) * R0, -22 + math.sin(a) * R0 * 1.02])
         tip = np.array([math.cos(a - .14) * (R0 + L) + tw, -22 + math.sin(a - .14) * (R0 + L) * 1.02])
         pts += [root, tip]
     for sg in (1, -1):                                            # side locks over the ears to the cheek
         x0 = sg * (78 - 10 * sg * yaw)
-        pts_s = [(x0 - sg * 14, -50), (x0 + sg * 18, -40), (x0 + sg * 16, 20), (x0 + sg * 4, 74 if style == 'hunter' else 44), (x0 - sg * 10, 30)]
+        sw = S.get('sidew', 18); sl = S['side']
+        pts_s = [(x0 - sg * 14, -50), (x0 + sg * sw, -40), (x0 + sg * (sw - 2), 20), (x0 + sg * 4, sl), (x0 - sg * 10, min(30, sl - 10))]
         back.append(spl(np.array(pts_s), True, corners=(3,), n=6))
     crown = np.array(pts)
     back.insert(0, crown)
     back = [H.p2((0, 0, 0), P, 1.) for P in back]
     # bangs: pointed clumps from the hairline
     bangs = []
-    xs = np.linspace(-78, 78, 8 if style == 'hunter' else 7)
+    xs = np.linspace(-78, 78, S['nb'])
     for k, x in enumerate(xs):
         xx = x + yaw * 26 * (1 - abs(x) / 160.)
         w = 15 + 5 * r.random(); L = 62 + 26 * r.random() - 18 * (abs(x) / 78.) ** 2
-        if style != 'hunter': L *= .75
+        L *= S['bang']
         sway = wind * 6 * math.sin(f * .25 + k) + 8 * (x / 78.)
         top = -80 - 10 * math.cos(x / 78 * 1.3)
-        tip = (xx + sway + (6 if x > 0 else -6), top + L)
+        tip = (xx + sway + S.get('flick', 1.) * (6 if x > 0 else -6), top + L)
         P = np.array([(xx - w, top - 10), (xx - w * .55, top + L * .5), tip, (xx + w * .4, top + L * .55), (xx + w, top - 10)])
         bangs.append(H.p2((0, 0, 0), spl(P, False, corners=(2,), n=8), 1.))
     top_cap = H.p2((0, 0, 0), np.array([(math.cos(a) * 90, -22 + math.sin(a) * 92) for a in np.linspace(math.pi * 1.02, math.pi * 1.98, 24)] + [(70, -62), (-70, -62)]), 1.)
@@ -223,7 +242,7 @@ def _haori_pattern(vx, vy):
 
 def bust(cx, cy, sc, f=0, pal=HUNTER, yaw=0., pitch=0., roll=0., light=(-.7, -.35, .62), eyes=1., look=(0, 0), angry=0.,
          mouth_kind='set', mouth_open=0., wind=0., glow=0., style='hunter', key='#ffffff', key_amt=0., shade='#2a2050', shade_amt=0.,
-         rim='#ffffff', rim_amt=.0, rim_dir=(1, 0), sweat=0., w=None, h=None, closed_smile=False, slit=False, show_body=True, tear=0.):
+         rim='#ffffff', rim_amt=.0, rim_dir=(1, 0), sweat=0., w=None, h=None, closed_smile=False, slit=False, show_body=True, tear=0., visor=0., marks=0.):
     """-> premultiplied RGBA layer.  (cx, cy) = face centre (between the eyes), sc = px per 100 head units."""
     w = w or ak.W; h = h or ak.H
     H = Head(cx, cy, sc, yaw, pitch, roll); u = H.u; lw = max(.55, min(1.6, (sc / 420.) ** .35))
@@ -299,13 +318,25 @@ def bust(cx, cy, sc, f=0, pal=HUNTER, yaw=0., pitch=0., roll=0., light=(-.7, -.3
     c = Cel(w, h)
     fx.outline(c, hull, 4.8 * lw * u * .5, INK, 7, tremor=.2)
     for sd in (1, -1):
-        if H.fore(sd * EYE_X) > .25:
+        if H.fore(sd * EYE_X) > .25 and visor < .5:
             eye(c, H, sd, pal, eyes, look, angry, glow, lw, closed_smile, slit)
             brow(c, H, sd, pal, angry, lw=lw)
     nzp = H.p(np.array([(0, 30, nz)]))[0]
     side = -1 if light2[0] > 0 else 1
     c.line(H.p(np.array([(side * 1, 12, nz - 6), (side * -1, 30, nz), (side * -6, 33, nz - 4)])), 2.4 * lw * u * .5, INK, taper=(.6, .3))
     mouth(c, H, pal, mouth_kind, mouth_open, lw)
+    if marks > 0:
+        for sd in (1, -1):
+            for k in range(2):
+                P = H.p(np.array([(sd * (24 + 12 * k), 24 + 6 * k, 70), (sd * (40 + 14 * k), 40 + 5 * k, 62), (sd * (60 + 6 * k), 42 + 8 * k, 50)]))
+                c.line(spl(P, n=6), 3.4 * u * .5 * lw, '#c0182a', taper=(.1, .8), a=marks)
+        g = H.p(np.array([(0, -58, 84), (-9, -44, 86), (0, -30, 88), (9, -44, 86)])); c.fill(g, '#c0182a', marks)
+    if visor > 0:
+        band = H.p(np.array([(-104, -14, 40), (-40, -18, 86), (40, -18, 86), (104, -14, 40), (104, 22, 40), (40, 26, 86), (-40, 26, 86), (-104, 22, 40)]))
+        c.fill(spl(band, True, corners=(0, 3, 4, 7), n=6), '#0c0e18', visor); fx.outline(c, band, 3.6 * lw * u * .5, INK, 77)
+        led = H.p(np.array([(-80, 4, 64), (-30, 4, 88), (30, 4, 88), (80, 4, 64)]))
+        c.line(spl(led, n=10), 3. * u * .5 * lw, '#7ad8ff', taper=(.3, .3), a=visor)
+        c.line(spl(H.p(np.array([(-60, -6, 76), (0, -9, 90), (60, -6, 76)])), n=8), 2. * u * .5 * lw, '#3a4460', taper=(.3, .3), a=visor)
     if sweat > 0:
         sp = H.p(np.array([(-62, -8, 50)]))[0]
         dr = spl(np.array([(0, -14), (6, 0), (0, 6), (-6, 0)]), True, corners=(0,), n=6) * u * 1.4 * sweat + sp

@@ -29,6 +29,8 @@ Copy `engine/` to the project folder for a new film (`cp -r engine ~/Desktop/MOT
 - 2-D overlays (titles, kill feed, captions, focus lines, slashes) go on top of the 3-D frame.
 - **More drawings, same fps:** when a film looks sparse, add sub-cuts and key poses (≈50 shots / 30 s, 4 poses per strike), put `face_pass` faces on 3-D medium shots, `ghosts` on dashes, and a bright glow on the final hit. Do not raise fps. See `references/techniques.md` → *Drawing density*.
 
+- **Matching a reference video:** copy its cut list, shot types, palettes and camera moves shot-for-shot with our own characters, and send a side-by-side sheet (reference above, ours below) before rendering. See `references/techniques.md` → *Cut-for-cut remake*.
+
 Second template: `film/hunter.py` (demon-hunter short: 2-D face close-ups from `ak/face2d`, flame sword forms from `ak/breath`, 3-D `hunter`/`demon` in `ak/street3d`). Pick films with `FILM=<module>`.
 
 ## 3. Check stills, then render

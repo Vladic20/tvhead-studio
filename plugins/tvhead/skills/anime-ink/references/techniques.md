@@ -75,3 +75,13 @@
 - Keep the final hit bright: a 700 px warm glow plus a 260 px white core on the contact point, sparks, a crack web, and alternating bw/red impact frames.
 - `street3d.reflections()`: each lit screen is mirrored in the road as a blurred, depth-tested color streak. Wet asphalt reads only with these streaks.
 - Camera gotchas: a close orbit (<2.5 units) on the big demon, or on a 3 m screen, fills the frame with a flat blob; use 3.6–5.6 units. Smoke near the lens must have a small radius and alpha ≤ .5.
+
+## Cut-for-cut remake of a reference (film/remake.py, v9)
+When the user says “сделай как в референсе / точь-в-точь”, copy the **edit and the visual grammar**, not the characters:
+1. Scene-detect the reference (`ffmpeg -vf "select='gt(scene,0.3)',showinfo"`), merge cuts shorter than 5 frames, write the cut times to a table (`REF` list in seconds). `CUTS = round(t*24)`; keep every shot's duration, even 1-frame flashes and 10 s holds.
+2. For each shot note: type (face CU, hand insert, eye ECU, wide with monster, smash/void, domain, aftermath), palette, light direction, camera move. Write one `sNN(lf, n, f)` function per shot with the same type and palette.
+3. Make a **side-by-side sheet first** (reference mid-frame above, our mid-frame below, label with times) and send it before the full render.
+4. Recast with original people: `face2d` styles `hunter, mentor (visor=1), girl, brute, villain (marks=1, slit=True)`; 3-D variants are the hunter mesh with another palette (`VIL3, MEN3, WHT3, BRU3`).
+5. Inserts: `ak/hand2d.hand(c, cx, cy, sc, pose)` with poses `open, reach, sign, fist, point, pinch, claw, flat`; blend poses with `hand2d.pose(a, b, t)`. Keep a hand at sc≈250–420 when it is next to a face, or it covers the face.
+6. Plates in `ak/plates.py`: `corridor, alley_eyes, city_night, blackhole, box_room, beach, red_domain, burning, rain_floor, warm_floor`; FX `orb, black_flash, aura_bolts`.
+Gotchas: an enemy with heading 180 faces the camera at orbit yaw≈180; `fx.bolt` needs numpy points, not tuples; a 3-D figure on a painted plate needs `figs(..., shadow=0)` when the plate has no matching ground.
