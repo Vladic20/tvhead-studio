@@ -1,10 +1,10 @@
 {
   "name": "tvhead",
-  "description": "Four video skills: tvhead-video (narrated doodle/cartoon explainers in 13+ looks + a local studio app), motion-studio (Remotion social reels in five styles: motion, cozy-3D tower, cozy-3D film set, anime opening, shot-on-a-phone), ai-montage (documentary montage from real data and archive photos) and blender-3d (Blender 5.2 plates). EN/RU, 16:9 or 9:16, free Fish Audio narration, generated music, verified delivery",
+  "description": "Five video skills: tvhead-video (narrated doodle/cartoon explainers in 13+ looks + a local studio app), motion-studio (Remotion social reels in five styles: motion, cozy-3D tower, cozy-3D film set, anime opening, shot-on-a-phone), ai-montage (documentary montage from real data and archive photos), blender-3d (Blender 5.2 plates) and anime-ink (code-drawn TV-anime shorts in Python: ink, cel shading, impact frames). EN/RU, 16:9 or 9:16, free Fish Audio narration, generated music, verified delivery",
   "author": {
     "name": "Vladic20"
   },
-  "version": "2.14.0",
+  "version": "2.15.0",
   "license": "MIT",
   "homepage": "https://github.com/Vladic20/tvhead-studio",
   "keywords": [

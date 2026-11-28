@@ -11,7 +11,7 @@ A [Claude Code](https://claude.com/claude-code) skill and a local app. Type a to
 
 The promo video above was made with the skill itself: `episodes/promo/story.json` → `node make.mjs promo`.
 
-## Four skills in one plugin
+## Five skills in one plugin
 
 | Skill | What it makes |
 |---|---|
@@ -19,6 +19,7 @@ The promo video above was made with the skill itself: `episodes/promo/story.json
 | `motion-studio` | social-media motion reels in Remotion, **five styles from one command**: kinetic motion with a voxel mascot, cozy-3D elevator tower, cozy-3D film set with a clapperboard, an **anime opening** (cel shading, ink outlines, impact frames, speed lines), and a **"shot on a phone"** laptop-screen look (handheld camera, depth of field) |
 | `ai-montage` | documentary montage from real material: charts from real data, licensed archive photos, marker over footage, honest maths |
 | `blender-3d` | 3D scenes and plates from Blender 5.2 (headless or via Blender MCP), a ready clay-mascot turntable in cozy or toon look, PNG + alpha for compositing |
+| `anime-ink` | code-drawn TV-anime shorts: every frame painted by Python (pycairo, numpy, OpenCV) — pressure-tapered ink, cel shading, rim light, screentone, smears, impact frames, cracks and shards, film finish; original cast and a 35 s Dota/clipper example film. `SKILL.md` for Claude, `AGENTS.md` for Codex / ChatGPT / other agents |
 
 ![motion-studio styles: motion reel, tower, film set, anime, phone shot, Blender plate](docs/motion-studio-styles.jpg)
 
@@ -121,6 +122,7 @@ plugins/tvhead/skills/motion-studio/   SKILL.md, references/ (styles, anime, coz
                                        template/ (Remotion project: reel, cozy3d, anime, screen, montage lib, tools), external/ (MIT recipes)
 plugins/tvhead/skills/ai-montage/      documentary montage on the motion-studio template
 plugins/tvhead/skills/blender-3d/      scripts/plate.py — clay mascot plate (cozy / toon, turntable / hop / still)
+plugins/tvhead/skills/anime-ink/       SKILL.md + AGENTS.md, engine/ (ak: ink, fx, chars, bg, text, finish; film/legend.py example), scripts/ (setup, qa)
 plugins/tvhead/skills/tvhead-video/
   SKILL.md                 the workflow Claude follows (chat requests and app jobs)
   references/              story.json API, motion rules, writing guide, reference sheet

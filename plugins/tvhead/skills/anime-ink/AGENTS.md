@@ -1,0 +1,30 @@
+# anime-ink — instructions for any coding agent (Codex, ChatGPT, Claude, Cursor, Gemini)
+
+Make short vertical anime-style videos where **every frame is drawn by Python code**. No image models, no stock art, no franchise characters.
+
+## Environment
+- `bash scripts/setup.sh` once → venv `~/.venvs/anime-ink`, fonts in `engine/fonts` (OFL, from google/fonts).
+- Needs Python ≥ 3.10, ffmpeg, ~6 CPU cores. A 35 s film is 828 frames, ~1–3 s per frame per core.
+- `PY=~/.venvs/anime-ink/bin/python`, run everything from `engine/`.
+
+## Workflow (do all steps, in order)
+1. **Storyboard first**: 6–9 shots, one narration line each, written to `film/lines.json`; show the table (line | picture | main motion) to the user.
+2. **Copy the template** `engine/` to the project folder; write shots in `film/<name>.py` following `film/legend.py`.
+3. **Stills**: `$PY film/render.py --sheet` and `--stills a,b,c` around every peak; open the JPGs and fix problems before going on.
+4. **Render**: `$PY film/render.py --jobs 6 --out out/film.mp4`.
+5. **QA**: `bash scripts/qa.sh out/film.mp4` — must be 1080×1920, 24 fps, yuv420p, no frozen stretch > 0.5 s outside of intended holds.
+6. **Audio** (if requested): voice → re-time shots to the voice → SFX on impact frames → −14 LUFS mix → mux.
+
+## Engine map (`engine/ak`)
+- `core` — colours, noise, easing (`eo, ei, eio, back, spring, seg, keys`), splines (`spl`), pressure ribbons, `Cel` (2× supersampled Cairo layer: `fill, line, stroke, circle, ring, clip, lgrad, rgrad, layer`), compositing (`over, screen, blur, glow, radial`), camera (`cam, layer_cam, affine`).
+- `fx` — `shape/outline` (inked fill), `rim, aura, para, tint, cast`, `screentone, hatch`, `focus_lines, speed_lines, radial_streaks`, `shake, smear, zoomblur`, `impact(mode='bw'|'red'|'inv')`, `chroma_split, shock_ring`, `bolt, crack, crack_web, shards, slash, motes, smoke`.
+- `chars` — `hero_bust, hero_eyes, hero_figure(pose='crouch'|'leap'|'slash'), streamer, klip(mood='ok'|'joy'|'sad'|'fierce')`.
+- `bg` — cached plates `plate(name, fn)`: `room, minimap, tape_strip, sea`.
+- `text` — `text(s, x, y, px, col, face='title'|'mono'|'ui'|'cond'|'wide'|'russo', stroke, scol, shadow, rot, scale)`.
+- `finish` — `finish(img, f, bloom, grade=(shadow, highlight, amount), grain)` and `to8`.
+
+## Quality bar
+Read `references/techniques.md`. Every shot: readable silhouette, one through-object, motion every frame, a caused effect on every accent, text inside 960 px.
+
+## Do not
+Draw or name franchise characters; copy code or frames from other projects without a licence; use image generation; publish secrets; claim a render or a check you did not run.

@@ -1,0 +1,349 @@
+"""«Пять секунд легенды» — 1080x1920, 24 fps.  Each shot: f (global frame) -> float RGB."""
+import math, json, os
+import numpy as np, cv2
+import ak
+from ak.core import (Cel, spl, rgb, ramp, grid, radial, smooth, blur, rect, ellipse, f32, h1, noise, over, screen, glow, cam,
+                     layer_cam, affine, cl, lerp, eo, ei, eio, seg, back, spring, keys, held, xf)
+from ak import fx, chars, bg, text as T
+from ak.finish import finish
+
+FPS = 24
+DUR = [96, 96, 96, 120, 96, 108, 96, 120]
+START = list(np.cumsum([0] + DUR[:-1]))
+TOTAL = int(sum(DUR))
+LINES = [l['say'] for l in json.load(open(os.path.join(os.path.dirname(__file__), 'lines.json'), encoding='utf-8'))]
+RED, ORG, GOLD, CREAM, TEAL, INK = '#e8343a', '#ff7a1a', '#ffc23a', '#f6ead2', '#3fd3c8', '#0b0810'
+W, H = ak.W, ak.H
+
+
+def L_(s, x, y, px, col='#ffffff', face='title', **k):
+    return T.text(s, x, y, px, col, face, **k)
+
+
+def put(im, L, op=1.): return over(im, L, op)
+
+
+# ------------------------------------------------------------------ captions
+def _wrap(s, n=22):
+    out, cur = [], ''
+    for w_ in s.split():
+        if len(cur) + len(w_) + 1 > n and cur: out.append(cur); cur = w_
+        else: cur = (cur + ' ' + w_).strip()
+    return out + [cur]
+
+
+def caption(im, i, q):
+    """line i, q = local frame: lines pop in one after another"""
+    rows = _wrap(LINES[i]); y0 = 1660 - (len(rows) - 1) * 34
+    for k, r in enumerate(rows):
+        t = seg(q, 3 + k * 5, 9 + k * 5)
+        if t <= 0: continue
+        s = .85 + .15 * back(t)
+        im = put(im, T.text(r, W / 2, y0 + k * 70, 54, '#ffffff', 'ui', wght=850, stroke=7, scol=INK, shadow=(0, 6, '#000000'), scale=(s, s)), min(1, t * 2))
+    return im
+
+
+# ------------------------------------------------------------------ S1  night room, 8:00:00 -> 0:05
+_room = None
+
+
+def room():
+    global _room
+    if _room is None: _room = bg.plate('room', bg.room)
+    return _room
+
+
+def screen_game(c, box, f, tone='#1c2a3a'):
+    """stream picture inside a monitor box: dusk battlefield + HUD"""
+    x0, y0, x1, y1 = box; w, h = x1 - x0, y1 - y0
+    c.fill(rect(x0, y0, x1, y1), tone)
+    c.fill(spl(np.array([(x0, y0 + h * .55), (x0 + w * .3, y0 + h * .45), (x0 + w * .7, y0 + h * .52), (x1, y0 + h * .42), (x1, y1), (x0, y1)]), True, corners=(4, 5), n=8), '#24402c')
+    c.fill(spl(np.array([(x0, y0 + h * .7), (x0 + w * .5, y0 + h * .62), (x1, y0 + h * .72), (x1, y1), (x0, y1)]), True, corners=(3, 4), n=8), '#1a3020')
+    for k in range(6):
+        px = x0 + w * (.2 + .12 * k) + 6 * math.sin(f * .2 + k); py = y0 + h * (.62 + .03 * math.sin(k))
+        c.circle(px, py, h * .018, '#c8483a' if k % 2 else '#4ac46a')
+    c.fill(rect(x0, y1 - h * .1, x1, y1), '#0c0a12', .9)
+    c.fill(rect(x0 + 10, y0 + 10, x0 + 90, y0 + 42, 6), RED)
+    return c
+
+
+def S1(f):
+    q = f - START[0]; R = room().copy(); sx0, sy0, sx1, sy1 = bg.ROOM['screen']
+    c = Cel(R.shape[1], R.shape[0]); screen_game(c, (sx0, sy0, sx1, sy1), f); Ls = c.layer(); R = over(R, Ls)
+    hrs = 8 * 3600 * eo(q / 60., 2) if q < 60 else 8 * 3600
+    R = over(R, T.text('LIVE', sx0 + 50, sy0 + 26, 22, '#ffffff', 'ui', wght=800, w=R.shape[1], h=R.shape[0]))
+    R = over(R, T.text('%d:%02d:%02d' % (hrs // 3600, hrs % 3600 // 60, hrs % 60), sx1 - 120, sy0 + 28, 26, '#ffffff', 'mono', w=R.shape[1], h=R.shape[0]))
+    x, y = grid(R.shape[0], R.shape[1]); R = R + (radial((sx0 + sx1) / 2, (sy0 + sy1) / 2, 900, 700, 1.6, R.shape[0], R.shape[1]) * .55)[..., None] * rgb('#5a9cff') * .5
+    z = lerp(.62, 1.25, eio(q / 96.)); im = cam(R, 720 + 10 * noise(q / 20), lerp(1350, 1290, eio(q / 96.)), z)
+    # streamer in screen space, scaled with the push
+    sv = chars.streamer(W / 2 - 60, H * .5 + 330 * z, 150 * z, f, nod=.3 * math.sin(q * .08)); im = put(im, sv)
+    c = Cel(); fx.motes(c, f, 40, 3, '#9fc0ff', a=(.1, .4)); im = put(im, c.layer())
+    if q >= 46:   # title: the long number, then the five seconds
+        t = seg(q, 46, 54); sh = fx.shake(q, 14, 2, 3, 70) if q >= 70 else np.zeros(2)
+        if q < 70:
+            im = im * (1 - .5 * t)
+            im = put(im, T.text('8:00:00', W / 2 + sh[0], 820, 150 * (.9 + .1 * back(t)), CREAM, 'mono', stroke=10, scol=INK, shadow=(0, 14, '#000000')), t)
+            im = put(im, T.text('ЧАСОВ ЭФИРА', W / 2, 990, 64, ORG, 'title', stroke=6, scol=INK), t)
+        else:
+            u = seg(q, 70, 78); im = im * .45
+            if q < 73: im = fx.impact(im + put(np.zeros_like(im), T.text('0:05', W / 2, 820, 260, '#ffffff', 'mono', stroke=10, scol=INK)), 'red' if q == 71 else 'bw')
+            else:
+                c = Cel(); fx.focus_lines(c, W / 2, 840, 420, n=120, col=GOLD, seed=q // 2, a=.35); im = put(im, c.layer())
+                im = put(im, T.text('0:05', W / 2 + sh[0], 840 + sh[1], 260 * (1 + .25 * (1 - spring(u * 1.4))), GOLD, 'mono', stroke=12, scol=INK, shadow=(0, 16, '#000000')))
+                im = put(im, T.text('ЗАПОМНЯТ', W / 2, 1040, 70, CREAM, 'title', stroke=6, scol=INK))
+    return caption(im, 0, q)
+
+
+# ------------------------------------------------------------------ S2  farming, chat asleep, 12 viewers
+def S2(f):
+    q = f - START[1]; c = Cel(); box = (-20, 140, W + 20, 1380); screen_game(c, box, f, '#1b2438'); L = c.layer()
+    im = ramp(grid()[1] / H, [(0, '#0d0b18'), (1, '#05040a')]); im = put(im, L)
+    # gold ticking + farming creeps
+    gold = 412 + q // 6 * 3
+    im = put(im, T.text('%d' % gold, 160, 1330, 46, GOLD, 'mono', stroke=5, scol=INK))
+    # chat panel
+    c = Cel(); c.fill(rect(600, 200, 1060, 1180, 26), '#0d0b16', .88); fx.outline(c, rect(600, 200, 1060, 1180, 26), 4, '#2a2442', 2); im = put(im, c.layer())
+    msgs = ['zzz', '...', 'zzz', 'го спать', 'zzz', '...', 'когда ульта?', 'zzz', 'zzz']
+    for k in range(7):
+        idx = (q // 16 + k); yy = 1120 - k * 120 + (q % 16) * -7.5
+        if 240 < yy < 1150:
+            c = Cel(); c.fill(rect(630, yy - 40, 1030, yy + 40, 18), '#1d1930'); im = put(im, c.layer())
+            im = put(im, T.text(msgs[idx % len(msgs)], 660, yy, 36, '#8b86a8', 'ui', wght=600, anchor='lm'))
+    im = put(im, T.text('ЧАТ', 830, 245, 34, '#6c6690', 'ui', wght=800))
+    # viewer counter pops
+    t = seg(q, 30, 38); s = .6 + .4 * back(t)
+    c = Cel(); c.fill(rect(70, 210, 470, 340, 30), RED); fx.outline(c, rect(70, 210, 470, 340, 30), 6, INK, 4); Lc = c.layer()
+    Lc = affine(Lc, s, 0, 270, 275, border=cv2.BORDER_CONSTANT); im = put(im, Lc, t)
+    im = put(im, T.text('12 зрителей', 270, 275, 54 * s, '#ffffff', 'ui', wght=850, stroke=4, scol=INK), t)
+    # foreground: the streamer's head nodding off
+    nod = .6 + .6 * math.sin(q * .07); im = put(im, chars.streamer(250, 1500 + 20 * nod, 230, f, nod=nod))
+    c = Cel(); fx.motes(c, f, 30, 9, '#8fb0ff', a=(.1, .35)); im = put(im, c.layer())
+    im = cam(im, W / 2, H / 2, 1.0 + .06 * eio(q / 96.))
+    return caption(im, 1, q)
+
+
+# ------------------------------------------------------------------ S3  five enemies converge -> eyes open
+_map = None
+
+
+def S3(f):
+    global _map
+    q = f - START[2]
+    if q < 50:
+        if _map is None: _map = bg.plate('minimap', bg.minimap)
+        n = 1200; M = _map.copy(); c = Cel(n, n); t = eio(q / 40.)
+        tx, ty = 610, 560
+        c.circle(tx, ty, 26, '#3fd36b'); fx.outline(c, ellipse(tx, ty, 26), 5, INK, 1)
+        for k in range(5):
+            a = k / 5 * 6.283 + .5; r0 = 430
+            x = lerp(tx + math.cos(a) * r0, tx + math.cos(a) * 70, t); y = lerp(ty + math.sin(a) * r0, ty + math.sin(a) * 70, t)
+            c.circle(x, y, 24, RED); fx.outline(c, ellipse(x, y, 24), 5, INK, k)
+            c.stroke(np.array([[x, y], [lerp(x, tx, .35), lerp(y, ty, .35)]]), 4, RED, .5)
+        pr = (q % 12) / 12.; c.ring(tx, ty, 40 + 220 * pr, 8, RED, 1 - pr)
+        M = over(M, c.layer())
+        im = cam(M, tx, ty, lerp(.95, 2.0, ei(q / 50., 2)), .08 * math.sin(q * .05))
+        if (q // 4) % 2 == 0 and q > 26: im = im + rgb(RED) * .18
+        im = put(im, T.text('5', 850, 420, 260, RED, 'title', stroke=10, scol=INK, shadow=(0, 12, '#000000'), scale=(1 + .3 * (1 - eo(seg(q, 20, 28))),) * 2), seg(q, 20, 24))
+        im = put(im, T.text('ВРАГОВ', 850, 590, 64, CREAM, 'title', stroke=6, scol=INK), seg(q, 22, 26))
+    else:
+        u = q - 50; op = 0.08 if u < 8 else min(1, .08 + (u - 8) / 3.)
+        im = ramp(grid()[1] / H, [(0, '#0b0712'), (1, '#1a0f14')]); E = chars.hero_eyes(f, op, 1. if u > 11 else 0, look=-.2 if u < 20 else .1)
+        z = 1.0 + .15 * eo(seg(u, 8, 46)); E = layer_cam(E, W / 2, H / 2, z); im = put(im, E)
+        if u >= 10:
+            c = Cel(); fx.focus_lines(c, W / 2, H / 2, 520, n=170, col='#ffffff', seed=u // 2, a=.55 * (1 - seg(u, 10, 40) * .6)); im = put(im, c.layer())
+            sh = fx.shake(u, 22, 4, 4, 10); im = affine(im, 1, 0, tx=sh[0], ty=sh[1])
+        if u in (10, 11): im = fx.impact(im, 'bw' if u == 10 else 'inv')
+        im = im + glow(np.zeros_like(im), W / 2, H / 2, 600, ORG, .25 * seg(u, 10, 16))
+    return caption(im, 2, q)
+
+
+# ------------------------------------------------------------------ S4  ULT x5, RAMPAGE
+KILLS = [12, 22, 32, 42, 52]
+
+
+def kill_feed(im, q):
+    for k, kq in enumerate(KILLS):
+        if q < kq: break
+        t = seg(q, kq, kq + 5); x = lerp(1300, 760, eo(t)); y = 300 + k * 108
+        c = Cel(); c.fill(rect(x - 230, y - 44, x + 280, y + 44, 14), '#120c14', .92); c.fill(rect(x - 230, y - 44, x - 214, y + 44), ORG)
+        fx.outline(c, rect(x - 230, y - 44, x + 280, y + 44, 14), 4, RED, k); im = put(im, c.layer())
+        im = put(im, T.text('×%d' % (k + 1), x - 150, y, 52, GOLD, 'mono', stroke=4, scol=INK))
+        im = put(im, T.text(['УБИЙСТВО', 'ДВОЙНОЕ', 'ТРОЙНОЕ', 'УЛЬТРА', 'РАМПАГА'][k], x + 60, y, 38, CREAM, 'title', stroke=3, scol=INK))
+    return im
+
+
+def S4(f):
+    q = f - START[3]; x, y = grid()
+    base = ramp(np.clip(np.hypot(x - W / 2, y - H * .45) / 1300, 0, 1), [(0, '#5a140e'), (.5, '#26080c'), (1, '#07040a')])
+    if q < 12:      # charge: crouch, energy gathers
+        im = base * (1 + .3 * seg(q, 0, 12)); c = Cel(); fx.focus_lines(c, W / 2, 1000, 360 - 15 * q, n=150, col='#07040a', seed=q // 2); im = put(im, c.layer())
+        F = chars.hero_figure(W / 2, 1150, 330, 'crouch', f, blade=seg(q, 0, 12)) if False else chars.hero_figure(W / 2, 1150, 170, 'crouch', f, blade=seg(q, 0, 12)); im = fx.aura(im, F, 20, ORG, .9 * seg(q, 2, 12)); im = put(im, fx.rim(F, -8, -6, ORG, 1.))
+    elif q < 64:    # five strikes
+        k = sum(q >= kk for kk in KILLS); lq = q - max([kk for kk in KILLS if kk <= q] or [12])
+        pose = 'leap' if lq < 4 else 'slash'; side = 1 if k % 2 else -1
+        im = base.copy(); c = Cel(); fx.speed_lines(c, .9 * side, 120, 8, (500, 1800), '#07040a', q, a=.9); im = put(im, c.layer())
+        F = chars.hero_figure(W / 2 + side * lerp(-260, 140, eo(lq / 8.)), 1080 - 60 * math.sin(lq * .4), 170, pose, f)
+        if side < 0: F = F[:, ::-1].copy()
+        if lq < 3: F = fx.smear(F, 140 * side, -40, 9)
+        im = fx.aura(im, F, 16, ORG, .7); im = put(im, fx.rim(F, -9, -6, ORG, 1.))
+        c = Cel(); a0 = (k * 1.7) % 3
+        fx.slash(c, (W / 2 - 520 * math.cos(a0), 900 - 600 * math.sin(a0)), (W / 2 + 520 * math.cos(a0), 1100 + 500 * math.sin(a0)), 70, seg(lq, 0, 9), '#fff4dc', ORG); im = put(im, c.layer())
+        c = Cel(); fx.crack_web(c, W / 2 + 120 * math.cos(k * 2.3), 1000 + 200 * math.sin(k * 1.3), 600, 8, eo(seg(lq, 0, 6)), seed=k); im = put(im, c.layer(), .8)
+        c = Cel(); fx.shards(c, W / 2, 1000, lq / 24., 30, 1800, 34, seed=k, col='#07040a'); fx.shards(c, W / 2, 1000, lq / 24., 18, 1500, 22, seed=k + 9, col=GOLD); im = put(im, c.layer())
+        sh = fx.shake(q, 30, 6, 3, q - lq); im = affine(im, 1 + .05 * (1 - seg(lq, 0, 5)), 0, tx=sh[0], ty=sh[1])
+        if lq < 2: im = fx.impact(im, 'bw' if (lq + k) % 2 == 0 else 'red')
+        im = kill_feed(im, q)
+    else:           # RAMPAGE
+        u = q - 64; im = base * 1.2; c = Cel(); fx.focus_lines(c, W / 2, 860, 380, n=200, col='#07040a', seed=u // 2); im = put(im, c.layer())
+        F = chars.hero_figure(W / 2 - 60, 1300, 190, 'slash', f, wind=.6); im = fx.aura(im, F, 26, ORG, 1.); im = put(im, fx.rim(F, -10, -6, ORG, 1.))
+        t = seg(u, 2, 10); s = 1 + 1.6 * (1 - spring(t * 1.2, 9, 4.5)) if u >= 2 else 3
+        if u >= 2:
+            c = Cel(); fx.crack_web(c, W / 2, 820, 700, 11, eo(seg(u, 4, 14)), seed=77, w=9); im = put(im, c.layer())
+            sh = fx.shake(u, 26, 8, 4, 6)
+            im = put(im, T.text('RAMPAGE', W / 2 + sh[0], 830 + sh[1], 135 * s, GOLD, 'title', stroke=12, scol=INK, shadow=(0, 18, '#3a0606'), rot=-.06))
+            im = put(im, T.text('РАМПАГА!', W / 2, 1000, 84, CREAM, 'title', stroke=7, scol=INK, rot=-.06), seg(u, 8, 12))
+            c = Cel(); fx.shards(c, W / 2, 830, max(0, u - 6) / 24., 40, 2200, 30, seed=5, col=GOLD); im = put(im, c.layer())
+            im = fx.shock_ring(im, W / 2, 830, 90 * max(0, u - 6), 60, 26 * (1 - seg(u, 6, 30)))
+        if u in (6, 7): im = fx.impact(im, 'red' if u == 6 else 'bw')
+        im = fx.chroma_split(im, 8 * (1 - seg(u, 6, 20)), W / 2, 830)
+        im = kill_feed(im, 63)
+    return caption(im, 3, q)
+
+
+# ------------------------------------------------------------------ S5  the moment sinks into the recording
+def S5(f):
+    q = f - START[4]; im = ramp(grid()[1] / H, [(0, '#0d0a1c'), (1, '#05040a')])
+    off = q * 9; top = lerp(1500, 860, eio(seg(q, 6, 60)))
+    c = Cel(); y0 = 520; bg.tape_strip(c, y0, 300, off, hl=2); im = put(im, c.layer())
+    for k in range(-1, 5):
+        xx = k * 360 - off % 360 + 180; hr = int(off // 360) + k + 1
+        im = put(im, T.text('%d:00:00' % max(1, hr), xx, y0 + 150, 40, '#8b86a8', 'mono'))
+    # the gold moment drops out of the strip and sinks
+    t = seg(q, 14, 70); gx = 2 * 360 - off % 360 + 180 - (off // 360 - 0) * 0; gx = lerp(560, 540, t); gy = lerp(y0 + 150, 1500, ei(t, 1.7)); rot = .5 * t
+    c = Cel(); card = xf(rect(-150, -100, 150, 100, 14), 1 - .3 * t, rot, gx, gy); fx.shape(c, card, GOLD, 5, INK, 3); Lg = c.layer()
+    Lg = over(np.zeros((H, W, 3), f32), Lg) * 0 + 0 if False else Lg
+    im = fx.aura(im, Lg, 20, GOLD, .7 * (1 - t)); im = put(im, Lg)
+    im = put(im, T.text('×5', gx, gy, 90 * (1 - .3 * t), INK, 'mono', rot=rot))
+    deep, m, lip = bg.sea(f, top=top); im = im * (1 - m[..., None]) + (deep * (1 - .0)) * m[..., None] + lip * (1 - m[..., None])
+    # rings where it went under
+    if gy > top:
+        rq = q - (14 + 56 * ((top - y0 - 150) / (1500 - y0 - 150)) ** (1 / 1.7))
+        c = Cel()
+        for k in range(3):
+            rr = 40 + 16 * (q % 40) + k * 70; c.ring(gx, top + 4, rr, 4, '#9cc4ff', max(0, .7 - rr / 900), ); 
+        im = put(im, c.layer())
+    im = put(im, T.text('ЧЕРЕЗ ЧАС', W / 2, 300, 96, CREAM, 'title', stroke=7, scol=INK), seg(q, 2, 8))
+    return caption(im, 4, q)
+
+
+# ------------------------------------------------------------------ S6  Klip dives after it
+def S6(f):
+    q = f - START[5]; x, y = grid()
+    top = 520 if q < 24 else -400
+    if q < 24:   # dive from above into the sea
+        im = ramp(y / H, [(0, '#0d0a1c'), (1, '#05040a')]); deep, m, lip = bg.sea(f, top=top); im = im * (1 - m[..., None]) + deep * m[..., None] + lip
+        t = seg(q, 0, 16); kx, ky = lerp(820, 540, t), lerp(-150, 700, ei(t, 1.6))
+        K = chars.klip(kx, ky, 260, f, 'fierce', rot=lerp(.6, 3.0, t), squash=-.15); im = fx.aura(im, K, 14, '#ffffff', .4); im = put(im, K)
+        if q >= 15:
+            c = Cel(); r = np.random.default_rng(3)
+            for k in range(14):
+                a = -math.pi / 2 + r.normal(0, .7); v = r.uniform(300, 900); tt = (q - 15) / 24.
+                px, py = 540 + math.cos(a) * v * tt, top + math.sin(a) * v * tt + 1200 * tt * tt
+                c.fill(xf(ellipse(0, 0, 18, 40, 14), 1, a + math.pi / 2, px, py), '#e8f2ff')
+            fx.outline(c, ellipse(540, top + 10, 120 + 30 * (q - 15), 26), 6, '#e8f2ff', 2); im = put(im, c.layer())
+    else:        # underwater: the waveform of the stream, three marks
+        u = q - 24; im = ramp(y / H, [(0, '#16295a'), (.5, '#0b1434'), (1, '#03050d')])
+        sh_ = np.zeros((H, W), f32)
+        for k in range(5): sh_ += np.exp(-((x - (200 + k * 200 + 40 * math.sin(f * .03 + k)) - (y * .25)) / 30) ** 2) * (1 - y / H)
+        im = im + sh_[..., None] * rgb('#4a78d0') * .18
+        wy = 1050; c = Cel(); xs = np.linspace(-20, W + 20, 220); off = u * 14
+        amp = 50 + 30 * np.sin(xs / 37 + off * .02) * np.sin(xs / 91)
+        for (px, a) in ((300, 1.), (560, 1.6), (820, 2.)):
+            amp = amp + 340 * a * np.exp(-((xs - px + 0) / 45) ** 2) * seg(u, 6 + px / 40 - 7, 14 + px / 40 - 7)
+        top_ = np.c_[xs, wy - amp]; bot = np.c_[xs[::-1], wy + amp[::-1]]
+        c.fill(np.vstack([top_, bot]), '#3fd3c8', .85); c.line(top_, 4, '#bff6f0'); im = fx.aura(im, c.layer(), 18, TEAL, .6); im = put(im, c.layer())
+        for k, (px, lab) in enumerate(((300, 'ПИК ЧАТА'), (560, 'КРИК'), (820, '×5'))):
+            t = seg(u, 10 + k * 14, 16 + k * 14)
+            if t <= 0: continue
+            c = Cel(); c.ring(px, wy - 400, 60 + 40 * eo(t), 8, GOLD, t); c.circle(px, wy - 400, 46 * back(t), GOLD)
+            fx.outline(c, ellipse(px, wy - 400, 46 * back(t)), 5, INK, k); im = put(im, c.layer())
+            im = put(im, T.text(lab, px, wy - 520, 46 if k < 2 else 70, CREAM, 'title', stroke=5, scol=INK), t)
+            pr = ((u - 10 - k * 14) % 16) / 16.; c = Cel(); c.ring(px, wy - 400, 70 + 150 * pr, 5, GOLD, (1 - pr) * .8); im = put(im, c.layer())
+        kx = lerp(-100, 940, eio(u / 84.)); ky = 1380 + 60 * math.sin(u * .2)
+        im = put(im, chars.klip(kx, ky, 220, f, 'fierce', rot=.25 + .1 * math.sin(u * .3)))
+        c = Cel(); r = np.random.default_rng(f // 2)
+        for k in range(22): bx = kx - 60 - r.uniform(0, 300); by = ky - r.uniform(-60, 120) - (u % 10) * 6; c.ring(bx, by, r.uniform(4, 14), 3, '#cfe6ff', .7)
+        fx.motes(c, f, 60, 11, '#9cc4ff', drift=(0, -40), a=(.1, .4)); im = put(im, c.layer())
+    return caption(im, 5, q)
+
+
+# ------------------------------------------------------------------ S7  cut -> vertical clip with subtitles
+def phone(im, cx, cy, w, h, f, t_cap=1., r=40):
+    c = Cel(); body = rect(cx - w / 2 - 18, cy - h / 2 - 18, cx + w / 2 + 18, cy + h / 2 + 18, r + 14); fx.shape(c, body, '#121018', 6, INK, 2)
+    scr = rect(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2, r); im = put(im, c.layer())
+    m = Cel(); m.fill(scr, '#ffffff'); M = m.layer()[..., 3:4]
+    inner = ramp(grid()[1] / H, [(0, '#5a140e'), (1, '#140608')])
+    hb = chars.hero_bust(cx, cy - h * .12, h * .2, f, wind=.6); inner = put(inner, hb)
+    inner = put(inner, T.text('РАМПАГА!', cx, cy + h * .26, w * .13, GOLD, 'title', stroke=6, scol=INK), t_cap)
+    inner = put(inner, T.text('5 убийств за 5 секунд', cx, cy + h * .36, w * .07, '#ffffff', 'ui', wght=800, stroke=4, scol=INK), t_cap)
+    return im * (1 - M) + inner * M
+
+
+def S7(f):
+    q = f - START[6]; x, y = grid(); im = ramp(y / H, [(0, '#1a0f24'), (1, '#07040c')])
+    if q < 26:   # scissors slash through the strip
+        c = Cel(); bg.tape_strip(c, 820, 300, 200 + q * 4, hl=1); L = c.layer(); im = put(im, L)
+        t = seg(q, 4, 16); c = Cel(); fx.slash(c, (180, 300), (420, 1700), 60, t, '#ffffff', None, .05); fx.slash(c, (900, 300), (660, 1700), 60, seg(q, 10, 22), '#ffffff', None, -.05); im = put(im, c.layer())
+        K = chars.klip(lerp(200, 880, eo(seg(q, 4, 22))), lerp(700, 640, t), 230, f, 'fierce', rot=-.3); im = put(im, fx.smear(K, 120, 0, 7) if q < 18 else K)
+        if q in (8, 15): im = fx.impact(im, 'bw')
+        sh = fx.shake(q, 16, 3, 3, 8 if q < 15 else 15); im = affine(im, 1, 0, tx=sh[0], ty=sh[1])
+    else:        # the cut piece rotates up into a vertical phone
+        u = q - 26; t = eio(seg(u, 0, 20)); w_ = lerp(320, 600, t); h_ = lerp(220, 1066, t)
+        c = Cel(); fx.focus_lines(c, W / 2, 900, 640, n=120, col=GOLD, seed=u // 3, a=.25); im = put(im, c.layer())
+        im = phone(im, W / 2, 880, w_, h_, f, seg(u, 18, 26))
+        im = put(im, chars.klip(900, 1430, 220, f, 'joy', arm=1., rot=.1 * math.sin(u * .3)))
+        im = put(im, T.text('9:16', 210, 400, 90, CREAM, 'mono', stroke=6, scol=INK), seg(u, 20, 26))
+    return caption(im, 6, q)
+
+
+# ------------------------------------------------------------------ S8  bot CTA
+def S8(f):
+    q = f - START[7]; x, y = grid(); im = ramp(np.clip(np.hypot(x - W / 2, y - 800) / 1400, 0, 1), [(0, '#2a1a10'), (1, '#07040a')])
+    c = Cel(); fx.focus_lines(c, W / 2, 800, 700, n=140, col=ORG, seed=q // 3, a=.18); im = put(im, c.layer())
+    t = eo(seg(q, 0, 10)); yy = lerp(-400, 0, t)
+    c = Cel(); card = rect(90, 170 + yy, 990, 560 + yy, 40); fx.shape(c, card, '#16121f', 5, INK, 1); c.circle(200, 290 + yy, 58, RED); im = put(im, c.layer())
+    im = put(im, chars.klip(200, 296 + yy, 90, f, 'ok', legs=False))
+    im = put(im, T.text('@sclipper_bot', 290, 270 + yy, 58, '#ffffff', 'ui', wght=850, anchor='lm'))
+    im = put(im, T.text('бот-клипер', 290, 335 + yy, 36, '#9a94b8', 'ui', wght=600, anchor='lm'))
+    tt = seg(q, 10, 18); n = int(len('twitch.tv/твой_стрим') * tt)
+    c = Cel(); c.fill(rect(160, 410 + yy, 920, 510 + yy, 30), '#2a2442'); im = put(im, c.layer())
+    im = put(im, T.text('twitch.tv/твой_стрим'[:n] + ('|' if q % 12 < 6 and tt < 1 else ''), 200, 460 + yy, 40, '#d8d2f0', 'ui', wght=600, anchor='lm'))
+    for k in range(2):   # two clip previews
+        s_ = seg(q, 22 + k * 6, 32 + k * 6)
+        if s_ > 0: im = phone(im, lerp(W + 300, 330 + k * 420, eo(s_)), 980, 300, 533, f + k * 7, 1., 26)
+    tc = seg(q, 44, 52); sc = 1 + .5 * (1 - spring(tc * 1.3, 10, 5))
+    if tc > 0:
+        c = Cel(); c.fill(xf(rect(-470, -80, 470, 80, 30), sc, -.03, W / 2, 1320), GOLD); fx.outline(c, xf(rect(-470, -80, 470, 80, 30), sc, -.03, W / 2, 1320), 7, INK, 3)
+        im = fx.aura(im, c.layer(), 24, GOLD, .6); im = put(im, c.layer())
+        im = put(im, T.text('ПЕРВЫЙ СТРИМ — БЕСПЛАТНО', W / 2, 1320, 42 * sc, INK, 'title', rot=-.03))
+    im = put(im, T.text('ССЫЛКА В ПРОФИЛЕ', W / 2, 1455, 50, CREAM, 'title', stroke=5, scol=INK), seg(q, 56, 62))
+    im = put(im, chars.klip(930, 1250 + 10 * math.sin(q * .2), 170, f, 'joy', arm=.7 + .3 * math.sin(q * .5), rot=.1))
+    c = Cel(); r = np.random.default_rng(4)
+    for k in range(26):
+        ph = (q * .05 + r.random()) % 1; px = r.uniform(60, 1020); py = 1480 - ph * 1300; s_ = 10 * math.sin(ph * math.pi)
+        c.fill(np.array([[px, py - s_ * 2], [px + s_ * .5, py], [px, py + s_ * 2], [px - s_ * .5, py]]), GOLD, .8)
+    im = put(im, c.layer())
+    return caption(im, 7, q)
+
+
+SHOTS = [S1, S2, S3, S4, S5, S6, S7, S8]
+GRADE = [('#1a2a6a', '#ffd9b0', .5), ('#1a2a6a', '#c8d8ff', .5), ('#2a0a1a', '#ffd0a0', .4), ('#3a0606', '#ffe0a0', .5),
+         ('#0a1a4a', '#c8d8ff', .5), ('#0a2a4a', '#c8fff6', .4), ('#2a0a2a', '#ffe0b0', .4), ('#3a1a06', '#fff0c0', .4)]
+
+
+def frame(f):
+    i = max(k for k in range(8) if START[k] <= f)
+    im = SHOTS[i](f)
+    q = f - START[i]
+    if q < 2 and i > 0: im = im * (.4 + .3 * q)   # hard cut with a 2-frame dip
+    return finish(im, f, grade=GRADE[i], bloom=.36 if i in (3, 7) else .28)

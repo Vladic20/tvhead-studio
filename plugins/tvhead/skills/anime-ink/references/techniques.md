@@ -1,0 +1,35 @@
+# Techniques — what makes a code-drawn frame look like TV anime
+
+## Drawing
+- **Ink line = ribbon, not stroke.** `Cel.line(P, w, taper=(a,b), press, tremor)`: width tapers at both ends, pressure noise along the line, 0.2–0.4 px tremor. Outer contour 1.5–2× thicker than inner lines.
+- **Cel shading in 2–3 flat tones.** Fill the shape, `clip` to it, fill the shadow shape (light from one side), add one light shape; then `outline`. Never a smooth gradient on a character.
+- **Rim light** (`fx.rim`) from the strongest light in the scene (screen glow, fire, aura); `fx.para` = soft overall gradient (multiply) to set the depth.
+- **Faces at 2.5-D.** Shift features with `look` (−1…1) instead of drawing new views; eyes carry the emotion — large iris gradient, dark pupil, two highlights, thick upper lid line, lashes at the outer corner.
+- **Silhouette first.** Check every pose as a black fill: arms and weapons away from the body, cloak/scarf trailing opposite to motion. Full figures at 150–200 px per 100 units in 1080×1920; bigger ones turn into blobs.
+- **Texture by tone, not noise.** `screentone` (dots), `hatch` (shadow areas), light paper grain from `finish`.
+
+## Motion
+- 24 fps; ordinary motion on 2s (`held(f, 2)`), impacts and shake on 1s.
+- Key poses + easing (`eo`, `back`, `spring`), not linear lerp. Anticipation → action → follow-through.
+- **Smear** (`fx.smear`) on the 2–3 fastest frames; **speed lines** in the direction of travel; **focus lines** to pull the eye to the subject.
+- Cloth, hair, scarf move all the time (`sin(f·k − i)` along the chain), so even a still pose lives.
+- Camera: slow push (`cam` zoom 1.0→1.1 over the shot) + rotational drift; `fx.shake(f, amp, seed, decay, t0)` started exactly on the hit.
+
+## Impact grammar (the peak of a film)
+1. Charge 8–12 frames: darker, focus lines closing in, aura growing.
+2. Hit: 1 frame `impact('bw')`, 1 frame `impact('red')` or `'inv'` — max two in a row.
+3. Follow-through 6–12 frames: `crack_web` growing (`t` 0→1), `shards`, `shock_ring`, `chroma_split` decaying, shake decaying.
+4. Title slam: scale 2.5→1 with `spring`, ink stroke 10–12 px, slight rotation (−0.06 rad), hold ≥ 12 frames.
+
+## Composition (9:16)
+- Safe text width 960 px; captions bottom (y 1600–1700), titles in the upper third, CTA y 1250–1500.
+- One focal point per shot; UI elements (kill feed, chat, counters) at the edges.
+
+## Finish
+`finish(img, f, bloom, grade=(shadow_tint, highlight_tint, amount))`: diffusion + bloom on highlights, warm halation, light chromatic aberration at the edges, vignette, split-tone grade per shot, deterministic grain. Grade per shot keeps the colour script: cold blue for the boring stream, red/black for the fight, gold for the payoff.
+
+## QA checklist
+- Sheet of every shot + each impact frame viewed by eye.
+- `scripts/qa.sh`: 1080×1920, 24 fps, yuv420p, duration, no frozen stretch > 0.5 s outside of holds.
+- Text not cropped, captions not over the CTA, every word readable on a phone.
+- After audio: voice and captions in sync, SFX on impact frames, −14 LUFS.
