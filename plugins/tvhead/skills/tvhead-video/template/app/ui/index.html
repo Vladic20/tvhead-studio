@@ -4,14 +4,22 @@
 <title>tvhead studio</title>
 <link rel="icon" href="/ui/icon.png">
 <link rel="stylesheet" href="/ui/style.css">
+<link rel="stylesheet" href="/ui/plan.css">
+<link rel="stylesheet" href="/ui/refs.css">
+<link rel="stylesheet" href="/ui/clipper.css">
+<link rel="stylesheet" href="/ui/packs.css">
 </head><body>
 <header class="top">
   <div class="brand"><svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true"><path d="M24 12 18 2M40 12l6-10" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><rect x="6" y="12" width="52" height="44" rx="8" fill="#585858" stroke="currentColor" stroke-width="4"/><rect x="14" y="19" width="36" height="30" rx="5" fill="#e9ebeb" stroke="currentColor" stroke-width="3"/><circle cx="25" cy="31" r="3" fill="currentColor"/><circle cx="39" cy="31" r="3" fill="currentColor"/><path d="M26 39q6 5 12 0" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
     <span>tvhead <b>studio</b></span></div>
   <nav class="tabs" data-i18n-aria="nav.aria">
-    <button type="button" data-view="studio" aria-current="page" data-i18n="tab.studio">Studio</button>
+    <button type="button" data-view="plan" aria-current="page" data-i18n="tab.plan">Plan</button>
+    <button type="button" data-view="studio"><span data-i18n="tab.studio">Studio</span></button>
+    <button type="button" data-view="refs"><span data-i18n="tab.refs">References</span> <span class="count" id="refsCount"></span></button>
+    <button type="button" data-view="packs"><span data-i18n="tab.packs">Packs</span> <span class="count" id="packsCount"></span></button>
     <button type="button" data-view="library"><span data-i18n="tab.library">Cast &amp; world</span> <span class="count" id="libCount"></span></button>
     <button type="button" data-view="media"><span data-i18n="tab.media">Videos</span> <span class="count" id="mediaCount"></span></button>
+    <button type="button" data-view="clipper"><span data-i18n="tab.clipper">Clipper</span> <span class="count" id="clipperCount"></span></button>
   </nav>
   <div class="pills">
     <span class="pill" id="pillClaude" data-i18n-title="pill.claude.title">Claude: …</span>
@@ -24,9 +32,16 @@
   </div>
 </header>
 
-<main class="layout" id="studioView">
+<!-- 3.0 feature views: each is filled by its own script (ui/plan.js, refs.js, packs.js, clipper.js) -->
+<main class="layout one" id="planView" data-view="plan"></main>
+<main class="layout one" id="refsView" data-view="refs" hidden></main>
+<main class="layout one" id="packsView" data-view="packs" hidden></main>
+<main class="layout one" id="clipperView" data-view="clipper" hidden></main>
+
+<main class="layout" id="studioView" data-view="studio" hidden>
   <section class="card brief" aria-labelledby="hBrief">
     <h2 id="hBrief" data-i18n="brief.h">New video</h2>
+    <p class="notice quick"><span data-i18n="quick.hint"></span> <button type="button" class="btn" id="toPlan" data-i18n="quick.btn">Plan</button></p>
     <form id="briefForm" autocomplete="off">
       <label class="field"><span data-i18n="brief.topic">Topic</span>
         <textarea name="topic" rows="3" required data-i18n-ph="brief.topic.ph"></textarea></label>
@@ -89,7 +104,8 @@
 
       <div class="field engine"><span data-i18n="engine">Who makes the video</span>
         <label class="check" id="cliOpt"><input type="radio" name="engine" value="cli" checked> <span data-i18n="engine.cli"></span></label>
-        <label class="check"><input type="radio" name="engine" value="session"> <span data-i18n="engine.session"></span></label></div>
+        <label class="check"><input type="radio" name="engine" value="session"> <span data-i18n="engine.session"></span></label>
+        <label class="check" id="codexOpt" hidden><input type="radio" name="engine" value="codex"> <span data-i18n="engine.codex"></span></label></div>
 
       <label class="field"><span data-i18n="notes">Notes</span>
         <textarea name="notes" rows="2" data-i18n-ph="notes.ph"></textarea></label>
@@ -116,7 +132,7 @@
   </section>
 </main>
 
-<main class="layout" id="libView" hidden>
+<main class="layout" id="libView" data-view="library" hidden>
   <section class="card brief" aria-labelledby="hLib">
     <h2 id="hLib" data-i18n="lib.h">Add to the library</h2>
     <form id="libForm" autocomplete="off">
@@ -160,7 +176,7 @@
   </section>
 </main>
 
-<main class="layout one" id="mediaView" hidden>
+<main class="layout one" id="mediaView" data-view="media" hidden>
   <section class="work">
     <div class="libhead mediahead">
       <input id="mediaQ" type="search" data-i18n-ph="media.ph" data-i18n-aria="media.ph">
@@ -196,4 +212,9 @@
 </dialog>
 <script src="/ui/i18n.js"></script>
 <script src="/ui/app.js"></script>
+<script src="/ui/plan.js"></script>
+<script src="/ui/handoff.js"></script>
+<script src="/ui/refs.js"></script>
+<script src="/ui/packs.js"></script>
+<script src="/ui/clipper.js"></script>
 </body></html>

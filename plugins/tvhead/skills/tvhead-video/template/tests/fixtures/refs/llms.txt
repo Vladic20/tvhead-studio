@@ -1,0 +1,52 @@
+# Prompt Motion
+
+> The original library of AI motion graphics prompts: motion videos made with Claude Opus, each with the prompt or skill behind it, ready to copy.
+
+Prompt Motion (https://prompt-motion.com) is the original gallery of AI motion graphics videos, started in October 2026 by @p4nthera_ on X. Every entry shows the video, credits the creator who posted it on X, and gives the full prompt or skill that made it. It has 242 videos: product launch films, UI animations, explainers, animated charts and showreels. Any prompt can be customized for your own project for free.
+
+## Main pages
+
+- [Gallery](https://prompt-motion.com/): every video with its prompt, sorted by popularity
+- [About](https://prompt-motion.com/about): what the site is, when it started, who runs it
+- [Templates](https://prompt-motion.com/templates): our improved prompts, tested, free to copy
+- [Motion graphics prompt generator](https://prompt-motion.com/customize): customize any prompt for your own product, free
+- [Blog](https://prompt-motion.com/blog): guides to making motion graphics with Claude
+
+## Topics
+
+- [Product UI animations made with Claude](https://prompt-motion.com/tags/product-ui): App and website launch videos, product promos and interface walkthroughs, with the prompts that made them.
+- [Phone mockup animations made with Claude](https://prompt-motion.com/tags/phone): Mobile app promos and screen animations shown on a phone, with the prompts that made them.
+- [Animated charts made with Claude](https://prompt-motion.com/tags/charts): Videos where charts, graphs and numbers move: dashboards, stats reveals and data stories, with the prompts that made them.
+- [Animated diagrams and explainers made with Claude](https://prompt-motion.com/tags/diagrams): Explainer videos built on diagrams, flows and annotated scenes, with the prompts that made them.
+- [Kinetic typography made with Claude](https://prompt-motion.com/tags/kinetic-type): Motion graphics where the text is the animation: title sequences, intros and type-led showreels, with the prompts that made them.
+- [Shape animations made with Claude](https://prompt-motion.com/tags/shapes): Abstract motion design built from shapes, lines and geometry, with the prompts that made them.
+- [Particle animations made with Claude](https://prompt-motion.com/tags/particles): Particle systems, glows and generative effects, with the prompts that made them.
+- [Character animations made with Claude](https://prompt-motion.com/tags/characters): Videos and games with animated characters, mascots and creatures, with the prompts that made them.
+- [Photo and image animations made with Claude](https://prompt-motion.com/tags/photos): Motion videos built around photos and images: brand films, studio reels and scroll sections, with the prompts that made them.
+- [Music-synced animations made with Claude](https://prompt-motion.com/tags/music): Videos with a soundtrack, many with the motion timed to the beat, with the prompts that made them.
+- [Code animations made with Claude](https://prompt-motion.com/tags/code): Launch videos for developer tools, with code, terminals and editors on screen, and the prompts that made them.
+
+## Templates
+
+- [The 3D template](https://prompt-motion.com/templates/realtime)
+- [The showreel prompt](https://prompt-motion.com/templates/showreel)
+
+## Guides
+
+- [How to get Claude to fix its motion graphics: plan, check, fix](https://prompt-motion.com/blog/fix-ai-motion-graphics-with-claude): A strong prompt isn't enough. The plan, check and fix loop we use on Claude's motion graphics videos, the fix requests that work, and what each round costs.
+- [AI explainer video prompts: what 27 examples get right and wrong](https://prompt-motion.com/blog/ai-explainer-video-prompts): The prompts behind 27 explainer videos made with Claude. The best gave Claude a process to show from start to finish. None asked it to check its facts.
+- [How to prompt an AI launch video: lessons from 92 real prompts](https://prompt-motion.com/blog/ai-launch-video-prompts): We read the prompts behind 92 product launch videos made with Claude. The short ones reused a viral prompt. The ones people liked said what to show and how.
+- [AI motion graphics prompts: what 230 real examples show](https://prompt-motion.com/blog/ai-motion-graphics-prompts): One 26-word prompt was copied 33 times, and its results ranged from 0 likes to 17,000. What 230 real Claude prompts reveal about getting good motion graphics.
+- [Why AI motion graphics look AI-made, and the prompt lines that fix it](https://prompt-motion.com/blog/make-ai-motion-graphics-look-less-ai): Glows, particle bursts, crossfades, text in the corners. The effects that give AI motion graphics away, taken from the banned lists in real Claude prompts.
+- [Remotion vs HyperFrames vs plain HTML for AI motion graphics](https://prompt-motion.com/blog/remotion-vs-hyperframes): How the creators of 56 AI motion graphics videos rendered them: Remotion, HyperFrames, plain HTML with Playwright, or Three.js. How each works and when to use it.
+
+## Videos
+
+- [Claude motion designer showreel](https://prompt-motion.com/stephanlivera-df17a2): by @stephanlivera, prompt
+- [Shape morphing through UI states](https://prompt-motion.com/twoclipping-5cba86): by @twoclipping, prompt
+- [TasteSkill dashboard showcase](https://prompt-motion.com/lexnlin-f9b3bd8): by @LexnLin, skill
+- [Dub promo video](https://prompt-motion.com/steventey-0d20e4): by @steventey, prompt
+- [Four seasons train window](https://prompt-motion.com/itsolelehmann-e47532): by @itsolelehmann, prompt
+- [Derivative concept explainer](https://prompt-motion.com/linearuncle-5d2bae): by @LinearUncle, prompt
+- [Claude motion reel](https://prompt-motion.com/jasonzhou1993-8595e0): by @jasonzhou1993, prompt
+- [Motion designer showreel](https://prompt-motion.com/zaqailo-212ad3): by @zaqailo, prompt

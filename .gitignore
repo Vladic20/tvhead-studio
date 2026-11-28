@@ -12,3 +12,13 @@ plugins/tvhead/skills/tvhead-video/template/films/*/voice/
 plugins/tvhead/skills/tvhead-video/template/films/*/review/
 plugins/tvhead/skills/tvhead-video/template/films/*/env.json
 plugins/tvhead/skills/tvhead-video/template/films/*/voice.json
+plugins/tvhead/skills/tvhead-video/template/plans/
+plugins/tvhead/skills/tvhead-video/template/handoff/
+plugins/tvhead/skills/tvhead-video/template/cache/
+plugins/tvhead/skills/tvhead-video/template/packs/
+plugins/tvhead/skills/tvhead-video/template/library/
+plugins/tvhead/skills/tvhead-video/template/app/server.log
+plugins/tvhead/skills/tvhead-video/template/.clipper.json
+plugins/tvhead/skills/tvhead-video/template/episodes/*/codex.log
+plugins/tvhead/skills/tvhead-video/template/episodes/*/job.json
+plugins/tvhead/skills/tvhead-video/template/tests/.tmp/

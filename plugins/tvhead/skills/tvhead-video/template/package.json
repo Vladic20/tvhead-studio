@@ -1,11 +1,12 @@
 {
   "name": "tvhead-studio",
-  "version": "2.13.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "description": "Hand-drawn TV-head explainer videos from a story.json: Fish Audio narration via OpenRouter, SVG frames in headless Chrome, ffmpeg",
   "scripts": {
     "app": "node app/launch.mjs",
+    "test": "node --test tests/*.test.mjs",
     "shortcut": "node app/install-shortcut.mjs",
     "demo": "node make.mjs demo",
     "preview": "node make.mjs demo --preview"

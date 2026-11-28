@@ -11,7 +11,7 @@ A [Claude Code](https://claude.com/claude-code) skill and a local app. Type a to
 
 The promo video above was made with the skill itself: `episodes/promo/story.json` → `node make.mjs promo`.
 
-## Four skills in one plugin
+## Six skills in one plugin
 
 | Skill | What it makes |
 |---|---|
@@ -19,6 +19,8 @@ The promo video above was made with the skill itself: `episodes/promo/story.json
 | `motion-studio` | social-media motion reels in Remotion, **five styles from one command**: kinetic motion with a voxel mascot, cozy-3D elevator tower, cozy-3D film set with a clapperboard, an **anime opening** (cel shading, ink outlines, impact frames, speed lines), and a **"shot on a phone"** laptop-screen look (handheld camera, depth of field) |
 | `ai-montage` | documentary montage from real material: charts from real data, licensed archive photos, marker over footage, honest maths |
 | `blender-3d` | 3D scenes and plates from Blender 5.2 (headless or via Blender MCP), a ready clay-mascot turntable in cozy or toon look, PNG + alpha for compositing |
+| `ideation` | a plan before the story: angles, hook, scene structure, visual metaphors and rhythm from free OpenRouter models |
+| `handoff` | an approved brief as a package or a direct run for Claude Code or Codex (CLI and Desktop) |
 
 ![motion-studio styles: motion reel, tower, film set, anime, phone shot, Blender plate](docs/motion-studio-styles.jpg)
 
@@ -35,6 +37,20 @@ npm run deliver -- ~/Desktop/MOTION my-reel        # master at −14 LUFS + a ph
 
 Every frame is a pure function of time, captions stay inside the Reels/TikTok/Shorts safe zone (x 60–960, y 160–1420),
 numbers on screen come from code or real data, and every style was checked from a clean project.
+
+## New in 3.0: plan first, then hand off
+
+The studio app now starts with a plan instead of a blank brief.
+
+- **Plan tab.** Raw idea → three different angles → pick and edit → optional "improve" rounds → final brief. Each angle comes with a hook for the first 3–5 seconds, a scene structure with a visual metaphor per thesis, a rhythm plan, ending options and a list of things to verify. Planning runs on free OpenRouter models only (`lib/ideation.js`: fallback chain, JSON repair, disk cache). "Auto" does the whole chain in one click. Without a key the tab works as a manual planner.
+- **Handoff.** The approved brief goes to Claude Code (as before), to Codex CLI (`codex exec`, run by the app) or into an export package for Claude or Codex Desktop: `brief.json`, `plan.md`, `instructions.md`, `prompt.txt`, `context.md`, reference docs and `AGENTS.md`.
+- **References tab.** A gallery synced from [Prompt Motion](https://prompt-motion.com/) on every start: search, categories, previews, the prompt or skill behind each video. "Use as reference" passes the order of elements, rhythm and camera moves into the plan. References only: videos are streamed from the source, authors are credited and linked, nothing is copied into renders.
+- **Packs tab.** A saved recipe for a series: look, format, length, voices, music, arc, library cards, standing notes, references. One click prefills a new plan; any finished job can be saved as a pack.
+- **Clipper tab.** [Stream Clipper](https://github.com/Vladic20/stream-clipper) inside the studio: the app starts the clipper as a sidecar and drives it through its API (estimate, find moments, live progress, approve or reject clips, edit texts, render). Set `TVHEAD_CLIPPER_DIR` or enter the folder in the tab.
+- **Skills.** `ideation` (plan from the command line) and `handoff` (export or run a job for Claude or Codex) join the plugin.
+- **Network.** On Windows the app uses the system proxy when no `HTTPS_PROXY` is set (`TVHEAD_PROXY=off` to disable).
+
+Tests: `npm test` in the studio folder.
 
 ## Features
 
