@@ -395,7 +395,7 @@ def S8(f):
         im = fx.aura(im, c.layer(), 24, GOLD, .6); im = put(im, c.layer())
         im = put(im, T.text('ПЕРВЫЙ СТРИМ — БЕСПЛАТНО', W / 2, 1320, 42 * sc, INK, 'title', rot=-.03))
     im = put(im, T.text('ССЫЛКА В ПРОФИЛЕ', W / 2, 1455, 50, CREAM, 'title', stroke=5, scol=INK), seg(q, 56, 62))
-    im = put(im, chars.klip(930, 1250 + 10 * math.sin(q * .2), 170, f, 'joy', arm=.7 + .3 * math.sin(q * .5), rot=.1))
+    im = put(im, chars.klip(975, 1470 + 10 * math.sin(q * .2), 120, f, 'joy', arm=.7 + .3 * math.sin(q * .5), rot=.1))
     c = Cel(); r = np.random.default_rng(4)
     for k in range(26):
         ph = (q * .05 + r.random()) % 1; px = r.uniform(60, 1020); py = 1480 - ph * 1300; s_ = 10 * math.sin(ph * math.pi)
