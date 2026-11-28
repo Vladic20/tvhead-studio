@@ -68,7 +68,7 @@ ROOM = dict(floor=M('#2a2438', '#15121f', '#0b0912'), wall=M('#1e2238', '#10121f
             key=M('#3a3848', '#1c1a26'), shelf=M('#4a3428', '#241812'), plant=M('#2a6a4a', '#123424'), pot=M('#c8a070', '#6a4a30'),
             book1=M('#c83a3a', '#6a1a1a'), book2=M('#3a6ac8', '#1a326a'), book3=M('#e0b040', '#7a5a14'),
             hood=M('#3a3e58', '#1e2034', '#10111e', back='hood_in'), hood_in=M('#14141e', '#0a0a10'), jeans=M('#2a3450', '#151a2c'),
-            skin=M('#e9c4a6', '#b27e6c', '#6a4038', kind='skin'), hair=M('#2a1a20', '#120a10', '#060306', hi='#6a4a5a', kind='metal'),
+            skin=M('#e9c4a6', '#b27e6c', '#6a4038', kind='skin'), eye=M('#1a1020', '#1a1020', kind='flat'), white=M('#fff8f0', '#e8ddd0', kind='flat'), hair=M('#2a1a20', '#120a10', '#060306', hi='#6a4a5a', kind='metal'),
             shoe=M('#e8e4f0', '#9a96b0'), phones=M('#1a1a24', '#0b0b10', '#050508', hi='#8088aa', kind='metal'),
             chair=M('#1e1a28', '#0e0c14', '#06050a', hi='#5a5070', kind='metal'), chairred=M('#d8242e', '#7a0e18'))
 KLM = dict(body=M('#ff4a4e', '#b01a2a', '#6a0a18', hi='#ffb0a0', kind='skin'), face=M('#ffd24a', '#e09a1c', '#9a5a08', kind='cel'),
@@ -86,7 +86,7 @@ SIT = dict(root=(0, -.44, 0), pel=(0, -8, 0), sp=(0, 14, 0), hd=(0, 8, 0), aR=(5
            lR=(88, 6, 92, 0), lL=(84, 8, 96, 0), wp=(-60, 0))
 
 
-def streamer(pos=(0, 0, 0), heading=0., f=0, nod=0., type_=1., part0=300):
+def streamer(pos=(0, 0, 0), heading=0., f=0, nod=0., type_=1., part0=300, eyes=None):
     p = dict(Hh.BASE); p.update(SIT)
     p = Hh.add(p, hd=(6 * math.sin(f * .05), 18 * nod, 4 * nod), sp=(0, 4 * nod, 0),
                aR=(0, 0, 0, 4 * math.sin(f * .9) * type_), aL=(0, 0, 0, 4 * math.sin(f * .9 + 2) * type_))
@@ -109,6 +109,17 @@ def streamer(pos=(0, 0, 0), heading=0., f=0, nod=0., type_=1., part0=300):
     m.add(*G.loft(J['neck'], hd - hu * .05, [(0, .055), (1, .05)], ref=fwd), 'skin', pid(9))
     m.add(*G.ellipsoid(hd, (.095, .115, .105), Rh, 16, 12), 'skin', pid(10))
     for sg in (1, -1): m.add(*G.ellipsoid(hd + hs * sg * .095, (.02, .035, .025), Rh, 8, 6), 'skin', pid(10))
+    op = (1 - min(1, nod)) if eyes is None else eyes
+    m.add(*G.ellipsoid(hd + hf * .098 - hu * .008, (.012, .018, .014), Rh, 8, 6), 'skin', pid(10))
+    for sg in (1, -1):
+        e = hd + hf * .092 + hs * sg * .04 + hu * .012
+        if op > .25:
+            m.add(*G.ellipsoid(e, (.02, .017 * op, .008), Rh, 10, 6), 'white', pid(14))
+            m.add(*G.ellipsoid(e + hf * .006 - hu * .002 * (1 - op), (.0095, .012 * op, .004), Rh, 8, 6), 'eye', pid(14))
+            m.add(*G.ellipsoid(e + hf * .009 + hu * .004 + hs * .004, (.003, .004, .002), Rh, 6, 4), 'white', pid(14))
+        else: m.add(*G.box(e - hu * .004, (.04, .005, .01), Rh @ Rz(sg * .12)), 'eye', pid(14))
+        m.add(*G.box(e + hu * (.035 - .01 * (1 - op)), (.045, .009, .012), Rh @ Rz(-sg * (.1 + .15 * (1 - op)))), 'hair', pid(14))
+    m.add(*G.box(hd + hf * .095 - hu * .055, (.03, .006, .01), Rh), 'eye', pid(14))
     m.add(*G.ellipsoid(hd + hu * .03 - hf * .01, (.108, .11, .118), Rh, 18, 12, cut=lambda L: ~((L[:, 2] > .55) & (L[:, 1] < .45))), 'hair', pid(11))
     rng = np.random.default_rng(5)
     for k in range(9):                                       # spiky tufts
@@ -162,9 +173,10 @@ def room(f, monitor_tilt=0.):
         m.add(*G.box((-2.05, 1.2 + k * .45, .9), (.25, .03, .9)), 'shelf', 412)
         for b in range(7):
             m.add(*G.box((-2.05, 1.32 + k * .45, .55 + b * .1), (.18, .2 + .04 * math.sin(b * 3 + k), .07)), ('book1', 'book2', 'book3')[(b + k) % 3], 413)
-    m.add(*G.loft((-1.6, .74, 1.2), (-1.6, .95, 1.2), [(0, .09), (1, .12)], n=10), 'pot', 414)
-    for k in range(7):
-        a = k * .9; m.add(*G.loft((-1.6, .93, 1.2), (-1.6 + .25 * math.cos(a), 1.35 + .1 * math.sin(k), 1.2 + .2 * math.sin(a)), [(0, .04), (.5, .06), (1, .005)], sx=1, sy=.3, n=6), 'plant', 415)
+    m.add(*G.loft((-.8, .765, 1.15), (-.8, 1.25, 1.15), [(0, .015), (1, .015)], n=8), 'dark', 414)
+    m.add(*G.loft((-.8, 1.32, 1.12), (-.8, 1.2, 1.05), [(0, .03), (1, .09)], n=12, caps=False), 'dark', 414)
+    m.add(*G.ellipsoid((-.8, 1.2, 1.05), (.07, .02, .07), None, 12, 6), 'orange', 415)
+    m.add(*G.ellipsoid((-.8, .77, 1.15), (.09, .02, .09), None, 12, 6), 'dark', 414)
     return m
 
 

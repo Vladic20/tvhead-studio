@@ -3,7 +3,7 @@ import math
 import numpy as np
 import ak
 from ak import g3d as G, hero3d as Hh, env3d as E, fx
-from ak.core import Cel, over, seg, eo, eio, lerp, affine
+from ak.core import Cel, over, seg, eo, eio, lerp, affine, ramp, grid
 from ak.finish import finish
 
 ORG, GOLD, CREAM, INK = '#ff7a1a', '#ffc23a', '#fff4dc', '#07040a'
@@ -56,16 +56,20 @@ def camera(q, hp, hh):
         t = q / 7.; return G.orbit(tgt + (0, .1, 2.), lerp(4.6, 4.0, t), 25 - 10 * t, -6, fov=46, roll=.06)
     if q < 14:
         t = seg(q, 7, 14); return G.orbit(tgt + (0, .45, 0), lerp(1.9, 1.4, eo(t)), 195 - 15 * t, -12, fov=40, roll=.08 - .05 * t)
+    if q < 19:
+        t = seg(q, 14, 19); return G.orbit(hp + np.array([0, .35, 0]), 1.9, hh - 50 + 10 * t, -3, fov=40, roll=.09)
     if q < 24:
-        t = seg(q, 14, 24); return G.orbit(tgt, 4.2, hh - 90, -4, fov=46, roll=-.05)
+        t = seg(q, 19, 24); return G.orbit(tgt, 4.2, hh - 90, -4, fov=46, roll=-.05)
     if q < 76:
         k = int(min(4, (q - 24) // 10)); lq = q - KILLS[k] + 2; ep = EPOS[k] + np.array([0, 1., 0]); mid = (tgt + ep) / 2
+        if lq < 3: return G.orbit(tgt + np.array([0, .5, 0]), 1.55, hh + 180 + (38 if k % 2 else -38), -7 + 4 * k % 3, fov=36, roll=(.12 if k % 2 else -.12))
         if k == 0: return G.orbit(mid, 3.6, hh + 20 + 2 * lq, 8, fov=44, roll=.06)           # over the shoulder
         if k == 1: return G.orbit(mid, 3.0, hh + 90 - 6 * lq, -6, fov=42, roll=-.1)          # orbiting side
         if k == 2: return G.orbit(mid, 5.0, hh + 150, 48 - lq, fov=40, roll=.0)              # high, looking down
         if k == 3: return G.orbit(ep + (0, .15, 0), 2.7, hh + 150 + 3 * lq, -16, fov=38, roll=.12)  # extreme low close
         return G.orbit(mid, 5.4, hh + 125 - 2 * lq, -6, fov=50, roll=-.04)                  # wide frontal
     u = q - 76; t = seg(u, 0, 44)
+    if 12 <= u < 24: return G.orbit(tgt + np.array([0, .45, 0]), lerp(1.5, 1.25, seg(u, 12, 24)), hh + 180 + 28, -9, fov=34, roll=.06)
     return G.orbit(tgt + (0, -.1 + .2 * t, 0), lerp(5.6, 4.0, eo(t)), -25 + 50 * eio(t), lerp(-2, -16, eo(t)), fov=44, roll=.04)
 
 
@@ -102,14 +106,23 @@ def shot(q, f):
         ep, epos, eh = enemy_state(k, q, f)
         if np.hypot(epos[0] - eye[0], epos[2] - eye[2]) < 2.4: continue
         ems.append(Hh.char(ep, epos, eh, kind='enemy', f=f + 7 * k, wind=wind, part0=60 + 50 * k)[0])
-    props = E.set_pieces(f, [it for it in E.LAYOUT if math.hypot(it[1] - eye[0], it[2] - eye[2]) > 3.])
-    sh = G.shadow_mask([hm] + ems + [props], cam, LIGHT)
-    im = E.backdrop(cam, f, shadow=sh)
-    c = Cel(); fx.motes(c, f, 60, 4, '#ffb070', size=(1.5, 4.5), drift=(30, -40)); im = over(im, c.layer())
-    L, _ = G.Scene().add(props, E.PROPS).render(cam, LIGHT, KICK, fog=('#7a2a34', 6, 40), lw=2.6); im = over(im, L)
+    kq = int(min(4, (q - 24) // 10)); lqq = q - KILLS[kq] + 2
+    smash = (24 <= q < 76 and 3 <= lqq <= 5) or 19 <= q < 24
+    if smash:
+        c = Cel(); im = ramp(grid()[1] / ak.H, [(0, '#3a0a0e'), (.5, '#120408'), (1, '#3a0a0e')]) if 19 <= q < 24 or kq % 2 else ramp(grid()[1] / ak.H, [(0, '#fff2dc'), (1, '#e8c8a0')])
+        if 19 <= q < 24: fx.speed_lines(c, 0., 160, 11, (500, 2200), '#ff7a1a', q, a=.8)
+        else:
+            hx, hy = cam.px(EPOS[kq] + (0, 1.2, 0)); fx.focus_lines(c, hx, hy, 160, n=220, col=INK if kq % 2 == 0 else '#ff7a1a', seed=q, a=.95)
+        im = over(im, c.layer())
+    else:
+        props = E.set_pieces(f, [it for it in E.LAYOUT if math.hypot(it[1] - eye[0], it[2] - eye[2]) > 3.])
+        sh = G.shadow_mask([hm] + ems + [props], cam, LIGHT)
+        im = E.backdrop(cam, f, shadow=sh)
+        c = Cel(); fx.motes(c, f, 60, 4, '#ffb070', size=(1.5, 4.5), drift=(30, -40)); im = over(im, c.layer())
+        L, _ = G.Scene().add(props, E.PROPS).render(cam, LIGHT, KICK, fog=('#7a2a34', 6, 40), lw=2.6); im = over(im, L)
     sc = G.Scene().add(hm, Hh.HERO)
     for e in ems: sc.add(e, Hh.ENEMY)
-    L, _ = sc.render(cam, LIGHT, KICK, fog=('#7a2a34', 6, 34)); im = over(im, L)
+    L, _ = sc.render(cam, LIGHT, KICK, fog=None if smash else ('#7a2a34', 6, 34), lw=4.2 if smash else 3.2); im = over(im, L)
     # FX
     c = Cel()
     if q < 14:

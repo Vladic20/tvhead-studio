@@ -34,7 +34,7 @@ def tex_timer(hrs):
     for k in range(0, h, 6): c.fill(rect(0, k, w, k + 2), '#000000', .25)
     c.fill(rect(40, 30, 200, 84, 12), RED); im = put(im, c.layer())
     im = put(im, T.text('LIVE', 120, 57, 38, '#ffffff', 'ui', wght=850, w=w, h=h))
-    im = put(im, T.text('%d:%02d:%02d' % (hrs // 3600, hrs % 3600 // 60, hrs % 60), w / 2, h / 2 + 20, 150, '#bfe0ff', 'mono', stroke=6, scol='#05040a', w=w, h=h))
+    im = put(im, T.text('%d:%02d:%02d' % (hrs // 3600, hrs % 3600 // 60, hrs % 60), w / 2, h / 2 + 20, 112, '#bfe0ff', 'mono', stroke=6, scol='#05040a', w=w, h=h))
     return im
 
 
@@ -65,14 +65,19 @@ def room_frame(cam, f, nod=0., main=None, side=None, extra=None, lw=2.6):
 def S1(f):
     lg = Lg(); q = f - lg.START[0]
     hrs = int(8 * 3600 * eo(min(1, q / 46.), 2))
-    if q < 26:
-        t = eio(q / 26.)
-        cam = G.orbit((0, 1.02, .5), lerp(3.1, 2.0, t), lerp(28, 6, t), lerp(24, 12, t), fov=46, roll=.05 - .04 * t)
+    if q < 14:
+        t = eio(q / 14.)
+        cam = G.orbit((0, 1.02, .5), lerp(3.2, 2.6, t), lerp(30, 18, t), lerp(24, 16, t), fov=46, roll=.05 - .02 * t)
         im, _ = room_frame(cam, f, .3 * math.sin(q * .08), tex_game(f), tex_chat(q))
+        c = Cel(); fx.motes(c, f, 40, 3, '#9fc0ff', a=(.1, .4)); im = put(im, c.layer())
+    elif q < 26:
+        t = seg(q, 14, 26)
+        cam = G.orbit((0, 1.25, .1), lerp(.95, .8, t), 180 + lerp(-28, -16, t), -4, fov=38, roll=.05)
+        im, _ = room_frame(cam, f, .1, tex_game(f), tex_chat(q))
         c = Cel(); fx.motes(c, f, 40, 3, '#9fc0ff', a=(.1, .4)); im = put(im, c.layer())
     else:
         t = eio(seg(q, 26, 50))
-        cam = G.orbit((0, 1.12, .9), lerp(1.25, .95, t), lerp(-22, -6, t), lerp(2, 6, t), fov=40, roll=-.07 + .03 * t)
+        cam = G.orbit((0, 1.12, .9), lerp(2.8, 2.25, t), lerp(-28, -20, t), lerp(10, 13, t), fov=40, roll=-.07 + .03 * t)
         im, _ = room_frame(cam, f, .2, tex_timer(hrs), tex_chat(q))
     if q >= 46:
         t = seg(q, 46, 54); sh = fx.shake(q, 14, 2, 3, 70) if q >= 70 else np.zeros(2)
@@ -93,10 +98,15 @@ def S1(f):
 # ------------------------------------------------------------------ S2  chat asleep
 def S2(f):
     lg = Lg(); q = f - lg.START[1]
-    if q < 40:
-        t = eio(q / 40.); nod = .5 + .5 * math.sin(q * .07)
-        cam = G.orbit((.15, 1.0, .55), lerp(2.3, 2.0, t), lerp(-62, -48, t), 8, fov=44, roll=.04)
+    if q < 20:
+        t = eio(q / 20.); nod = .5 + .5 * math.sin(q * .07)
+        cam = G.orbit((.15, 1.0, .55), lerp(2.3, 2.1, t), lerp(-62, -52, t), 8, fov=44, roll=.04)
         im, _ = room_frame(cam, f, nod, tex_game(f), tex_chat(q))
+    elif q < 40:
+        t = seg(q, 20, 40); nod = .45 + .35 * math.sin(q * .15)
+        cam = G.orbit((0, 1.27, .05), lerp(.75, .62, t), 180 + 14 * math.sin(q * .05) + 10, -3, fov=38, roll=-.05)
+        im, _ = room_frame(cam, f, nod, tex_game(f), tex_chat(q))
+        im = im + glow(np.zeros_like(im), W / 2, H * .45, 700, '#4a8cff', .18)
     elif q < 68:
         t = seg(q, 40, 68); c0 = P.SCREEN['side'][0]
         cam = G.orbit(c0 + (0, .02, 0), lerp(.95, .8, t), -28 + lerp(-26, -14, t), -10, fov=40, roll=.1)
@@ -130,15 +140,16 @@ def S3(f):
     if q < 32:
         if _map is None: _map = bg.plate('minimap', bg.minimap)
         t = eio(q / 28.)
-        cam = G.orbit(TOK + (0, .05, 0), lerp(2.4, 1.05, ei(q / 32., 1.6)), 30 + 25 * t, lerp(48, 26, t), fov=44, roll=.08 * math.sin(q * .05))
+        if q < 16: cam = G.orbit(TOK + (0, .05, 0), lerp(2.6, 1.8, eo(q / 16.)), 30 + 20 * q / 16., lerp(55, 42, q / 16.), fov=44, roll=.06)
+        else: cam = G.orbit(TOK + (0, .12, 0), lerp(1.25, .95, seg(q, 16, 32)), 70 + 25 * seg(q, 16, 32), 16, fov=40, roll=-.08)
         m = G.Mesh(); m.add(*G.box((0, .4, 0), (3.2, .8, 3.2)), 'base', 700)
         sc = G.Scene().add(m, P.PH)
-        hm, _ = Hh.char('stand', TOK - (0, .82, 0) + (0, .82, 0), 180, s=.14, f=f, part0=0); sc.add(hm, Hh.HERO)
+        hm, _ = Hh.char('stand', TOK - (0, .82, 0) + (0, .82, 0), 180, s=.2, f=f, part0=0); sc.add(hm, Hh.HERO)
         rings = G.Mesh(); rings.add(*P.torus(TOK + (0, .005, 0), .09, .012), 'green', 720)
         pr = (q % 12) / 12.; rings.add(*P.torus(TOK + (0, .004, 0), .12 + .6 * pr, .008), 'red', 721)
         for k in range(5):
             a = k / 5 * 6.283 + .5; r = lerp(1.05, .2, t); p = TOK + (math.cos(a) * r, 0, math.sin(a) * r)
-            em, _ = Hh.char(Hh.walk((f / 14 + k * .3) % 1, .9), p, math.degrees(math.atan2(-math.cos(a), -math.sin(a))), s=.14, kind='enemy', f=f, part0=60 + 50 * k)
+            em, _ = Hh.char(Hh.walk((f / 14 + k * .3) % 1, .9), p, math.degrees(math.atan2(-math.cos(a), -math.sin(a))), s=.2, kind='enemy', f=f, part0=60 + 50 * k)
             sc.add(em, Hh.ENEMY); rings.add(*P.torus(p + (0, .004, 0), .08, .01), 'red', 722 + k)
         sc.add(rings, P.PH)
         L, z = sc.render(cam, (.4, .8, .3), (-.6, .4, -.6), kick_col='#ff4a2a', lw=2.4)
@@ -164,19 +175,20 @@ def S3(f):
         L, _ = sc.render(cam, F3.LIGHT, F3.KICK, fog=('#7a2a34', 6, 34)); im = over(im, L)
         c = Cel(); fx.motes(c, f, 60, 21, '#ffb070', drift=(-30, -10), a=(.2, .6)); im = put(im, c.layer())
     else:
-        u = q - 60; gl = .05 if u < 8 else min(2., .05 + (u - 8) / 3.)
+        u = q - 60; gl = .05 if u < 14 else min(2., .05 + (u - 14) / 3.)
         hm, J = Hh.char('ready', (0, 0, 0), 180, f=f, wind=(0, 0, 1.), glow=gl)
-        cam = G.orbit(J['head'] + (0, .01, 0), lerp(.75, .5, eo(seg(u, 6, 36))), 4 * math.sin(u * .1), 2, fov=34, roll=-.04)
+        if u < 14: cam = G.orbit(J['head'] + (0, -.1, 0), lerp(1.7, 1.45, u / 14.), 28, -12, fov=36, roll=.07)
+        else: cam = G.orbit(J['head'] + (0, .01, 0), lerp(.72, .48, eo(seg(u, 14, 36))), 4 * math.sin(u * .1), 2, fov=34, roll=-.04)
         im = E.backdrop(cam, f) * .35
         L, _ = G.Scene().add(hm, Hh.HERO).render(cam, F3.LIGHT, F3.KICK, lw=3.4); im = over(im, L)
-        if u < 8: im = im * (.35 + .05 * u)
+        if u < 14: im = im * (.45 + .03 * u)
         for sg in (1, -1):
             e = cam.px(J['head'] + J['Rh'] @ np.array([sg * .038, .012, .102]))
             im = im + glow(np.zeros_like(im), e[0], e[1], 70 + 50 * min(gl, 1.5), ORG, .5 * min(gl, 1.5))
-        if u >= 8:
-            c = Cel(); fx.focus_lines(c, W / 2, H / 2, 520, n=170, col='#ffffff', seed=u // 2, a=.5 * (1 - seg(u, 8, 36) * .6)); im = put(im, c.layer())
-            sh = fx.shake(u, 22, 4, 4, 8); im = affine(im, 1, 0, tx=sh[0], ty=sh[1])
-        if u in (8, 9): im = fx.impact(im, 'bw' if u == 8 else 'inv')
+        if u >= 14:
+            c = Cel(); fx.focus_lines(c, W / 2, H / 2, 520, n=170, col='#ffffff', seed=u // 2, a=.5 * (1 - seg(u, 14, 36) * .6)); im = put(im, c.layer())
+            sh = fx.shake(u, 22, 4, 4, 14); im = affine(im, 1, 0, tx=sh[0], ty=sh[1])
+        if u in (14, 15): im = fx.impact(im, 'bw' if u == 14 else 'inv')
     return lg.caption(im, 2, q)
 
 
@@ -199,8 +211,10 @@ def gold_card(p, rot, s=1.):
 def S5(f):
     lg = Lg(); q = f - lg.START[4]; off = q * .02
     t = seg(q, 14, 70); gy = lerp(2.2, -1.6, ei(t, 1.7)); gx = lerp(.1, -.1, t); rot = 1.4 * t
-    if q < 40: cam = G.orbit((0, lerp(1.8, 1.0, seg(q, 0, 40)), 0), 4.2, 185 + 10 * q / 40., lerp(-8, 6, q / 40.), fov=48, roll=.05)
-    else: cam = G.orbit((gx, max(gy, -.3) + .2, 0), lerp(3.6, 2.6, seg(q, 40, 96)), 200 + 30 * seg(q, 40, 96), 34, fov=44, roll=-.04)
+    if q < 20: cam = G.orbit((0, 1.8, 0), 4.2, 185 + 10 * q / 20., -8 + 6 * q / 20., fov=48, roll=.05)
+    elif q < 40: cam = G.orbit((gx, gy, 0), 1.7, 150 + 20 * seg(q, 20, 40), 8, fov=40, roll=-.1)
+    elif q < 70: cam = G.orbit((gx, max(gy, -.3) + .2, 0), lerp(3.6, 3.0, seg(q, 40, 70)), 200 + 20 * seg(q, 40, 70), 34, fov=44, roll=-.04)
+    else: cam = G.orbit((gx, 0, 0), lerp(2.0, 1.6, seg(q, 70, 96)), 240 + 15 * seg(q, 70, 96), 62, fov=40, roll=.03)
     im = P.sea_backdrop(cam, f)
     m, R = gold_card((gx, gy, 0), rot)
     L, z = G.Scene().add(m, P.PH).render(cam, (.3, .8, .6), (-.6, .3, -.6), kick_col='#9cc4ff')
@@ -238,7 +252,7 @@ def S6(f):
     lg = Lg(); q = f - lg.START[5]
     if q < 24:
         t = seg(q, 0, 16); ky = lerp(4.5, -.6, ei(t, 1.6))
-        cam = G.orbit((0, 1.2, 0), 4.4, 190, -4, fov=50, roll=.06)
+        cam = G.orbit((0, 2.0, 0), 6.0, 160, 18, fov=50, roll=-.05) if q < 12 else G.orbit((0, .5, 0), 3.0, 205, -3, fov=48, roll=.08)
         im = P.sea_backdrop(cam, f)
         km = P.klip((lerp(1.4, 0, t), ky, 0), 200, f, mood='fierce', tilt=lerp(.3, 2.6, t), legs=False, arm=.2)
         L, z = G.Scene().add(km, P.KLM).render(cam, (.3, .8, .6), (-.6, .3, -.6), kick_col='#9cc4ff')
@@ -258,7 +272,9 @@ def S6(f):
         for k in range(5): sh_ += np.exp(-((x - (200 + k * 200 + 40 * math.sin(f * .03 + k)) - (y * .25)) / 30) ** 2) * (1 - y / H)
         im = im + sh_[..., None] * rgb('#4a78d0') * .18
         kx = lerp(-3.2, 2.6, eio(u / 84.))
-        cam = G.orbit((kx * .7, 1.1, 0), lerp(4.8, 4.0, u / 84.), 180 + 18 * math.sin(u * .03), 4 + 6 * math.sin(u * .04), fov=46, roll=.04 * math.sin(u * .05))
+        if u < 36: cam = G.orbit((kx * .7, 1.1, 0), lerp(4.8, 4.2, u / 36.), 180 + 18 * math.sin(u * .03), 4 + 6 * math.sin(u * .04), fov=46, roll=.04 * math.sin(u * .05))
+        elif u < 60: cam = G.orbit((kx, .85, .9), 1.35, 245 + 10 * seg(u, 36, 60), 2, fov=38, roll=.08)
+        else: cam = G.orbit((0, 1.3, 0), lerp(5.6, 6.4, seg(u, 60, 84)), 180, 6, fov=50)
         km = P.klip((kx, .55 + .1 * math.sin(u * .2), .9), 90, f, mood='fierce', tilt=.0, roll=-.25, walk=(u / 10) % 1, arm=.3 + .2 * math.sin(u * .4))
         sc = G.Scene().add(wave_mesh(u), P.PH).add(km, P.KLM)
         mk = G.Mesh()
@@ -294,7 +310,7 @@ def tex_phone(f, t_cap=1.):
 def S7(f):
     lg = Lg(); q = f - lg.START[6]; im0 = ramp(grid()[1] / H, [(0, '#1a0f24'), (1, '#07040c')])
     if q < 26:
-        cam = G.orbit((0, 1.2, 0), 3.4, 180 - 14 + q * .8, -8, fov=46, roll=-.06)
+        cam = G.orbit((lerp(.7, -.6, eo(seg(q, 4, 22))), .95, .5), 1.5, 240, -6, fov=38, roll=.1) if q < 13 else G.orbit((0, 1.05, 0), 2.6, 168 + (q - 13) * .8, -8, fov=46, roll=-.06)
         t = seg(q, 4, 16); kxp = lerp(.7, -.6, eo(seg(q, 4, 22)))
         km = P.klip((kxp, .35 + .4 * math.sin(math.pi * seg(q, 4, 22)), .5), 90 + 20 * math.sin(q * .3), f, mood='fierce', scissors=abs(math.sin(q * .6)), arm=.5, roll=-.2)
         L, z = G.Scene().add(km, P.KLM).render(cam, (.4, .7, .6), (-.6, .3, -.6), kick_col='#ff7a1a')
@@ -309,10 +325,12 @@ def S7(f):
         sh = fx.shake(q, 16, 3, 3, 8 if q < 15 else 15); im = affine(im, 1, 0, tx=sh[0], ty=sh[1])
     else:
         u = q - 26; t = eio(seg(u, 0, 20))
-        cam = G.orbit((0, 1.3, 0), lerp(2.0, 2.3, t), 180 + 25 * math.sin(u * .04) - 10, lerp(30, 4, t), fov=44, roll=.03)
+        if u < 24: cam = G.orbit((0, 1.3, 0), lerp(2.0, 2.3, t), 180 + 25 * math.sin(u * .04) - 10, lerp(30, 4, t), fov=44, roll=.03)
+        elif u < 46: cam = G.orbit((0, 1.3, 0), lerp(1.25, 1.05, seg(u, 24, 46)), 172, 2, fov=38, roll=-.03)
+        else: cam = G.orbit((.35, 1.0, 0), 2.9, 195 + 6 * seg(u, 46, 70), 4, fov=46)
         R = G.Rz(lerp(math.pi / 2, 0, t)) @ G.Rx(lerp(-1.2, 0, t)); s = lerp(.55, 1., t)
         c0 = np.array([0, 1.3, 0]); pm = P.phone(c0, R, .36 * s, .64 * s)
-        km = P.klip((.75, 0, .3), 200, f, mood='joy', arm=.9)
+        km = P.klip((.75, 0, .3), 20, f, mood='joy', arm=.9)
         L, z = G.Scene().add(pm, P.PH).add(km, P.KLM).render(cam, (.4, .7, .6), (-.6, .3, -.6), kick_col='#ffc23a')
         c = Cel(); fx.focus_lines(c, W / 2, 900, 640, n=120, col=GOLD, seed=u // 3, a=.25); im0 = put(im0, c.layer())
         im = P.compose(im0, L, z, [P.phone_screen(cam, c0, R, tex_phone(f, seg(u, 18, 26)), .36 * s, .64 * s)])
@@ -338,7 +356,10 @@ def S8(f):
     lg = Lg(); q = f - lg.START[7]; x, y = grid()
     im0 = ramp(np.clip(np.hypot(x - W / 2, y - 800) / 1400, 0, 1), [(0, '#2a1a10'), (1, '#07040a')])
     c = Cel(); fx.focus_lines(c, W / 2, 800, 700, n=140, col=ORG, seed=q // 3, a=.18); im0 = put(im0, c.layer())
-    cam = G.orbit((0, 1.15, 0), 3.0, 180 + 8 * math.sin(q * .03), 2 + 3 * math.sin(q * .02), fov=46)
+    if q < 30: cam = G.orbit((0, 2.1, 0), lerp(3.0, 2.6, q / 30.), 192 - 10 * q / 30., 6, fov=42, roll=.04)
+    elif q < 60: cam = G.orbit((0, 1.15, 0), 3.0, 180 + 8 * math.sin(q * .03), 2 + 3 * math.sin(q * .02), fov=46)
+    elif q < 85: cam = G.orbit((1.05, .42, .6), 1.4, 195, 4, fov=38, roll=-.05)
+    else: cam = G.orbit((0, 1.1, 0), lerp(3.4, 3.8, seg(q, 85, 120)), 180, 4, fov=48)
     t = eo(seg(q, 0, 10)); cy = lerp(4., 2.15, t)
     Rc = G.Ry(math.pi + .12 * math.sin(q * .05)) @ G.Rx(.05)
     card = P.quad(cam, P.rectC((0, cy, -.1), Rc @ [1, 0, 0], Rc @ [0, 1, 0], 1.84, .82), tex_bot(q), 1.)
@@ -348,7 +369,7 @@ def S8(f):
         if s_ <= 0: continue
         c0 = np.array([lerp(-4 + 8 * k, -.45 + .9 * k, s_), 1.05, .1 * k]); R = G.Ry((.25 - .5 * k) * (1 - s_ * .6)) @ G.Rz((1 - s_) * (1 - 2 * k))
         sc.add(P.phone(c0, R, .6, 1.07, 600 + k), P.PH); qs.append(P.phone_screen(cam, c0, R, tex_phone(f + 7 * k), .6, 1.07))
-    sc.add(P.klip((1.05, -.05 + .04 * math.sin(q * .2), .6), 200, f, mood='joy', arm=.7 + .3 * math.sin(q * .5), s=.75), P.KLM)
+    sc.add(P.klip((1.05, -.05 + .04 * math.sin(q * .2), .6), 15, f, mood='joy', arm=.7 + .3 * math.sin(q * .5), s=.75), P.KLM)
     L, z = sc.render(cam, (.4, .7, .8), (-.6, .3, -.6), kick_col='#ff7a1a')
     im = P.compose(im0, L, z, qs)
     tc = seg(q, 44, 52); sc_ = 1 + .5 * (1 - spring(tc * 1.3, 10, 5))

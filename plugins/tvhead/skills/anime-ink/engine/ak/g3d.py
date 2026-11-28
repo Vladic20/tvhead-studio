@@ -217,7 +217,8 @@ class Scene:
         s.items.append((mesh, mats)); return s
 
     def render(s, cam, light=(-.5, .7, -.5), kick=(.8, .3, .6), kick_col='#ff9a3c', kick_amt=.9, ss=1.5, ink='#120c18',
-               lw=3.2, fog=None, crop=True, amb=None, zref=None, line_light=True):
+               lw=3.2, fog=None, crop=True, amb=None, zref=None, line_light=True, hatch=.42):
+        s.hatch = hatch
         cs = cam.scaled(ss); Hh, Ww = cs.h, cs.w
         names, table = [], []
         Vs, Ns, Ts, TMs, TPs = [], [], [], [], []
@@ -288,6 +289,15 @@ class Scene:
         col = SH[m] * (1 - lit[..., None]) + LIT[m] * lit[..., None]
         col = col * (1 - (deep * usedeep * (1 - lit))[..., None]) + DEEP[m] * (deep * usedeep * (1 - lit))[..., None]
         col = col * (1 + .07 * np.clip(ndl, -1, 1))[..., None]
+        col = col * (1 + .1 * (ndl > .78) * lit * (kind != 2))[..., None]
+        hk = getattr(s, 'hatch', 0.)
+        if hk > 0:
+            yy, xx = np.mgrid[0:z.shape[0], 0:z.shape[1]].astype(f32); xx += org[1]; yy += org[0]
+            sp = 7. * ss; ht = np.clip((.15 - ndl) / .75, 0, 1) * (1 - lit) * ((kind != 2) & (kind != 4) & valid)
+            h1 = (((xx + yy) / sp) % 1 < .1 + .32 * ht) & (ht > .08)
+            h2 = (((xx - yy * .6) / sp) % 1 < .08 + .25 * ht) & (ht > .55)
+            hm = cv2.GaussianBlur((h1 | h2).astype(f32) * np.clip(ht * 2.2, 0, 1), (0, 0), .45 * ss) * hk
+            col = col * (1 - .62 * hm[..., None])
         Hv = unit(Ld + Vd).astype(f32); spec = N @ Hv
         hi = (cv2.GaussianBlur((spec > .965).astype(f32), (0, 0), k) > .5).astype(f32) * HAS_HI[m] * lit
         col = col * (1 - hi[..., None]) + HI[m] * hi[..., None]

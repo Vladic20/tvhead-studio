@@ -217,8 +217,8 @@ def body(J, kind='hero', f=0, vel=(0, 0, 0), wind=(0, 0, 0), blade=1., part0=0, 
         for sg in (1, -1):
             e = hd + hf * .102 * s + hs * sg * .038 * s + hu * .012 * s
             Re = Rh @ Rz(-sg * .25)
-            m.add(*G.ellipsoid(e, (.022 * s, .0075 * s, .005 * s), Re, 10, 6), 'sclera', pid(29))
-            m.add(*G.ellipsoid(e + hf * .004 * s, (.0065 * s * (1 + .2 * glow), .0068 * s, .003 * s), Re, 10, 6), 'eyeg', pid(29))
+            m.add(*G.ellipsoid(e, (.026 * s, .0105 * s, .005 * s), Re, 10, 6), 'sclera', pid(29))
+            m.add(*G.ellipsoid(e + hf * .004 * s, (.0085 * s * (1 + .2 * glow), .0092 * s, .003 * s), Re, 10, 6), 'eyeg', pid(29))
             m.add(*G.ellipsoid(e + hf * .006 * s, (.003 * s, .0045 * s, .002 * s), Re, 6, 4), 'eye', pid(29))
     else:
         m.add(*G.ellipsoid(hd, (.12 * s, .13 * s, .125 * s), Rh, 18, 12), 'metal', pid(26))

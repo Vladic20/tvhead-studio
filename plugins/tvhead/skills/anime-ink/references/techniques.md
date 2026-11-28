@@ -49,3 +49,9 @@
 - `scripts/qa.sh`: 1080×1920, 24 fps, yuv420p, duration, no frozen stretch > 0.5 s outside of holds.
 - Text not cropped, captions not over the CTA, every word readable on a phone.
 - After audio: voice and captions in sync, SFX on impact frames, −14 LUFS.
+
+## Volume and shot density (v5)
+- `g3d.Scene.render(..., hatch=.42)` draws screen-space ink hatching in shadow (cross-hatch in deep shadow) and a bright band on the lit side — this, not smooth gradients, is what makes 3-D read as anime volume.
+- Cut every 0.5–1.2 s: a 4-s shot holds 4–6 camera set-ups. In a fight, give every hit two cuts: a close anticipation on the attacker's face, then the strike from a new angle.
+- Smash frames: on the 2–3 frames of each hit replace the set with a flat colour + focus lines (or speed lines for a dash) and thicken the outline (`lw` 4+).
+- Characters must face the camera in close-ups: with `orbit(yaw=180)` the eye sits on +z, so a figure must have heading ≈ 0 to show its face.
