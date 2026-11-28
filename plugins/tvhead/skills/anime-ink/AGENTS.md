@@ -22,6 +22,9 @@ Make short vertical anime-style videos where **every frame is drawn by Python co
 - `rig` — jointed 2-D skeleton with clothing (cloak with lining and folds, hood or horned helm, pauldron, sash, straps, bracers, boots, blade with glowing edge): `POSES` (stand, ready, dash, leap, wind, follow, land, hero, stagger, walk), `pose_keys(f, [(frame, 'pose'), ...])`, `breathe`, `figure(cx, cy, s, pose, f, d=±1, pal=HERO|ENEMY)`, `lowangle(layer, k)`.
 - `bg` — cached plates `plate(name, fn)`: `room, minimap, tape_strip, sea`.
 - `text` — `text(s, x, y, px, col, face='title'|'mono'|'ui'|'cond'|'wide'|'russo', stroke, scol, shadow, rot, scale)`.
+- `g3d` — 3-D toon renderer (numba z-buffer): `Cam, orbit(target, dist, yaw, pitch, fov, roll)`, `Mesh`, `loft, ellipsoid, box, sheet`, materials `M(lit, sh, deep, hi, kind='cel'|'metal'|'skin'|'emit', back)`, `Scene().add(mesh, mats).render(cam, light, kick, fog)` → (RGBA layer, depth) with variable-width ink from silhouette/part/depth/crease, `shadow_mask`, `sample_pano`, `ground`.
+- `hero3d` — dressed 3-D characters: `POSES` (stand ready dash wind slash rise overhead chop land hero stagger fall guard), `seq(f, [(frame, pose)…])`, `walk(u)`, `add(pose, root=…)`, `char(pose, pos, heading, kind='hero'|'enemy', vel, wind)` → (mesh, joints); palettes `HERO, ENEMY`. Heading 0 faces +z; `orbit` yaw = heading+180 is a front view.
+- `env3d` — dusk battlefield: `backdrop(cam, f, shadow)` (sky panorama + painted ground), `set_pieces(f, layout)` with `PROPS` (pillars, rocks, banners).
 - `finish` — `finish(img, f, bloom, grade=(shadow, highlight, amount), grain)` and `to8`.
 
 ## Quality bar

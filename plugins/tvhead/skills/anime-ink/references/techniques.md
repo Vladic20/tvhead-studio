@@ -13,6 +13,13 @@
 - Costume gives the silhouette: cloak streaming opposite to motion (`flow`), lining colour on the hem, a single bright accent (red sash/scarf), metal and gold only on a few spots (pauldron, clasp, bracer band, boot trim).
 - Enemies use the same rig with another palette and head (horned helm) so the fight reads at a glance.
 
+## 3-D fight staging (film/fight3d.py)
+- Build fighters with `hero3d.char` and render with `g3d.Scene`: a real camera gives honest perspective, foreshortening and occlusion, so every beat can have its own lens instead of a flipped 2-D layer.
+- One camera per beat: wide low establishing → extreme close on eyes → side tracking on the dash → over-the-shoulder, orbit, top-down, low close, 3/4 wide for the five hits → low orbit for the final pose.
+- Each hit = 3 frames anticipation, 1 impact frame (`fx.impact`), shards + shock ring at the projected hit point, enemy `stagger → fall` pushed away, blade trail from projected blade-tip history.
+- Hide geometry closer than ~2.4 m to the lens (enemies, pillars) or it fills the frame with a blob.
+- Cloak, tunic flaps, scarf and banners are cloth sheets offset by `-vel` and `wind` and a travelling sine, so they lag and flutter on their own.
+
 ## Angles
 - 2–3 framings per shot: wide establishing, close-up, low angle (`rig.lowangle`), dutch tilt (`cam` rot ±0.08–0.16), from behind (mirror the frame), extreme close-up on the eyes or the blade.
 - Each strike in a combo gets a new angle; never repeat the same framing twice in a row.

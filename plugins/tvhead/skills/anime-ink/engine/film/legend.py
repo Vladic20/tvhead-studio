@@ -6,6 +6,7 @@ from ak.core import (Cel, spl, rgb, ramp, grid, radial, smooth, blur, rect, elli
                      layer_cam, affine, cl, lerp, eo, ei, eio, seg, back, spring, keys, held, xf)
 from ak import fx, chars, bg, rig, text as T
 from ak.finish import finish
+import sys as _s; _s.path.insert(0, os.path.dirname(__file__)); import fight3d as F3
 
 FPS = 24
 DUR = [96, 96, 96, 120, 96, 108, 96, 120]
@@ -224,46 +225,10 @@ KCAM = [(1.0, -.08, 1, 'side'), (1.7, .14, -1, 'blade'), (.9, .05, 1, 'behind'),
 
 def S4(f):
     q = f - START[3]
-    if q < 14:        # anticipation, low angle, huge
-        im = fight_bg(q, 1 + .3 * seg(q, 0, 14)); c = Cel(); fx.focus_lines(c, W / 2, 900, 380 - 12 * q, n=160, col='#07040a', seed=q // 2); im = put(im, c.layer())
-        p = rig.pose_keys(q, [(0, 'stand'), (8, 'ready')], eo); F = rig.figure(W / 2 + 40, 1250, 560, p, f, d=1, glow=seg(q, 0, 14) + .3)
-        F = rig.lowangle(F, .12); im = fx.aura(im, F, 22, ORG, .9 * seg(q, 2, 14)); im = put(im, F)
-        im = cam(im, W / 2, 1000, 1 + .05 * q / 14., .04)
-    elif q < 24:      # dash across, side view
-        u = q - 14; im = fight_bg(q); c = Cel(); fx.speed_lines(c, 0., 140, 8, (600, 2000), '#07040a', q, a=.9); im = put(im, c.layer())
-        F = rig.figure(lerp(-200, 1250, eio(u / 10.)), 1150, 360, rig.POSES['dash'], f, d=1, wind=1.4)
-        im = put(im, fx.smear(F, -180, 0, 9))
-    elif q < 76:      # five strikes, a new angle on each
-        k = min(4, (q - 24) // 10); lq = q - KILLS[k] + 2; z, rot, side, kind = KCAM[k]
-        im = fight_bg(q); c = Cel(); fx.speed_lines(c, .9 * side, 120, 8, (500, 1800), '#07040a', q, a=.85); im = put(im, c.layer())
-        hp = rig.pose_keys(lq, [(0, 'wind'), (3, 'follow'), (9, 'follow')], eo)
-        ep = rig.pose_keys(lq, [(0, 'walk'), (3, 'stagger'), (9, 'stagger')], eo)
-        hx = W / 2 - side * 240; ex = W / 2 + side * (250 + 40 * seg(lq, 3, 10))
-        E_ = rig.figure(ex, 1160 + 20 * seg(lq, 3, 9), 330, ep, f, d=-side, pal=rig.ENEMY, glow=.7, rimcol='#ff4a2a')
-        if lq >= 3: E_ = fx.tint(E_, '#ffffff', .5 * (1 - seg(lq, 3, 8)), 'add') if hasattr(fx, 'tint') else E_
-        im = put(im, E_)
-        Hf = rig.figure(hx, 1180, 360, hp, f, d=side, wind=1.2)
-        if lq < 3: Hf = fx.smear(Hf, 90 * side, -30, 7)
-        im = fx.aura(im, Hf, 16, ORG, .7); im = put(im, Hf)
-        c = Cel(); a0 = (k * 1.7) % 3
-        fx.slash(c, (W / 2 - 520 * math.cos(a0), 900 - 600 * math.sin(a0)), (W / 2 + 520 * math.cos(a0), 1100 + 500 * math.sin(a0)), 70, seg(lq, 2, 8), '#fff4dc', ORG); im = put(im, c.layer())
-        if lq >= 3:
-            c = Cel(); fx.crack_web(c, ex, 1050, 500, 8, eo(seg(lq, 3, 9)), seed=k); im = put(im, c.layer(), .7)
-            c = Cel(); fx.shards(c, ex, 1050, (lq - 3) / 24., 26, 1700, 30, seed=k, col='#07040a'); fx.shards(c, ex, 1050, (lq - 3) / 24., 16, 1400, 20, seed=k + 9, col=GOLD); im = put(im, c.layer())
-        fy = 1000 if kind != 'blade' else 900
-        if kind == 'behind': im = im[:, ::-1].copy()
-        im = cam(im, W / 2 + (side * 60 if kind == 'blade' else 0), fy, z * (1 + .04 * lq / 10.), rot)
-        if kind == 'low': im = rig.lowangle(np.dstack([im, np.ones(im.shape[:2], f32)]), .1)[..., :3] + fight_bg(q) * 0
-        sh = fx.shake(q, 30, 6, 3, KILLS[k] + 1); im = affine(im, 1, 0, tx=sh[0], ty=sh[1])
-        if lq in (3, 4): im = fx.impact(im, 'bw' if (lq + k) % 2 == 1 else 'red')
-        im = kill_feed(im, q)
-    else:             # landing -> rise to the final pose, RAMPAGE
-        u = q - 76; im = fight_bg(q, 1.2); c = Cel(); fx.focus_lines(c, W / 2, 860, 380, n=200, col='#07040a', seed=u // 2); im = put(im, c.layer())
-        c = Cel(); ridge(c, 1460, '#0d0509', 9, 20); fx.crack_web(c, W / 2, 1470, 700, 10, eo(seg(u, 0, 8)), seed=31, w=8); im = put(im, c.layer())
-        p = rig.pose_keys(u, [(0, 'land'), (12, 'land'), (24, 'hero')], eio); p = rig.breathe(p, f, seg(u, 24, 30))
-        F = rig.figure(W / 2 - 30, 1330, 430, p, f, d=1, wind=1.3); F = rig.lowangle(F, .1)
-        im = fx.aura(im, F, 26, ORG, 1.); im = put(im, F)
-        if u < 2: im = fx.impact(im, 'bw')
+    im = F3.shot(q, f)
+    if 24 <= q < 76: im = kill_feed(im, q)
+    if q >= 76:
+        u = q - 76
         t = seg(u, 14, 22); s = 1 + 1.6 * (1 - spring(t * 1.2, 9, 4.5))
         if u >= 14:
             sh = fx.shake(u, 26, 8, 4, 16)
@@ -273,7 +238,6 @@ def S4(f):
             im = fx.shock_ring(im, W / 2, 560, 90 * max(0, u - 16), 60, 26 * (1 - seg(u, 16, 40)))
         if u in (16, 17): im = fx.impact(im, 'red' if u == 16 else 'bw')
         im = fx.chroma_split(im, 8 * (1 - seg(u, 16, 30)), W / 2, 700)
-        im = cam(im, W / 2, 960, 1.0 + .06 * seg(u, 0, 44), .02)
         if u < 14: im = kill_feed(im, 75)
     return caption(im, 3, q)
 
