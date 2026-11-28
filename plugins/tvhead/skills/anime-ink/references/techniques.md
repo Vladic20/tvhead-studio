@@ -8,6 +8,15 @@
 - **Silhouette first.** Check every pose as a black fill: arms and weapons away from the body, cloak/scarf trailing opposite to motion. Full figures at 150–200 px per 100 units in 1080×1920; bigger ones turn into blobs.
 - **Texture by tone, not noise.** `screentone` (dots), `hatch` (shadow areas), light paper grain from `finish`.
 
+## Poses and costume
+- Full figures come from the rig: author key poses (anticipation `ready` → `dash` → `wind` → `follow` → `land` → `hero`) and interpolate with `pose_keys`; add `breathe` on holds.
+- Costume gives the silhouette: cloak streaming opposite to motion (`flow`), lining colour on the hem, a single bright accent (red sash/scarf), metal and gold only on a few spots (pauldron, clasp, bracer band, boot trim).
+- Enemies use the same rig with another palette and head (horned helm) so the fight reads at a glance.
+
+## Angles
+- 2–3 framings per shot: wide establishing, close-up, low angle (`rig.lowangle`), dutch tilt (`cam` rot ±0.08–0.16), from behind (mirror the frame), extreme close-up on the eyes or the blade.
+- Each strike in a combo gets a new angle; never repeat the same framing twice in a row.
+
 ## Motion
 - 24 fps; ordinary motion on 2s (`held(f, 2)`), impacts and shake on 1s.
 - Key poses + easing (`eo`, `back`, `spring`), not linear lerp. Anticipation → action → follow-through.

@@ -24,7 +24,7 @@ Copy `engine/` to the project folder for a new film (`cp -r engine ~/Desktop/MOT
 ## 2. Build shots (`film/<name>.py`)
 One function per shot `S(f) -> float RGB HxWx3`, `DUR=[...]` in frames, `frame(f)` picks the shot and applies `finish`.
 Layer order: plate/background → tone/lines → characters (`chars.*`, then `fx.rim`, `fx.aura`) → FX (slash, crack, shards) → UI/text → camera (`cam`, `affine` with `fx.shake`) → impact → caption → `finish(grade=...)`.
-API cheat-sheet in `references/techniques.md`. Characters are original and built from parts — add new ones in `ak/chars.py` the same way (Cel shapes + outline + shadow clip + rim).
+API cheat-sheet in `references/techniques.md`. Full-body action = `ak/rig.py` (key poses + `pose_keys`, clothing, `lowangle`); busts and eyes = `ak/chars.py`. Change the camera angle 2–3 times per shot (wide, close, low, dutch, from behind). Characters are original and built from parts — add new ones in `ak/chars.py` the same way (Cel shapes + outline + shadow clip + rim).
 
 ## 3. Check stills, then render
 ```bash

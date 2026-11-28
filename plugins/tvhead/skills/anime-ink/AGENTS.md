@@ -19,6 +19,7 @@ Make short vertical anime-style videos where **every frame is drawn by Python co
 - `core` — colours, noise, easing (`eo, ei, eio, back, spring, seg, keys`), splines (`spl`), pressure ribbons, `Cel` (2× supersampled Cairo layer: `fill, line, stroke, circle, ring, clip, lgrad, rgrad, layer`), compositing (`over, screen, blur, glow, radial`), camera (`cam, layer_cam, affine`).
 - `fx` — `shape/outline` (inked fill), `rim, aura, para, tint, cast`, `screentone, hatch`, `focus_lines, speed_lines, radial_streaks`, `shake, smear, zoomblur`, `impact(mode='bw'|'red'|'inv')`, `chroma_split, shock_ring`, `bolt, crack, crack_web, shards, slash, motes, smoke`.
 - `chars` — `hero_bust, hero_eyes, hero_figure(pose='crouch'|'leap'|'slash'), streamer, klip(mood='ok'|'joy'|'sad'|'fierce')`.
+- `rig` — jointed 2-D skeleton with clothing (cloak with lining and folds, hood or horned helm, pauldron, sash, straps, bracers, boots, blade with glowing edge): `POSES` (stand, ready, dash, leap, wind, follow, land, hero, stagger, walk), `pose_keys(f, [(frame, 'pose'), ...])`, `breathe`, `figure(cx, cy, s, pose, f, d=±1, pal=HERO|ENEMY)`, `lowangle(layer, k)`.
 - `bg` — cached plates `plate(name, fn)`: `room, minimap, tape_strip, sea`.
 - `text` — `text(s, x, y, px, col, face='title'|'mono'|'ui'|'cond'|'wide'|'russo', stroke, scol, shadow, rot, scale)`.
 - `finish` — `finish(img, f, bloom, grade=(shadow, highlight, amount), grain)` and `to8`.
