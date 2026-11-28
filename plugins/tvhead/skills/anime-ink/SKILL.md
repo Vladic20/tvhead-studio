@@ -27,6 +27,7 @@ Copy `engine/` to the project folder for a new film (`cp -r engine ~/Desktop/MOT
 - **Fights:** per hit two cuts — close anticipation on the attacker's face, then the strike from a new angle; 2–3 *smash frames* on contact (flat colour + focus lines, thick outline), blade trail from the real blade path, shards + shock ring, enemy stagger → fall, kill feed.
 - **Slow motion** on one key hit: remap output frames to action frames (`legend.SLOW` → `np.interp`, ¼ speed around contact), give the slow part its own slow orbit camera, after-images of the hero (2 ghost renders at −0.55/−1.1 action frames), desaturated cool grade, hanging dust, letterbox bars. Keep impact flashes on exactly one output frame. Pass float frames everywhere — `fx` casts seeds to int.
 - 2-D overlays (titles, kill feed, captions, focus lines, slashes) go on top of the 3-D frame.
+- **More drawings, same fps:** when a film looks sparse, add sub-cuts and key poses (≈50 shots / 30 s, 4 poses per strike), put `face_pass` faces on 3-D medium shots, `ghosts` on dashes, and a bright glow on the final hit. Do not raise fps. See `references/techniques.md` → *Drawing density*.
 
 Second template: `film/hunter.py` (demon-hunter short: 2-D face close-ups from `ak/face2d`, flame sword forms from `ak/breath`, 3-D `hunter`/`demon` in `ak/street3d`). Pick films with `FILM=<module>`.
 

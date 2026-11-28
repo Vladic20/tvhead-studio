@@ -30,7 +30,8 @@ ENEMY = dict(HERO,
 
 HUNTER3 = dict(HERO,
     cloak=M('#ff8a2a', '#c2461a', '#6a1c0c', back='lining'), lining=M('#d0541c', '#7a240c', '#3a0e06', rim=.4),
-    tunic=M('#1e2032', '#0e0f1a', '#06070c', back='tunic_in'), tunic_in=M('#0e0f1a', '#06070c'), pants=M('#1e2032', '#0e0f1a', '#06070c'),
+    tunic=M('#343a5a', '#1a1d30', '#0a0b14', back='tunic_in'), tunic_in=M('#1a1d30', '#0a0b14'), pants=M('#2c3150', '#161a2c', '#0a0b14'),
+    hem=M('#2a0e0a', '#14060a', back='hem'), wrap=M('#f2ece0', '#a8a0b8', '#5a5470'),
     leather=M('#2a2430', '#141018', '#08060a', hi='#8a7aa0', kind='skin'), sash=M('#f2ece0', '#a8a0b8', back='sash'),
     scarf=M('#ff3a3a', '#a01020', back='scarf'), metal=M('#3a3c52', '#1c1d2a', '#0a0a12', hi='#c8c8ff', kind='metal'),
     hair=M('#2a2038', '#120c1a', '#06040a', hi='#8a78c8'), hairtip=M('#ff6a1a', '#b8300a', rim=1.2),
@@ -250,16 +251,17 @@ def body(J, kind='hero', f=0, vel=(0, 0, 0), wind=(0, 0, 0), blade=1., part0=0, 
                            cut=lambda L: ~((L[:, 2] > .15) & (L[:, 1] < .5))), 'hair', pid(32))
         Wv = np.asarray(wind, float); Vv = np.asarray(vel, float)
         rng = np.random.default_rng(5)
-        for k in range(40):
-            az = (k / 40.) * 2 * math.pi + rng.uniform(-.1, .1); el = rng.uniform(-.1, .9)
+        nh = 64 if kind == 'hunter' else 40
+        for k in range(nh):
+            az = (k / nh) * 2 * math.pi + rng.uniform(-.1, .1); el = rng.uniform(-.1, .9)
             if math.cos(az) > .55 and el < .6: continue
             d = unit(hs * math.sin(az) * math.cos(el) + hf * math.cos(az) * math.cos(el) * .9 + hu * math.sin(el))
             b0 = hd + hu * .02 * s + d * .1 * s
-            ln = rng.uniform(.14, .26) * s
+            ln = rng.uniform(.07, .14) * s
             tip = b0 + unit(d * 1. - hf * .7 + hu * .1 - hu * .3 * (el < .3)) * ln + (Wv * .04 - Vv * .015)
             mid = b0 + (tip - b0) * .62
-            m.add(*G.loft(b0, mid, [(0, .05 * s), (1, .03 * s)], sx=1, sy=.5, ref=d, n=7), 'hair', pid(33))
-            m.add(*G.loft(mid, tip, [(0, .031 * s), (1, .002 * s)], sx=1, sy=.5, ref=d, n=7, caps=False), 'hairtip', pid(33))
+            m.add(*G.loft(b0, mid, [(0, .034 * s), (1, .02 * s)], sx=1, sy=.45, ref=d, n=7), 'hair', pid(33))
+            m.add(*G.loft(mid, tip, [(0, .021 * s), (1, .002 * s)], sx=1, sy=.5, ref=d, n=7, caps=False), 'hairtip', pid(33))
         for k in range(6):
             x = (k - 2.5) / 2.5
             b0 = hd + hu * .095 * s + hf * .07 * s + hs * x * .07 * s
@@ -298,7 +300,21 @@ def body(J, kind='hero', f=0, vel=(0, 0, 0), wind=(0, 0, 0), blade=1., part0=0, 
             ph = f * .35 + u * 2.2 + v * 4.5
             p = p + (Wv * .05 + np.array([0, 0, 0])) * math.sin(ph) * v + side * .05 * math.sin(ph * 1.3) * v * s
             Gd[j, i] = p
-    m.add(*G.sheet(Gd), 'cloak', pid(30))
+    if kind == 'hunter':
+        m.add(*G.sheet(Gd[:nv - 3]), 'cloak', pid(30))
+        for j in range(nv - 4, nv - 1):
+            for i in range(nu - 1):
+                m.add(*G.sheet(Gd[j:j + 2, i:i + 2]), 'hem' if (j == nv - 2 or (j == nv - 3 and i % 2 == 0)) else 'cloak', pid(30))
+        for sd, sg in (('R', 1), ('L', -1)):          # haori sleeves + front panels
+            sh, el, hd_ = J['sh' + sd], J['elb' + sd], J['hand' + sd]
+            m.add(*G.loft(sh - (el - sh) * .05, el, [(0, r_(.072)), (1, r_(.082))], ref=fwd, n=12), 'cloak', pid(35 if sg > 0 else 36))
+            dr = -V * .02 + Wv * .03
+            m.add(*G.loft(el, el + (hd_ - el) * .55 + dr - up * .03 * s, [(0, r_(.082)), (1, r_(.098))], ref=fwd, n=12, caps=False), 'cloak', pid(35 if sg > 0 else 36))
+            top = neck + side * sg * .07 * s + fwd * .06 * s; bot = waist + side * sg * .15 * s + fwd * .1 * s - up * .25 * s
+            Gp = np.array([[top + (bot - top) * v + side * sg * u * .06 * s + fwd * .02 * s for u in (-1, 1)] for v in np.linspace(0, 1, 5)])
+            m.add(*G.sheet(Gp), 'cloak', pid(37 if sg > 0 else 38))
+    else:
+        m.add(*G.sheet(Gd), 'cloak', pid(30))
     # scarf / sash tails
     if kind in ('hero', 'hunter'):
         for k, (base, ln, wd) in enumerate(((neck - fwd * .09 * s - up * .02 * s, .75, .055), (waist + side * .13 * s - fwd * .05 * s - up * .04 * s, .5, .05))):

@@ -65,3 +65,13 @@
 - **Fight cameras with a big enemy:** stay 7–9 m away on the side (yaw 70–110 from the line of action). Closer than 5 m the demon fills the frame as a black wall.
 - **Set** (`ak/street3d`): neon street of stream screens; `alive(i)` per screen lets the demon "eat" screens (grey) and the ending relight them.
 - Story beat that ties anime to the stream theme: the enemy eats moments, the finisher turns it into flying clip cards that fly back into the screens.
+
+## Drawing density without changing fps (film/hunter.py, v8)
+- 24 fps already gives 240 frames per 10 s. "More frames" from a viewer means **more drawings and more cuts**: cut every 0.5–0.8 s (≈50 shots / 30 s), and give every strike 4 key poses (anticipation, turn, strike, follow-through).
+- Build each shot as sub-shots inside one `sh_*` function (`if f < a: … elif f < b: …`). List every sub-cut in `CUTS`; `SHEET` is derived from `CUTS`, so the contact sheet always shows one still per cut. Darken only at `SHOTS` starts, not at every sub-cut.
+- Insert shots between strikes: hand on the hilt, foot in the dash, the enemy's head and claws, a sparks close-up on the block, the eye before the next form, a top-down ring, the landing, cards flying past the lens, a single screen coming back on.
+- `face_pass(im, J, cam, f, pb=street.last, **bust_kw)` puts a `face2d.bust` face on a 3-D hunter head when the head is ≥70 px and turned toward the camera; it reads yaw, pitch and roll from the head bone. Pass `face=dict(...)` to `fight_frame`. Without it, the 3-D medium shots look faceless next to the 2-D close-ups.
+- `ghosts(im, cam, q, f)`: 2 orange-tinted afterimages at q-3 and q-6 for dashes and wind-ups (`fight_frame(..., ghost=True)`).
+- Keep the final hit bright: a 700 px warm glow plus a 260 px white core on the contact point, sparks, a crack web, and alternating bw/red impact frames.
+- `street3d.reflections()`: each lit screen is mirrored in the road as a blurred, depth-tested color streak. Wet asphalt reads only with these streaks.
+- Camera gotchas: a close orbit (<2.5 units) on the big demon, or on a 3 m screen, fills the frame with a flat blob; use 3.6–5.6 units. Smoke near the lens must have a small radius and alpha ≤ .5.

@@ -75,4 +75,24 @@ def render(cam, f, alive=lambda i: 1., light=(.4, .8, .3), extra=(), fog=('#2a18
     im = sky(cam, f)
     m = build(alive, f)
     L, z = G.Scene().add(m, MATS).render(cam, light, (-.6, .2, .7), kick_col='#ff3a9a', kick_amt=.7, fog=fog, lw=lw, hatch=.3)
-    return over(im, L), z
+    im = over(im, L)
+    return over(im, reflections(cam, f, alive, z)), z
+
+
+def reflections(cam, f, alive, z):
+    """wet-asphalt streaks: each lit screen mirrored in the road, depth-tested against the street"""
+    c = Cel(); h, w = z.shape
+    for x, y, zz, sw, sh_, col, sd, i in SCR:
+        if alive(i) < .5: continue
+        g = np.array([x - sd * .35, 0., zz])
+        if cam.view(g[None])[0, 2] < .8: continue
+        gx, gy = cam.px(g)
+        if not (0 <= gx < w and 0 <= gy < h): continue
+        if z[int(gy), int(gx)] < cam.view(g[None])[0, 2] - .6: continue
+        mx, my = cam.px((x - sd * .35, -y, zz)); hw = .5 * sw * cam.scale_at(g) * .5
+        ln = min(abs(my - gy), 900)
+        for k, a in ((1., .16), (.45, .22)):
+            c.fill(np.array([[gx - hw * k, gy], [gx + hw * k, gy], [mx + hw * k * .6, gy + ln], [mx - hw * k * .6, gy + ln]]), NEON[col], a)
+    L = c.layer()
+    import cv2
+    return cv2.GaussianBlur(L, (0, 0), sigmaX=6, sigmaY=22)
