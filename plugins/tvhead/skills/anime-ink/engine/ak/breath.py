@@ -21,6 +21,7 @@ def flame(c, P, w, t=0., seed=0, cols=FIRE, ink=True, a=1., grow=1., tongues=14,
     P = np.asarray(P, float)
     if len(P) < 3: return
     P = resample(spl(P, n=8), 6.)
+    if len(P) < 3: return
     n = max(3, int(len(P) * min(1., max(grow, 0.))))
     P = P[:n]; N, _ = _norm(P); s = np.linspace(0, 1, n)
     prof = np.sin(np.pi * np.clip(s * .92 + .08, 0, 1)) ** .55 * (.35 + .65 * s ** .4)
