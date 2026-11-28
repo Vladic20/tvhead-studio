@@ -10,7 +10,8 @@ from .core import eio, lerp
 # ------------------------------------------------------------------ palettes
 HERO = dict(
     cloak=M('#25305e', '#121735', '#0a0d22', back='lining'), lining=M('#ff7a1a', '#b03e0a', rim=.4),
-    hood_in=M('#0d0a16', '#07050c', rim=0), face=M('#1a1424', '#0d0a14', rim=.3),
+    hood_in=M('#0d0a16', '#07050c', rim=0), face=M('#1a1424', '#0d0a14', rim=.3), skin=M('#e9c4a6', '#b27e6c', '#6a4038', kind='skin'),
+    sclera=M('#fff8ee', '#d8cfc4', kind='flat'),
     eye=M('#fff2c8', '#fff2c8', kind='emit'), eyeg=M('#ffb347', '#ffb347', kind='emit'),
     tunic=M('#34314d', '#1d1b2e', back='tunic_in'), tunic_in=M('#1d1b2e', '#121120'),
     pants=M('#262437', '#151421'), leather=M('#6a3e24', '#3a2012', '#1e0f08', hi='#c08a5a', kind='skin'),
@@ -176,7 +177,13 @@ def body(J, kind='hero', f=0, vel=(0, 0, 0), wind=(0, 0, 0), blade=1., part0=0, 
         bA = el + (hd - el) * .3
         m.add(*G.loft(bA, hd, [(0, r_(.05)), (1, r_(.043))], ref=fwd), 'leather', pid(16 if sg > 0 else 17))
         m.add(*G.loft(hd - (hd - el) * .12, hd - (hd - el) * .04, [(0, r_(.047)), (1, r_(.047))], ref=fwd, n=16), 'gold', pid(16 if sg > 0 else 17))
-        m.add(*G.ellipsoid(hd + unit(hd - el) * .04 * s, (r_(.045), r_(.052), r_(.042)), J['Rf' + sd], 10, 8), 'leather', pid(18 if sg > 0 else 19))
+        Rf_ = J['Rf' + sd]; hdir = unit(hd - el); hn = Rf_ @ [0, 0, 1.]; hs_ = Rf_ @ [1., 0, 0]
+        palm = hd + hdir * .035 * s
+        m.add(*G.ellipsoid(palm, (r_(.042), r_(.04), r_(.03)), Rf_, 10, 8), 'leather', pid(18 if sg > 0 else 19))
+        for i in range(4):
+            b0 = palm + hdir * .03 * s + hs_ * (i - 1.5) * .02 * s
+            m.add(*G.loft(b0, b0 + (hdir * .035 + hn * .035) * s, [(0, .011 * s), (1, .009 * s)], n=6, bend=(hdir, .012 * s)), 'leather', pid(18 if sg > 0 else 19))
+        m.add(*G.loft(palm + hs_ * sg * .03 * s, palm + (hs_ * sg * .03 + hn * .04 + hdir * .02) * s, [(0, .012 * s), (1, .009 * s)], n=6), 'leather', pid(18 if sg > 0 else 19))
         # pauldron: layered plates
         Rpa = J['Ru' + sd]
         o = sh + up * .03 * s + side * sg * .02 * s
@@ -193,7 +200,11 @@ def body(J, kind='hero', f=0, vel=(0, 0, 0), wind=(0, 0, 0), blade=1., part0=0, 
     hd = J['head']; hf = Rh @ [0, 0, 1.]; hu = Rh @ [0, 1., 0]; hs = Rh @ [1., 0, 0]
     m.add(*G.loft(neck - up * .02 * s, hd - hu * .05 * s, [(0, r_(.055)), (1, r_(.05))], ref=fwd), 'face', pid(25))
     if kind == 'hero':
-        m.add(*G.ellipsoid(hd, (.1 * s, .12 * s, .11 * s), Rh, 16, 12), 'face', pid(26))
+        m.add(*G.ellipsoid(hd, (.1 * s, .12 * s, .11 * s), Rh, 16, 12), 'skin', pid(26))
+        m.add(*G.ellipsoid(hd + hf * .085 * s - hu * .005 * s, (.022 * s, .03 * s, .03 * s), Rh, 8, 6), 'skin', pid(26))   # nose bridge
+        for sg in (1, -1):
+            b = hd + hf * .098 * s + hs * sg * .04 * s + hu * .045 * s
+            m.add(*G.box(b, (.05 * s, .011 * s, .012 * s), Rh @ Rz(sg * .3)), 'face', pid(30))                     # brows
         # scarf mask over the lower face
         m.add(*G.loft(neck - up * .03 * s, hd - hu * .055 * s + hf * .01 * s, [(0, r_(.1)), (.6, r_(.108)), (1, r_(.104))], sx=1, sy=1.05, ref=hf, n=18, caps=False), 'scarf', pid(27))
         # hood: open shell + peak
@@ -206,7 +217,9 @@ def body(J, kind='hero', f=0, vel=(0, 0, 0), wind=(0, 0, 0), blade=1., part0=0, 
         for sg in (1, -1):
             e = hd + hf * .102 * s + hs * sg * .038 * s + hu * .012 * s
             Re = Rh @ Rz(-sg * .25)
-            m.add(*G.ellipsoid(e, (.024 * s * (1 + .3 * glow), .0085 * s, .006 * s), Re, 10, 6), 'eye', pid(29))
+            m.add(*G.ellipsoid(e, (.022 * s, .0075 * s, .005 * s), Re, 10, 6), 'sclera', pid(29))
+            m.add(*G.ellipsoid(e + hf * .004 * s, (.0065 * s * (1 + .2 * glow), .0068 * s, .003 * s), Re, 10, 6), 'eyeg', pid(29))
+            m.add(*G.ellipsoid(e + hf * .006 * s, (.003 * s, .0045 * s, .002 * s), Re, 6, 4), 'eye', pid(29))
     else:
         m.add(*G.ellipsoid(hd, (.12 * s, .13 * s, .125 * s), Rh, 18, 12), 'metal', pid(26))
         m.add(*G.ellipsoid(hd + hf * .03 * s - hu * .05 * s, (.1 * s, .07 * s, .11 * s), Rh, 14, 8), 'metal', pid(27))

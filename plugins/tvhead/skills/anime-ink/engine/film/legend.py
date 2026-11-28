@@ -368,7 +368,8 @@ def S8(f):
     return caption(im, 7, q)
 
 
-SHOTS = [S1, S2, S3, S4, S5, S6, S7, S8]
+import scenes3d as S3D
+SHOTS = [S3D.S1, S3D.S2, S3D.S3, S4, S3D.S5, S3D.S6, S3D.S7, S3D.S8]
 GRADE = [('#1a2a6a', '#ffd9b0', .5), ('#1a2a6a', '#c8d8ff', .5), ('#2a0a1a', '#ffd0a0', .4), ('#3a0606', '#ffe0a0', .5),
          ('#0a1a4a', '#c8d8ff', .5), ('#0a2a4a', '#c8fff6', .4), ('#2a0a2a', '#ffe0b0', .4), ('#3a1a06', '#fff0c0', .4)]
 
