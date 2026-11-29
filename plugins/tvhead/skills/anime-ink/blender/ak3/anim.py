@@ -61,7 +61,9 @@ def _aim_hand(a, k, d, e=None):
 
 def _second_hand(a, k='L'):
     """put the free hand on the hilt below the sword hand."""
-    sw = a.sword_root; bpy.context.view_layer.update()
+    sw = getattr(a, 'sword_root', None)
+    if sw is None: return   # unarmed actor (e.g. streamer): nothing to hold with two hands
+    bpy.context.view_layer.update()
     M = sw.matrix_world; z = M.to_3x3().col[2].normalized()
     wr = a.bone_world('J_Bip_R_Hand'); root = M.to_translation()
     grip = root - z * .11 * _scale(a)
