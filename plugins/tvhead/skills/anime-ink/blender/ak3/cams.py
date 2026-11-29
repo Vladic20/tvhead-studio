@@ -15,6 +15,7 @@ OFFS = {'face': ('head', (0, -.02, .07)), 'eye': ('head', (.032, -.085, .065)), 
 def focus(subj, part='head'):
     """world point of a subject: Actor part (PARTS/OFFS names), Object (+height via part=float) or xyz tuple."""
     if isinstance(subj, (tuple, list, Vector)): return Vector(subj)
+    if hasattr(subj, 'root') and not hasattr(subj, 'arm'): subj = subj.root  # cast.Creature
     if hasattr(subj, 'arm'):
         bpy.context.view_layer.update()
         if part == 'feet':
@@ -33,7 +34,7 @@ def focus(subj, part='head'):
 def facing(subj):
     """unit horizontal forward vector (VRM models face -Y in their own space)."""
     if isinstance(subj, (tuple, list, Vector)): return Vector((0, -1, 0))
-    o = subj.arm if hasattr(subj, 'arm') else subj
+    o = subj.arm if hasattr(subj, 'arm') else getattr(subj, 'root', subj)
     bpy.context.view_layer.update()
     f = o.matrix_world.to_3x3() @ Vector((0, -1, 0)); f.z = 0
     return f.normalized() if f.length > 1e-6 else Vector((0, -1, 0))
