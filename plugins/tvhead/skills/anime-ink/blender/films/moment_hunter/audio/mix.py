@@ -1,5 +1,4 @@
 # Mix voice + SFX + music for moment_hunter (expects ~/tvhead-audio from audio/fetch_audio.sh and ~/mh_audio/vo_fish from fish_vo.py) -> mix.wav, -14 LUFS
-import subprocess, glob, os
 A = os.path.expanduser('~/tvhead-audio/'); V = os.path.expanduser(os.environ.get('MH_VO', '~/mh_audio/vo_fish/')); DUR = 41.5
 def f(p): return glob.glob(A + p)[0]
 ins, chains, buses = [], [], {'vo': [], 'sfx': []}; NI = [0]
@@ -10,8 +9,8 @@ def add(path, t, vol=1., fx='', bus='sfx', loop=False, dur=None):
     buses[bus].append(f'[a{i}]')
 # voice
 add(V + '01_kaito.mp3', .3, 1.6, bus='vo'); add(V + '02_lumi.mp3', 3.15, 1.5, bus='vo'); add(V + '03_kaito.mp3', 8.2, 1.6, bus='vo')
-add(V + '04_oboro.mp3', 10.8, 1.7, 'atempo=1.1,highpass=f=280,lowpass=f=3600,aecho=0.6:0.4:18:0.25', bus='vo')
-add(V + '06_demon.mp3', 20.3, 2.0, 'aresample=48000,asetrate=38400,aresample=48000,atempo=1.2,aecho=0.8:0.6:60|120:0.35|0.2', bus='vo')
+add(V + '04_oboro.mp3', 10.95, 1.7, 'atempo=1.1,highpass=f=280,lowpass=f=3600,aecho=0.6:0.4:18:0.25', bus='vo')
+add(V + '06_demon.mp3', 20.3, 2.0, 'aresample=48000,asetrate=43200,aresample=48000,atempo=1.1,aecho=0.8:0.6:60|120:0.35|0.2', bus='vo')
 add(V + '07_kaito.mp3', 24.1, 1.7, bus='vo'); add(V + '09_lumi.mp3', 33.0, 1.5, bus='vo')
 add(V + '10_kaito.mp3', 36.8, 1.6, bus='vo')
 # beds

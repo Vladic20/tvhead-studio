@@ -41,7 +41,7 @@ def talk(a, f0, f1, seed=0):
     """mouth flaps (VRoid Fcl_MTH_A / _O) while the character speaks."""
     if not getattr(a, 'face', None) or not a.face.data.shape_keys: return
     kb = a.face.data.shape_keys.key_blocks
-    ka, ko = kb.get('Fcl_MTH_A'), kb.get('Fcl_MTH_O')
+    ka = next((k for k in kb if k.name.endswith('Fcl_MTH_A')), None); ko = next((k for k in kb if k.name.endswith('Fcl_MTH_O')), None)
     if ka is None: return
     R = random.Random(seed); f = f0
     while f <= f1:
@@ -81,7 +81,7 @@ def motion(n, N):
     if n == 1: K.push_in(R, 1, N, .35); K.handheld(R, 1, N, amp=.004)
     elif n == 2: K.pull_out(R, 1, N, .4, up=.6); end = combo(k, ('idle', dict(dur=N))).end
     elif n == 3: end = combo(k, ('idle', dict(dur=N))).end; talk(k, 4, N - 2); K.push_in(R, 1, N, .12); K.handheld(R, 1, N); armed = False
-    elif n == 4: K.crash_zoom(R, 4); K.handheld(R, 8, N, amp=.012, rot=1.); talk(k, 2, N - 4, 1); armed = False
+    elif n == 4: K.crash_zoom(R, 4, mult=1.5); K.handheld(R, 8, N, amp=.012, rot=1.); talk(k, 2, N - 4, 1); armed = False
     elif n == 5: K.push_in(R, 1, N, .25); end = combo(k, ('draw', dict(speed=.6))).end
     elif n == 6: end = combo(k, 'ready', ('shout', dict(dur=N - 10))).end; K.push_in(R, 1, N, .25)
     elif n == 7: K.push_in(R, 1, N, .2); talk(k, 2, N - 2, 2); armed = False
