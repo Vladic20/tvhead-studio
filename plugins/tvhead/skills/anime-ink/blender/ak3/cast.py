@@ -499,6 +499,8 @@ def arm(a, kind, **kw):
     elif kind == 'daggers':
         for k in 'LR': held[k] = _hold(a, dagger(f'{n}_dagger{k}', **kw), k, flip=(k == 'L'))
     a.weapon = held
+    if 'R' in held and kind not in ('gauntlets', 'chakram'):
+        a.sword_root, a.sword_hand = held['R'], 'R'   # ak3.anim aims/grips this blade (+Z = blade axis)
     return held
 
 # ----------------------------------------------------------------------------------------------- fight poses
