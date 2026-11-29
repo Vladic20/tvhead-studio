@@ -1,0 +1,5912 @@
+{
+ "version": 1,
+ "format": [
+  1080,
+  1920
+ ],
+ "fps": 24,
+ "universe": "Night city of live screens. Every stream leaves moments; unclipped moments sink into the VOD dark where the Demons of Oblivion (Забвение) feed on them and dead screens turn grey. The Moment Hunter cuts moments out with the Cut Light (Свет Среза) and sends them back as clips. All names, designs and forms are original.",
+ "style_bible": "../../references/style-bible.md",
+ "schema": {
+  "beat": "t=[start_s,end_s]; shots = key camera set-ups in cut order (sub-cut fights/peaks further with smash/insert frames until the story reaches target_cuts, see style-bible §7) (codes in shot_types); loc = location id; action; fx = ids from fx; line_ru = optional caption/VO",
+  "palette_script": "palette names from palettes, one per act, in order",
+  "loop": "how the last frame leads back into the first"
+ },
+ "shot_types": {
+  "EST": "establishing wide, figure <= 1/4 frame height",
+  "FS": "full shot",
+  "MS": "waist up",
+  "BU": "bust-up",
+  "CU": "face close-up",
+  "ECU_EYE": "extreme close-up on eye(s)",
+  "INSERT": "detail: hand, hilt, button, chat line, timecode",
+  "OTS": "over-the-shoulder / foreground frame (なめ)",
+  "LOW": "low angle",
+  "HIGH": "high angle",
+  "TOP": "top-down",
+  "DUTCH": "rolled 5-10 deg",
+  "PUSH": "slow push-in",
+  "PULL": "pull-out reveal",
+  "TRACK": "tracking alongside",
+  "ORBIT": "3-D orbit around subject",
+  "PAN_V": "vertical tilt/pan",
+  "WHIP": "whip-pan cut on motion",
+  "POV_SCREEN": "stream/chat/phone UI fills frame",
+  "SPLIT": "two stacked 1080x960 halves",
+  "SMASH": "flat colour + lines, 2-3 frames",
+  "IMPACT": "1-2 impact frames (bw/red/inv)",
+  "SLOWMO": "the one slow-motion hit, own orbit",
+  "TITLE": "form title card over wind-up",
+  "EMPTY": "set without people",
+  "CTA": "final card / phone with the clip"
+ },
+ "fx": {
+  "cut_light": "hunter element: amber ribbon with film-sprocket notches and timecode ticks (CUT_LIGHT)",
+  "glyphs": "chat spirits: swarm of glowing chat letters/emotes (CHAT_GLYPH)",
+  "static": "Oblivion: grey TV-static fog that desaturates what it touches (OBLIVION)",
+  "clip_cards": "moments as flying 9:16 cards with thumbnails",
+  "timecode_hud": "big HH:MM:SS overlay",
+  "chat_overlay": "live chat column",
+  "rain": "rain + splashes",
+  "embers": "rising embers",
+  "smoke": "3-D smoke",
+  "sparks": "blade-on-claw sparks",
+  "glow": "bloom on emissives",
+  "rim": "strong rim light",
+  "speedlines": "speed lines",
+  "focuslines": "focus lines",
+  "smear": "1-frame smear",
+  "afterimage": "2 ghost poses",
+  "shake": "camera shake on 1s, bumped in strike direction",
+  "impact_bw": "bw impact frame",
+  "impact_red": "red impact frame",
+  "impact_inv": "inverted impact frame",
+  "shockring": "shock ring",
+  "shards": "screen-glass shards",
+  "crackweb": "crack web",
+  "chroma": "chromatic split",
+  "letterbox": "letterbox bars",
+  "freeze": "frame freeze/stutter",
+  "glitch": "pixel-sort glitch (GLITCH palette)",
+  "counter": "view/like counter rolling up",
+  "screens_relight": "dead screens light up again"
+ },
+ "palettes": {
+  "NIGHT_NEON": [
+   "#0b0d1c",
+   "#1d2142",
+   "#2ee6ff",
+   "#ff3d9a",
+   "#ffb347"
+  ],
+  "RAIN_BLUE": [
+   "#060b14",
+   "#13243b",
+   "#2f5f8a",
+   "#8fc7e8",
+   "#e6f6ff"
+  ],
+  "OBLIVION": [
+   "#07070a",
+   "#23222b",
+   "#5b5966",
+   "#6b4c9a",
+   "#b98cff"
+  ],
+  "CUT_LIGHT": [
+   "#2a0d08",
+   "#c2361a",
+   "#ff7a1f",
+   "#ffc24a",
+   "#fff4d6"
+  ],
+  "CHAT_GLYPH": [
+   "#0d5f8a",
+   "#1fb5d8",
+   "#7af0ff",
+   "#e8fbff"
+  ],
+  "BLOOD_MOON": [
+   "#12040a",
+   "#4a0b1a",
+   "#b3122e",
+   "#ff3b30",
+   "#ffd0c2"
+  ],
+  "MEMORY_WARM": [
+   "#4a2a2e",
+   "#b8644a",
+   "#f2a46b",
+   "#ffd29a",
+   "#fff1d8"
+  ],
+  "DAWN_PAYOFF": [
+   "#2b3a67",
+   "#6f6fb0",
+   "#f6a6b2",
+   "#ffd27a",
+   "#fff6e5"
+  ],
+  "GLITCH": [
+   "#000000",
+   "#ffffff",
+   "#ff00a8",
+   "#00f0ff",
+   "#f5ff3a"
+  ],
+  "INK": [
+   "#0a0710"
+  ]
+ },
+ "roles": {
+  "hunter": {
+   "name_ru": "Кадр",
+   "desc": "the Moment Hunter: young, scarf-tail hair with amber tips, dark coat with an amber-lined half-cape, a straight blade whose edge is a strip of film",
+   "ak3_kind": "hunter",
+   "element": "cut_light"
+  },
+  "mentor": {
+   "name_ru": "Архивариус",
+   "desc": "old hunter, white hair, visor of old monitor glass, keeps the VOD archive; fights with a tape-measure whip of timecodes",
+   "ak3_kind": "mentor",
+   "element": "timecode_hud"
+  },
+  "mika": {
+   "name_ru": "Мика",
+   "desc": "chat moderator who hears chat as a living swarm; coral hair, headset, glyph fans",
+   "ak3_kind": "girl",
+   "element": "glyphs"
+  },
+  "streamer": {
+   "name_ru": "Стример",
+   "desc": "the person whose moment is at stake; hoodie, headset, tired eyes, big laugh; recolour per story",
+   "ak3_kind": "brute|girl recolour (new cast preset)",
+   "element": null
+  },
+  "mute": {
+   "name_ru": "Мьют",
+   "desc": "lord of the Demons of Oblivion: tall, white-and-crimson robe, mouth sewn with a 'muted' slash, speaks in silence",
+   "ak3_kind": "villain",
+   "element": "static"
+  },
+  "buffer": {
+   "name_ru": "Буфер",
+   "desc": "huge lag demon, body of stacked frozen frames, moves in stutters",
+   "ak3_kind": "brute",
+   "element": "freeze"
+  },
+  "eater": {
+   "name_ru": "Пожиратель",
+   "desc": "screen-eater: multi-eyed beast that swallows screens and leaves them grey",
+   "ak3_kind": "env.demon",
+   "element": "static"
+  },
+  "scroller": {
+   "name_ru": "Скроллер",
+   "desc": "many-armed swipe demon, each hand flicks moments away",
+   "ak3_kind": "env.demon variant (new)",
+   "element": "static"
+  },
+  "echo": {
+   "name_ru": "Эхо",
+   "desc": "copy demon/rival that wears the hunter's silhouette in grey and re-uploads stolen moments",
+   "ak3_kind": "hunter recolour (grey)",
+   "element": "glitch"
+  },
+  "chatlings": {
+   "name_ru": "Чатики",
+   "desc": "tiny glyph spirits born from chat messages",
+   "ak3_kind": "procedural glyph sprites",
+   "element": "glyphs"
+  }
+ },
+ "locations": {
+  "neon_street": {
+   "desc": "rain-wet street lined with stream screens",
+   "ak3_set": "env.street()",
+   "palette": "NIGHT_NEON"
+  },
+  "burning_street": {
+   "desc": "the same street on fire",
+   "ak3_set": "env.street(burning=True)",
+   "palette": "BLOOD_MOON"
+  },
+  "stream_room": {
+   "desc": "streamer's room: two monitors, chair, LED strip, window on the city",
+   "ak3_set": "new set",
+   "palette": "NIGHT_NEON"
+  },
+  "vod_archive": {
+   "desc": "endless vertical archive of server racks and tape shelves, stairs in every direction",
+   "ak3_set": "new set",
+   "palette": "OBLIVION"
+  },
+  "rooftop_antennas": {
+   "desc": "rooftop with antennas, water tank, huge moon, city below",
+   "ak3_set": "new set",
+   "palette": "RAIN_BLUE"
+  },
+  "chat_void": {
+   "desc": "black void where chat lines flow like rivers of light",
+   "ak3_set": "new set",
+   "palette": "CHAT_GLYPH"
+  },
+  "metro_night": {
+   "desc": "last-train metro platform and tunnel, flickering ads",
+   "ak3_set": "new set",
+   "palette": "RAIN_BLUE"
+  },
+  "crt_temple": {
+   "desc": "hall of stacked old CRT TVs, cables like roots, one dead screen per forgotten stream",
+   "ak3_set": "new set",
+   "palette": "OBLIVION"
+  },
+  "arcade": {
+   "desc": "retro arcade at night, cabinets, carpet, neon",
+   "ak3_set": "new set",
+   "palette": "NIGHT_NEON"
+  },
+  "rain_bridge": {
+   "desc": "long bridge in rain with billboard screens on both sides",
+   "ak3_set": "new set",
+   "palette": "RAIN_BLUE"
+  },
+  "timeline_river": {
+   "desc": "river made of film frames flowing through the dark, frames as stepping stones",
+   "ak3_set": "new set",
+   "palette": "CUT_LIGHT"
+  },
+  "editor_forge": {
+   "desc": "the archivist's workshop: anvil of keyboards, timeline on the wall, sparks",
+   "ak3_set": "new set",
+   "palette": "CUT_LIGHT"
+  },
+  "thumb_ocean": {
+   "desc": "underwater sea of floating thumbnails, light from above",
+   "ak3_set": "new set",
+   "palette": "RAIN_BLUE"
+  },
+  "broadcast_tower": {
+   "desc": "top of a TV tower in a lightning storm",
+   "ak3_set": "new set",
+   "palette": "BLOOD_MOON"
+  },
+  "konbini": {
+   "desc": "24-hour corner store at 3 am, fridge glow",
+   "ak3_set": "new set",
+   "palette": "NIGHT_NEON"
+  },
+  "dawn_rooftop": {
+   "desc": "the antenna rooftop at sunrise",
+   "ak3_set": "rooftop_antennas + dawn light",
+   "palette": "DAWN_PAYOFF"
+  }
+ },
+ "stories": [
+  {
+   "id": "s01",
+   "title": "Five Seconds",
+   "title_ru": "Пять секунд",
+   "duration_s": 30,
+   "cuts": 30,
+   "target_cuts": 35,
+   "logline": "After an eight-hour stream the one five-second rampage is about to sink into the VOD; the Moment Hunter cuts it out of the Eater's mouth.",
+   "tags": [
+    "origin",
+    "core"
+   ],
+   "cast": [
+    "hunter",
+    "streamer",
+    "eater"
+   ],
+   "locations": [
+    "neon_street",
+    "stream_room"
+   ],
+   "palette_script": [
+    "NIGHT_NEON",
+    "OBLIVION",
+    "CUT_LIGHT",
+    "DAWN_PAYOFF"
+   ],
+   "hook": "ECU on a timecode 07:59:55 ticking to 08:00:00 as a screen goes grey",
+   "loop": "final clip card lands on the same timecode",
+   "beats": [
+    {
+     "t": [
+      0.0,
+      1.0
+     ],
+     "name": "hook",
+     "shots": [
+      "INSERT",
+      "ECU_EYE"
+     ],
+     "avg_cut_s": 0.5,
+     "loc": "stream_room",
+     "action": "timecode ticks; streamer's tired eye reflects a grey screen",
+     "fx": [
+      "timecode_hud",
+      "static"
+     ],
+     "line_ru": "Восемь часов стрима."
+    },
+    {
+     "t": [
+      1.0,
+      4.0
+     ],
+     "name": "setup",
+     "shots": [
+      "EST",
+      "PUSH",
+      "BU"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "stream_room",
+     "action": "room at night, chat at 12 viewers, streamer farming",
+     "fx": [
+      "chat_overlay"
+     ],
+     "line_ru": "А запомнят пять секунд."
+    },
+    {
+     "t": [
+      4.0,
+      7.0
+     ],
+     "name": "moment",
+     "shots": [
+      "POV_SCREEN",
+      "CU",
+      "WHIP"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "stream_room",
+     "action": "five enemies in one spot, ult, rampage, streamer screams",
+     "fx": [
+      "glow",
+      "counter"
+     ]
+    },
+    {
+     "t": [
+      7.0,
+      10.0
+     ],
+     "name": "threat",
+     "shots": [
+      "INSERT",
+      "OTS",
+      "PULL"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "neon_street",
+     "action": "outside, the Eater's eyes open behind the screens; it swallows the rampage screen",
+     "fx": [
+      "static",
+      "shards"
+     ],
+     "line_ru": "Через час его съест Забвение."
+    },
+    {
+     "t": [
+      10.0,
+      13.0
+     ],
+     "name": "hunter",
+     "shots": [
+      "LOW",
+      "CU",
+      "ECU_EYE"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "neon_street",
+     "action": "the hunter lands on a sign, scarf whips, eye catches amber",
+     "fx": [
+      "rain",
+      "rim"
+     ]
+    },
+    {
+     "t": [
+      13.0,
+      15.0
+     ],
+     "name": "charge",
+     "shots": [
+      "TITLE",
+      "MS"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "neon_street",
+     "action": "hand on hilt, film-edge blade draws; 'First Cut: Timecode'",
+     "fx": [
+      "cut_light",
+      "focuslines"
+     ],
+     "line_ru": "Первый срез: Таймкод."
+    },
+    {
+     "t": [
+      15.0,
+      19.0
+     ],
+     "name": "clash",
+     "shots": [
+      "TRACK",
+      "SMASH",
+      "IMPACT",
+      "ORBIT",
+      "CU",
+      "SMASH",
+      "IMPACT",
+      "TOP"
+     ],
+     "avg_cut_s": 0.5,
+     "loc": "neon_street",
+     "action": "two strikes into the maw, demon recoils, hunter dodges a claw",
+     "fx": [
+      "smear",
+      "sparks",
+      "impact_bw",
+      "impact_red",
+      "shake",
+      "shards"
+     ]
+    },
+    {
+     "t": [
+      19.0,
+      21.0
+     ],
+     "name": "slowmo",
+     "shots": [
+      "SLOWMO"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "neon_street",
+     "action": "final cut through the throat at quarter speed; the rampage card is pulled out",
+     "fx": [
+      "afterimage",
+      "cut_light",
+      "clip_cards"
+     ]
+    },
+    {
+     "t": [
+      21.0,
+      25.0
+     ],
+     "name": "payoff",
+     "shots": [
+      "EMPTY",
+      "PAN_V",
+      "BU"
+     ],
+     "avg_cut_s": 1.33,
+     "loc": "neon_street",
+     "action": "screens relight one by one; streamer sees a notification",
+     "fx": [
+      "screens_relight",
+      "counter"
+     ],
+     "line_ru": "Клип вырезан. Момент жив."
+    },
+    {
+     "t": [
+      25.0,
+      30.0
+     ],
+     "name": "loop",
+     "shots": [
+      "POV_SCREEN",
+      "CTA"
+     ],
+     "avg_cut_s": 2.5,
+     "loc": "stream_room",
+     "action": "vertical clip with captions plays; timecode 08:00:00",
+     "fx": [
+      "counter",
+      "glow"
+     ],
+     "line_ru": "Кинь ссылку на стрим — первый бесплатно."
+    }
+   ]
+  },
+  {
+   "id": "s02",
+   "title": "Silent Chat",
+   "title_ru": "Тишина в чате",
+   "duration_s": 30,
+   "cuts": 22,
+   "target_cuts": 35,
+   "logline": "Mute drains a chat until the streamer talks to nobody; Mika turns the last message into a swarm and the hunter cuts the silence open.",
+   "tags": [
+    "chat",
+    "mika"
+   ],
+   "cast": [
+    "mika",
+    "hunter",
+    "mute",
+    "streamer",
+    "chatlings"
+   ],
+   "locations": [
+    "chat_void",
+    "stream_room"
+   ],
+   "palette_script": [
+    "NIGHT_NEON",
+    "OBLIVION",
+    "CHAT_GLYPH",
+    "DAWN_PAYOFF"
+   ],
+   "hook": "a chat column empties line by line in one second",
+   "loop": "chat refills with the same first message",
+   "beats": [
+    {
+     "t": [
+      0.0,
+      1.0
+     ],
+     "name": "hook",
+     "shots": [
+      "POV_SCREEN"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "stream_room",
+     "action": "messages vanish bottom-up into grey",
+     "fx": [
+      "chat_overlay",
+      "static"
+     ]
+    },
+    {
+     "t": [
+      1.0,
+      4.0
+     ],
+     "name": "setup",
+     "shots": [
+      "BU",
+      "CU"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "stream_room",
+     "action": "streamer keeps talking to an empty chat, smile breaks",
+     "fx": [],
+     "line_ru": "Он говорит в пустоту."
+    },
+    {
+     "t": [
+      4.0,
+      7.0
+     ],
+     "name": "threat",
+     "shots": [
+      "EST",
+      "LOW"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "chat_void",
+     "action": "Mute stands in the chat void eating letters with a silent mouth",
+     "fx": [
+      "static",
+      "letterbox"
+     ],
+     "line_ru": "Мьют ест слова."
+    },
+    {
+     "t": [
+      7.0,
+      10.0
+     ],
+     "name": "ally",
+     "shots": [
+      "CU",
+      "ECU_EYE",
+      "INSERT"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "chat_void",
+     "action": "Mika hears one last '?' and catches it in her palm",
+     "fx": [
+      "glyphs",
+      "glow"
+     ],
+     "line_ru": "Одно сообщение ещё живо."
+    },
+    {
+     "t": [
+      10.0,
+      13.0
+     ],
+     "name": "charge",
+     "shots": [
+      "LOW",
+      "TITLE",
+      "MS"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "chat_void",
+     "action": "the '?' grows into a swarm of chatlings around her fans",
+     "fx": [
+      "glyphs",
+      "focuslines"
+     ],
+     "line_ru": "Форма чата: Рой."
+    },
+    {
+     "t": [
+      13.0,
+      18.0
+     ],
+     "name": "clash",
+     "shots": [
+      "TRACK",
+      "SMASH",
+      "IMPACT",
+      "OTS",
+      "WHIP",
+      "SMASH",
+      "IMPACT"
+     ],
+     "avg_cut_s": 0.71,
+     "loc": "chat_void",
+     "action": "swarm wraps Mute, hunter cuts through the static robe twice",
+     "fx": [
+      "cut_light",
+      "glyphs",
+      "impact_inv",
+      "shake",
+      "shards"
+     ]
+    },
+    {
+     "t": [
+      18.0,
+      21.0
+     ],
+     "name": "peak",
+     "shots": [
+      "SLOWMO"
+     ],
+     "avg_cut_s": 3.0,
+     "loc": "chat_void",
+     "action": "the sewn mouth slash splits; sound returns as a shockwave of letters",
+     "fx": [
+      "shockring",
+      "glyphs"
+     ]
+    },
+    {
+     "t": [
+      21.0,
+      25.0
+     ],
+     "name": "payoff",
+     "shots": [
+      "POV_SCREEN",
+      "BU"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "stream_room",
+     "action": "chat explodes 'КЛИП!', streamer laughs",
+     "fx": [
+      "chat_overlay",
+      "counter"
+     ],
+     "line_ru": "Чат вернулся."
+    },
+    {
+     "t": [
+      25.0,
+      30.0
+     ],
+     "name": "loop",
+     "shots": [
+      "CTA"
+     ],
+     "avg_cut_s": 5.0,
+     "loc": "stream_room",
+     "action": "the clip of the laugh with subtitles",
+     "fx": [
+      "counter"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s03",
+   "title": "Buffer",
+   "title_ru": "Буфер",
+   "duration_s": 25,
+   "cuts": 23,
+   "target_cuts": 29,
+   "logline": "The lag demon Buffer freezes the city frame by frame; the hunter fights between frozen frames and unfreezes the stream at its peak.",
+   "tags": [
+    "lag",
+    "short"
+   ],
+   "cast": [
+    "hunter",
+    "buffer",
+    "streamer"
+   ],
+   "locations": [
+    "neon_street"
+   ],
+   "palette_script": [
+    "NIGHT_NEON",
+    "OBLIVION",
+    "CUT_LIGHT"
+   ],
+   "hook": "a raindrop stops mid-air, then a loading ring appears in it",
+   "loop": "the raindrop falls and splashes",
+   "beats": [
+    {
+     "t": [
+      0.0,
+      1.0
+     ],
+     "name": "hook",
+     "shots": [
+      "ECU_EYE",
+      "INSERT"
+     ],
+     "avg_cut_s": 0.5,
+     "loc": "neon_street",
+     "action": "raindrop freezes; spinning loading ring inside",
+     "fx": [
+      "freeze",
+      "rain"
+     ]
+    },
+    {
+     "t": [
+      1.0,
+      4.0
+     ],
+     "name": "setup",
+     "shots": [
+      "EST",
+      "PULL"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "neon_street",
+     "action": "whole street frozen, people stuck, screens show loading rings",
+     "fx": [
+      "freeze",
+      "static"
+     ],
+     "line_ru": "Город завис."
+    },
+    {
+     "t": [
+      4.0,
+      7.0
+     ],
+     "name": "threat",
+     "shots": [
+      "LOW",
+      "OTS"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "neon_street",
+     "action": "Buffer steps out in stutters, body of stacked frames",
+     "fx": [
+      "freeze",
+      "chroma"
+     ],
+     "line_ru": "Это Буфер."
+    },
+    {
+     "t": [
+      7.0,
+      9.0
+     ],
+     "name": "hunter",
+     "shots": [
+      "CU",
+      "INSERT"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "neon_street",
+     "action": "the hunter is the only thing moving at 24 fps",
+     "fx": [
+      "rim"
+     ]
+    },
+    {
+     "t": [
+      9.0,
+      11.0
+     ],
+     "name": "charge",
+     "shots": [
+      "TITLE",
+      "LOW"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "neon_street",
+     "action": "'Second Cut: Frame Skip'",
+     "fx": [
+      "cut_light",
+      "focuslines"
+     ],
+     "line_ru": "Второй срез: Пропуск кадра."
+    },
+    {
+     "t": [
+      11.0,
+      16.0
+     ],
+     "name": "clash",
+     "shots": [
+      "TRACK",
+      "SMASH",
+      "IMPACT",
+      "DUTCH",
+      "SMASH",
+      "IMPACT",
+      "TOP"
+     ],
+     "avg_cut_s": 0.71,
+     "loc": "neon_street",
+     "action": "hunter blinks between frozen frames; each hit shatters one frame of the demon",
+     "fx": [
+      "afterimage",
+      "impact_bw",
+      "impact_red",
+      "shards",
+      "shake"
+     ]
+    },
+    {
+     "t": [
+      16.0,
+      19.0
+     ],
+     "name": "peak",
+     "shots": [
+      "SLOWMO",
+      "IMPACT"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "neon_street",
+     "action": "last frame of Buffer shatters",
+     "fx": [
+      "shards",
+      "shockring"
+     ]
+    },
+    {
+     "t": [
+      19.0,
+      22.0
+     ],
+     "name": "payoff",
+     "shots": [
+      "EMPTY",
+      "POV_SCREEN"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "neon_street",
+     "action": "rain falls again; stream resumes exactly at the clutch",
+     "fx": [
+      "rain",
+      "screens_relight"
+     ],
+     "line_ru": "Эфир идёт дальше."
+    },
+    {
+     "t": [
+      22.0,
+      25.0
+     ],
+     "name": "loop",
+     "shots": [
+      "INSERT",
+      "CTA"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "neon_street",
+     "action": "raindrop splashes on the clip card",
+     "fx": [
+      "rain",
+      "counter"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s04",
+   "title": "The Archive Below",
+   "title_ru": "Архив",
+   "duration_s": 45,
+   "cuts": 33,
+   "target_cuts": 53,
+   "logline": "The Archivist takes the hunter down the endless VOD archive to a nest in a ten-hour VOD and finds the forgotten first stream of the Archivist himself.",
+   "tags": [
+    "mentor",
+    "lore"
+   ],
+   "cast": [
+    "mentor",
+    "hunter",
+    "eater"
+   ],
+   "locations": [
+    "stream_room",
+    "vod_archive"
+   ],
+   "palette_script": [
+    "OBLIVION",
+    "MEMORY_WARM",
+    "CUT_LIGHT",
+    "DAWN_PAYOFF"
+   ],
+   "hook": "a fall straight down a shaft of server racks",
+   "loop": "the hunter climbs back up the same shaft",
+   "beats": [
+    {
+     "t": [
+      0.0,
+      1.0
+     ],
+     "name": "hook",
+     "shots": [
+      "PAN_V"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "vod_archive",
+     "action": "camera falls down a shaft of racks with the hunter",
+     "fx": [
+      "speedlines"
+     ]
+    },
+    {
+     "t": [
+      1.0,
+      5.0
+     ],
+     "name": "setup",
+     "shots": [
+      "EST",
+      "HIGH",
+      "BU"
+     ],
+     "avg_cut_s": 1.33,
+     "loc": "vod_archive",
+     "action": "mentor waits on a stair that goes sideways, visor glows",
+     "fx": [
+      "glow"
+     ],
+     "line_ru": "Здесь лежит всё, что никто не вырезал."
+    },
+    {
+     "t": [
+      5.0,
+      9.0
+     ],
+     "name": "descent",
+     "shots": [
+      "TRACK",
+      "FS",
+      "OTS"
+     ],
+     "avg_cut_s": 1.33,
+     "loc": "vod_archive",
+     "action": "they walk down stairs that turn upside down",
+     "fx": [
+      "static"
+     ]
+    },
+    {
+     "t": [
+      9.0,
+      13.0
+     ],
+     "name": "nest",
+     "shots": [
+      "INSERT",
+      "PULL",
+      "EST"
+     ],
+     "avg_cut_s": 1.33,
+     "loc": "vod_archive",
+     "action": "a 10-hour VOD tape pulses; the Eater sleeps wrapped around it",
+     "fx": [
+      "static",
+      "glow"
+     ],
+     "line_ru": "Гнездо Забвения."
+    },
+    {
+     "t": [
+      13.0,
+      16.0
+     ],
+     "name": "memory",
+     "shots": [
+      "CU",
+      "ECU_EYE"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "vod_archive",
+     "action": "the tape label: the mentor's own first stream, 2 viewers",
+     "fx": [],
+     "line_ru": "Это мой первый стрим."
+    },
+    {
+     "t": [
+      16.0,
+      20.0
+     ],
+     "name": "flashback",
+     "shots": [
+      "MS",
+      "CU",
+      "INSERT"
+     ],
+     "avg_cut_s": 1.33,
+     "loc": "stream_room",
+     "action": "warm flashback: young mentor laughs at a tiny moment",
+     "fx": [
+      "glow"
+     ]
+    },
+    {
+     "t": [
+      20.0,
+      23.0
+     ],
+     "name": "charge",
+     "shots": [
+      "TITLE",
+      "LOW"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "vod_archive",
+     "action": "mentor's timecode whip + hunter's 'Third Cut: Rewind'",
+     "fx": [
+      "timecode_hud",
+      "cut_light",
+      "focuslines"
+     ],
+     "line_ru": "Третий срез: Перемотка."
+    },
+    {
+     "t": [
+      23.0,
+      31.0
+     ],
+     "name": "clash",
+     "shots": [
+      "ORBIT",
+      "SMASH",
+      "IMPACT",
+      "TRACK",
+      "CU",
+      "SMASH",
+      "IMPACT",
+      "TOP",
+      "OTS",
+      "SMASH"
+     ],
+     "avg_cut_s": 0.8,
+     "loc": "vod_archive",
+     "action": "Eater uncoils; whip binds, blade cuts three times across moving stairs",
+     "fx": [
+      "smear",
+      "impact_bw",
+      "impact_red",
+      "sparks",
+      "shards",
+      "shake"
+     ]
+    },
+    {
+     "t": [
+      31.0,
+      34.0
+     ],
+     "name": "peak",
+     "shots": [
+      "SLOWMO"
+     ],
+     "avg_cut_s": 3.0,
+     "loc": "vod_archive",
+     "action": "the tape is cut free, a warm clip card rises",
+     "fx": [
+      "clip_cards",
+      "afterimage"
+     ]
+    },
+    {
+     "t": [
+      34.0,
+      39.0
+     ],
+     "name": "payoff",
+     "shots": [
+      "BU",
+      "CU",
+      "EMPTY"
+     ],
+     "avg_cut_s": 1.67,
+     "loc": "vod_archive",
+     "action": "mentor holds his clip; visor reflects his young face",
+     "fx": [
+      "screens_relight"
+     ],
+     "line_ru": "Спустя десять лет его увидели."
+    },
+    {
+     "t": [
+      39.0,
+      45.0
+     ],
+     "name": "loop",
+     "shots": [
+      "PAN_V",
+      "CTA"
+     ],
+     "avg_cut_s": 3.0,
+     "loc": "vod_archive",
+     "action": "the hunter climbs up the shaft; card flies ahead to the light",
+     "fx": [
+      "clip_cards",
+      "counter"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s05",
+   "title": "First Clip",
+   "title_ru": "Первый клип",
+   "duration_s": 40,
+   "cuts": 27,
+   "target_cuts": 47,
+   "logline": "At 3 a.m. a lone viewer clips a tiny streamer's best moment; the clip button becomes a blade and the viewer becomes the Moment Hunter.",
+   "tags": [
+    "origin"
+   ],
+   "cast": [
+    "hunter",
+    "streamer",
+    "eater"
+   ],
+   "locations": [
+    "neon_street",
+    "stream_room"
+   ],
+   "palette_script": [
+    "RAIN_BLUE",
+    "OBLIVION",
+    "CUT_LIGHT",
+    "DAWN_PAYOFF"
+   ],
+   "hook": "a finger hovers over a 'clip' button, a grey claw reaches for the screen",
+   "loop": "the next viewer's finger hovers over the same button",
+   "beats": [
+    {
+     "t": [
+      0.0,
+      1.0
+     ],
+     "name": "hook",
+     "shots": [
+      "INSERT"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "stream_room",
+     "action": "finger hovers over the clip button; grey claw from the screen edge",
+     "fx": [
+      "static"
+     ]
+    },
+    {
+     "t": [
+      1.0,
+      5.0
+     ],
+     "name": "setup",
+     "shots": [
+      "EST",
+      "BU"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "stream_room",
+     "action": "a kid in a dark room watching a stream with 3 viewers",
+     "fx": [
+      "rain"
+     ],
+     "line_ru": "Три часа ночи. Три зрителя."
+    },
+    {
+     "t": [
+      5.0,
+      9.0
+     ],
+     "name": "moment",
+     "shots": [
+      "POV_SCREEN",
+      "CU"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "stream_room",
+     "action": "the tiny streamer wins an impossible round, laughs",
+     "fx": [
+      "glow"
+     ]
+    },
+    {
+     "t": [
+      9.0,
+      12.0
+     ],
+     "name": "threat",
+     "shots": [
+      "OTS",
+      "DUTCH"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "stream_room",
+     "action": "the screen starts to grey from the corners; claw pulls the moment in",
+     "fx": [
+      "static",
+      "shards"
+     ],
+     "line_ru": "Момент начинает тонуть."
+    },
+    {
+     "t": [
+      12.0,
+      15.0
+     ],
+     "name": "choice",
+     "shots": [
+      "ECU_EYE",
+      "INSERT"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "stream_room",
+     "action": "the kid presses the button",
+     "fx": [
+      "cut_light"
+     ],
+     "line_ru": "И он нажал."
+    },
+    {
+     "t": [
+      15.0,
+      19.0
+     ],
+     "name": "transform",
+     "shots": [
+      "LOW",
+      "PULL",
+      "FS"
+     ],
+     "avg_cut_s": 1.33,
+     "loc": "neon_street",
+     "action": "light tears out of the screen, becomes coat, cape and film-blade",
+     "fx": [
+      "cut_light",
+      "embers",
+      "shockring"
+     ],
+     "line_ru": "Клип стал клинком."
+    },
+    {
+     "t": [
+      19.0,
+      22.0
+     ],
+     "name": "charge",
+     "shots": [
+      "TITLE",
+      "CU"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "neon_street",
+     "action": "'First Cut: Timecode' — the first time",
+     "fx": [
+      "focuslines"
+     ]
+    },
+    {
+     "t": [
+      22.0,
+      30.0
+     ],
+     "name": "clash",
+     "shots": [
+      "TRACK",
+      "SMASH",
+      "IMPACT",
+      "ORBIT",
+      "SMASH",
+      "CU",
+      "IMPACT",
+      "TOP"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "neon_street",
+     "action": "clumsy but brave fight with the Eater; second strike lands",
+     "fx": [
+      "smear",
+      "impact_bw",
+      "impact_red",
+      "sparks",
+      "shake"
+     ]
+    },
+    {
+     "t": [
+      30.0,
+      32.0
+     ],
+     "name": "peak",
+     "shots": [
+      "SLOWMO"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "neon_street",
+     "action": "the moment card is ripped free",
+     "fx": [
+      "clip_cards"
+     ]
+    },
+    {
+     "t": [
+      32.0,
+      36.0
+     ],
+     "name": "payoff",
+     "shots": [
+      "POV_SCREEN",
+      "BU"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "stream_room",
+     "action": "tiny streamer sees '1 clip' and starts crying from joy",
+     "fx": [
+      "counter"
+     ],
+     "line_ru": "Первый клип. Первый охотник."
+    },
+    {
+     "t": [
+      36.0,
+      40.0
+     ],
+     "name": "loop",
+     "shots": [
+      "INSERT",
+      "CTA"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "stream_room",
+     "action": "a new finger hovers over the clip button",
+     "fx": [
+      "glow"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s06",
+   "title": "Doomscroll",
+   "title_ru": "Скроллер",
+   "duration_s": 35,
+   "cuts": 26,
+   "target_cuts": 41,
+   "logline": "The many-armed Scroller flicks every moment away before anyone sees it; the hunter must hold one moment on screen for a single second.",
+   "tags": [
+    "retention",
+    "meta"
+   ],
+   "cast": [
+    "hunter",
+    "scroller",
+    "streamer"
+   ],
+   "locations": [
+    "neon_street",
+    "rain_bridge",
+    "stream_room"
+   ],
+   "palette_script": [
+    "NIGHT_NEON",
+    "OBLIVION",
+    "CUT_LIGHT",
+    "DAWN_PAYOFF"
+   ],
+   "hook": "a thousand thumbnails fly past in a vertical blur, one hand stops one",
+   "loop": "the stopped card is the first frame of the next scroll",
+   "beats": [
+    {
+     "t": [
+      0.0,
+      1.0
+     ],
+     "name": "hook",
+     "shots": [
+      "PAN_V",
+      "INSERT"
+     ],
+     "avg_cut_s": 0.5,
+     "loc": "neon_street",
+     "action": "vertical blur of cards; a hand stops one",
+     "fx": [
+      "speedlines",
+      "clip_cards"
+     ]
+    },
+    {
+     "t": [
+      1.0,
+      4.0
+     ],
+     "name": "setup",
+     "shots": [
+      "EST",
+      "HIGH"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "neon_street",
+     "action": "Scroller towers over the street, dozens of arms swiping",
+     "fx": [
+      "static"
+     ],
+     "line_ru": "Скроллер листает всё."
+    },
+    {
+     "t": [
+      4.0,
+      7.0
+     ],
+     "name": "victims",
+     "shots": [
+      "POV_SCREEN",
+      "CU"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "stream_room",
+     "action": "streamer's great moment swiped after 0.5 s; views 0",
+     "fx": [
+      "counter"
+     ],
+     "line_ru": "Полсекунды — и тебя нет."
+    },
+    {
+     "t": [
+      7.0,
+      10.0
+     ],
+     "name": "hunter",
+     "shots": [
+      "LOW",
+      "CU"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "rain_bridge",
+     "action": "hunter on the bridge between billboards",
+     "fx": [
+      "rain",
+      "rim"
+     ]
+    },
+    {
+     "t": [
+      10.0,
+      13.0
+     ],
+     "name": "rule",
+     "shots": [
+      "ECU_EYE",
+      "INSERT"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "rain_bridge",
+     "action": "hunter counts: one second is enough",
+     "fx": [
+      "timecode_hud"
+     ],
+     "line_ru": "Нужна одна секунда."
+    },
+    {
+     "t": [
+      13.0,
+      15.0
+     ],
+     "name": "charge",
+     "shots": [
+      "TITLE",
+      "LOW"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "rain_bridge",
+     "action": "'Fourth Cut: Hold'",
+     "fx": [
+      "cut_light",
+      "focuslines"
+     ],
+     "line_ru": "Четвёртый срез: Удержание."
+    },
+    {
+     "t": [
+      15.0,
+      23.0
+     ],
+     "name": "clash",
+     "shots": [
+      "TRACK",
+      "SMASH",
+      "IMPACT",
+      "WHIP",
+      "OTS",
+      "SMASH",
+      "IMPACT",
+      "ORBIT",
+      "SMASH",
+      "TOP"
+     ],
+     "avg_cut_s": 0.8,
+     "loc": "rain_bridge",
+     "action": "cuts arm after arm as they swipe; cards rain down",
+     "fx": [
+      "smear",
+      "impact_bw",
+      "impact_red",
+      "shards",
+      "shake",
+      "clip_cards"
+     ]
+    },
+    {
+     "t": [
+      23.0,
+      26.0
+     ],
+     "name": "peak",
+     "shots": [
+      "SLOWMO"
+     ],
+     "avg_cut_s": 3.0,
+     "loc": "rain_bridge",
+     "action": "the last hand freezes holding the card, blade through its wrist",
+     "fx": [
+      "afterimage"
+     ]
+    },
+    {
+     "t": [
+      26.0,
+      30.0
+     ],
+     "name": "payoff",
+     "shots": [
+      "POV_SCREEN",
+      "BU"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "stream_room",
+     "action": "the card stays one second; viewers stop; counter rolls",
+     "fx": [
+      "counter"
+     ],
+     "line_ru": "Остановились. Смотрят."
+    },
+    {
+     "t": [
+      30.0,
+      35.0
+     ],
+     "name": "loop",
+     "shots": [
+      "CTA"
+     ],
+     "avg_cut_s": 5.0,
+     "loc": "stream_room",
+     "action": "the held card fills the frame",
+     "fx": [
+      "glow"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s07",
+   "title": "Reupload",
+   "title_ru": "Перезалив",
+   "duration_s": 35,
+   "cuts": 24,
+   "target_cuts": 41,
+   "logline": "Echo, a grey copy of the hunter, steals clips and re-uploads them as its own; on a rainy bridge the original timecode proves who cut first.",
+   "tags": [
+    "rival",
+    "duel"
+   ],
+   "cast": [
+    "hunter",
+    "echo",
+    "streamer"
+   ],
+   "locations": [
+    "rain_bridge",
+    "stream_room"
+   ],
+   "palette_script": [
+    "RAIN_BLUE",
+    "OBLIVION",
+    "GLITCH",
+    "CUT_LIGHT"
+   ],
+   "hook": "two identical silhouettes on a bridge, one is grey",
+   "loop": "the grey reflection in a puddle turns amber",
+   "beats": [
+    {
+     "t": [
+      0.0,
+      1.0
+     ],
+     "name": "hook",
+     "shots": [
+      "SPLIT"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "rain_bridge",
+     "action": "top: hunter, bottom: identical grey Echo",
+     "fx": [
+      "rain"
+     ]
+    },
+    {
+     "t": [
+      1.0,
+      5.0
+     ],
+     "name": "setup",
+     "shots": [
+      "POV_SCREEN",
+      "CU"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "stream_room",
+     "action": "streamer sees his own moment on a stranger's channel",
+     "fx": [
+      "counter"
+     ],
+     "line_ru": "Его момент украли."
+    },
+    {
+     "t": [
+      5.0,
+      9.0
+     ],
+     "name": "threat",
+     "shots": [
+      "EST",
+      "LOW",
+      "OTS"
+     ],
+     "avg_cut_s": 1.33,
+     "loc": "rain_bridge",
+     "action": "Echo walks out of a billboard, wearing stolen clips like scales",
+     "fx": [
+      "glitch",
+      "rain"
+     ],
+     "line_ru": "Это Эхо. Оно перезаливает."
+    },
+    {
+     "t": [
+      9.0,
+      12.0
+     ],
+     "name": "standoff",
+     "shots": [
+      "CU",
+      "CU",
+      "ECU_EYE"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "rain_bridge",
+     "action": "mirror close-ups, same pose, only the eye colour differs",
+     "fx": [
+      "letterbox",
+      "rain"
+     ]
+    },
+    {
+     "t": [
+      12.0,
+      14.0
+     ],
+     "name": "charge",
+     "shots": [
+      "TITLE"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "rain_bridge",
+     "action": "'Fifth Cut: Original'",
+     "fx": [
+      "cut_light",
+      "focuslines"
+     ],
+     "line_ru": "Пятый срез: Оригинал."
+    },
+    {
+     "t": [
+      14.0,
+      22.0
+     ],
+     "name": "clash",
+     "shots": [
+      "TRACK",
+      "SMASH",
+      "IMPACT",
+      "SPLIT",
+      "WHIP",
+      "SMASH",
+      "IMPACT",
+      "ORBIT"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "rain_bridge",
+     "action": "mirror duel: every move is copied a frame late",
+     "fx": [
+      "afterimage",
+      "glitch",
+      "impact_inv",
+      "impact_bw",
+      "sparks",
+      "shake"
+     ]
+    },
+    {
+     "t": [
+      22.0,
+      25.0
+     ],
+     "name": "peak",
+     "shots": [
+      "SLOWMO",
+      "INSERT"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "rain_bridge",
+     "action": "the hunter's blade shows the first timecode; Echo's has none — the cut lands",
+     "fx": [
+      "timecode_hud",
+      "shards"
+     ]
+    },
+    {
+     "t": [
+      25.0,
+      29.0
+     ],
+     "name": "payoff",
+     "shots": [
+      "POV_SCREEN",
+      "BU"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "stream_room",
+     "action": "stolen clips fly back to the streamer's channel with his name",
+     "fx": [
+      "clip_cards",
+      "counter"
+     ],
+     "line_ru": "Оригинал всегда первый."
+    },
+    {
+     "t": [
+      29.0,
+      35.0
+     ],
+     "name": "loop",
+     "shots": [
+      "INSERT",
+      "CTA"
+     ],
+     "avg_cut_s": 3.0,
+     "loc": "rain_bridge",
+     "action": "puddle reflection turns from grey to amber",
+     "fx": [
+      "rain",
+      "glow"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s08",
+   "title": "The Last Viewer",
+   "title_ru": "Последний зритель",
+   "duration_s": 30,
+   "cuts": 19,
+   "target_cuts": 35,
+   "logline": "A stream with one viewer; that viewer is the hunter, who guards the one honest moment of the night from a hungry Eater.",
+   "tags": [
+    "emotional"
+   ],
+   "cast": [
+    "hunter",
+    "streamer",
+    "eater"
+   ],
+   "locations": [
+    "rooftop_antennas",
+    "stream_room"
+   ],
+   "palette_script": [
+    "RAIN_BLUE",
+    "OBLIVION",
+    "CUT_LIGHT",
+    "MEMORY_WARM"
+   ],
+   "hook": "viewer counter: 1",
+   "loop": "counter: 1 → 2",
+   "beats": [
+    {
+     "t": [
+      0.0,
+      1.0
+     ],
+     "name": "hook",
+     "shots": [
+      "INSERT"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "stream_room",
+     "action": "counter '1' blinks",
+     "fx": [
+      "counter"
+     ]
+    },
+    {
+     "t": [
+      1.0,
+      5.0
+     ],
+     "name": "setup",
+     "shots": [
+      "BU",
+      "PUSH"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "stream_room",
+     "action": "streamer talks quietly, rain on the window",
+     "fx": [
+      "rain"
+     ],
+     "line_ru": "Один зритель."
+    },
+    {
+     "t": [
+      5.0,
+      9.0
+     ],
+     "name": "moment",
+     "shots": [
+      "CU",
+      "ECU_EYE"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "stream_room",
+     "action": "streamer tells why he still streams, eyes wet",
+     "fx": [],
+     "line_ru": "И один честный момент."
+    },
+    {
+     "t": [
+      9.0,
+      12.0
+     ],
+     "name": "threat",
+     "shots": [
+      "EST",
+      "OTS"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "rooftop_antennas",
+     "action": "the Eater crawls up the building toward the lit window",
+     "fx": [
+      "static",
+      "rain"
+     ]
+    },
+    {
+     "t": [
+      12.0,
+      15.0
+     ],
+     "name": "guard",
+     "shots": [
+      "LOW",
+      "FS"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "rooftop_antennas",
+     "action": "the viewer stands up from the antenna — it's the hunter",
+     "fx": [
+      "rim",
+      "rain"
+     ],
+     "line_ru": "Этот момент под охраной."
+    },
+    {
+     "t": [
+      15.0,
+      21.0
+     ],
+     "name": "clash",
+     "shots": [
+      "TRACK",
+      "SMASH",
+      "IMPACT",
+      "PAN_V",
+      "SMASH",
+      "IMPACT"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "rooftop_antennas",
+     "action": "fight down the wall past the window, silent so the stream isn't disturbed",
+     "fx": [
+      "cut_light",
+      "impact_bw",
+      "impact_red",
+      "sparks",
+      "shake"
+     ]
+    },
+    {
+     "t": [
+      21.0,
+      24.0
+     ],
+     "name": "peak",
+     "shots": [
+      "SLOWMO"
+     ],
+     "avg_cut_s": 3.0,
+     "loc": "rooftop_antennas",
+     "action": "cut under the moon; Eater falls into the street",
+     "fx": [
+      "afterimage"
+     ]
+    },
+    {
+     "t": [
+      24.0,
+      30.0
+     ],
+     "name": "loop",
+     "shots": [
+      "POV_SCREEN",
+      "BU",
+      "CTA"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "stream_room",
+     "action": "streamer smiles; counter turns 2",
+     "fx": [
+      "counter",
+      "glow"
+     ],
+     "line_ru": "Иногда хватает одного."
+    }
+   ]
+  },
+  {
+   "id": "s09",
+   "title": "Raid",
+   "title_ru": "Рейд",
+   "duration_s": 40,
+   "cuts": 24,
+   "target_cuts": 47,
+   "logline": "A raid of a thousand viewers arrives as a wave of light; the demons attack the influx and the hunter, Mika and the chatlings hold the gate.",
+   "tags": [
+    "chat",
+    "team"
+   ],
+   "cast": [
+    "hunter",
+    "mika",
+    "chatlings",
+    "eater",
+    "streamer"
+   ],
+   "locations": [
+    "neon_street",
+    "stream_room"
+   ],
+   "palette_script": [
+    "NIGHT_NEON",
+    "CHAT_GLYPH",
+    "OBLIVION",
+    "CUT_LIGHT",
+    "DAWN_PAYOFF"
+   ],
+   "hook": "a wall of light rolls down the street toward camera",
+   "loop": "the next raid wave appears on the horizon",
+   "beats": [
+    {
+     "t": [
+      0.0,
+      1.0
+     ],
+     "name": "hook",
+     "shots": [
+      "EST"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "neon_street",
+     "action": "a wave of light (1000 viewers) rolls down the street",
+     "fx": [
+      "glow",
+      "glyphs"
+     ]
+    },
+    {
+     "t": [
+      1.0,
+      4.0
+     ],
+     "name": "setup",
+     "shots": [
+      "POV_SCREEN",
+      "BU"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "stream_room",
+     "action": "'RAID x1000' alert, streamer freezes",
+     "fx": [
+      "chat_overlay"
+     ],
+     "line_ru": "Рейд на тысячу."
+    },
+    {
+     "t": [
+      4.0,
+      8.0
+     ],
+     "name": "threat",
+     "shots": [
+      "LOW",
+      "PULL"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "neon_street",
+     "action": "three Eaters rise from the drains to eat the wave",
+     "fx": [
+      "static"
+     ],
+     "line_ru": "Забвение голодно."
+    },
+    {
+     "t": [
+      8.0,
+      11.0
+     ],
+     "name": "team",
+     "shots": [
+      "CU",
+      "CU"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "neon_street",
+     "action": "Mika and the hunter, back to back",
+     "fx": [
+      "rim"
+     ]
+    },
+    {
+     "t": [
+      11.0,
+      14.0
+     ],
+     "name": "charge",
+     "shots": [
+      "TITLE",
+      "TITLE"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "neon_street",
+     "action": "'Swarm' + 'Sixth Cut: Raid Gate'",
+     "fx": [
+      "glyphs",
+      "cut_light",
+      "focuslines"
+     ],
+     "line_ru": "Шестой срез: Врата."
+    },
+    {
+     "t": [
+      14.0,
+      24.0
+     ],
+     "name": "clash",
+     "shots": [
+      "TRACK",
+      "SMASH",
+      "IMPACT",
+      "ORBIT",
+      "SMASH",
+      "IMPACT",
+      "TOP",
+      "WHIP",
+      "SMASH",
+      "IMPACT"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "neon_street",
+     "action": "swarm blinds Eaters, hunter cuts each, wave passes over them",
+     "fx": [
+      "glyphs",
+      "smear",
+      "impact_bw",
+      "impact_red",
+      "shards",
+      "shake"
+     ]
+    },
+    {
+     "t": [
+      24.0,
+      27.0
+     ],
+     "name": "peak",
+     "shots": [
+      "SLOWMO"
+     ],
+     "avg_cut_s": 3.0,
+     "loc": "neon_street",
+     "action": "the wave pours into the screens through the gap they cut",
+     "fx": [
+      "screens_relight",
+      "glow"
+     ]
+    },
+    {
+     "t": [
+      27.0,
+      32.0
+     ],
+     "name": "payoff",
+     "shots": [
+      "POV_SCREEN",
+      "BU"
+     ],
+     "avg_cut_s": 2.5,
+     "loc": "stream_room",
+     "action": "chat at 1000 messages/s; streamer speechless",
+     "fx": [
+      "chat_overlay",
+      "counter"
+     ],
+     "line_ru": "Все дошли."
+    },
+    {
+     "t": [
+      32.0,
+      40.0
+     ],
+     "name": "loop",
+     "shots": [
+      "EST",
+      "CTA"
+     ],
+     "avg_cut_s": 4.0,
+     "loc": "neon_street",
+     "action": "a new wave glows on the horizon",
+     "fx": [
+      "glow"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "title": "Last Train",
+   "title_ru": "Последний поезд",
+   "duration_s": 30,
+   "cuts": 17,
+   "target_cuts": 35,
+   "logline": "An IRL stream on the last metro train; the Eater waits in the tunnel to swallow the moment the doors open, and the hunter fights on the roof.",
+   "tags": [
+    "irl"
+   ],
+   "cast": [
+    "hunter",
+    "streamer",
+    "eater"
+   ],
+   "locations": [
+    "metro_night"
+   ],
+   "palette_script": [
+    "RAIN_BLUE",
+    "OBLIVION",
+    "CUT_LIGHT"
+   ],
+   "hook": "phone camera POV, tunnel lights flash past",
+   "loop": "phone POV, the next station's lights",
+   "beats": [
+    {
+     "t": [
+      0.0,
+      1.0
+     ],
+     "name": "hook",
+     "shots": [
+      "POV_SCREEN"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "metro_night",
+     "action": "phone stream, tunnel lights strobe",
+     "fx": [
+      "speedlines"
+     ]
+    },
+    {
+     "t": [
+      1.0,
+      4.0
+     ],
+     "name": "setup",
+     "shots": [
+      "BU"
+     ],
+     "avg_cut_s": 3.0,
+     "loc": "metro_night",
+     "action": "streamer on an empty carriage, singing for chat",
+     "fx": [
+      "chat_overlay"
+     ],
+     "line_ru": "Последний поезд."
+    },
+    {
+     "t": [
+      4.0,
+      7.0
+     ],
+     "name": "threat",
+     "shots": [
+      "INSERT",
+      "OTS"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "metro_night",
+     "action": "eyes open in the tunnel ahead",
+     "fx": [
+      "static"
+     ]
+    },
+    {
+     "t": [
+      7.0,
+      10.0
+     ],
+     "name": "hunter",
+     "shots": [
+      "LOW",
+      "TRACK"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "metro_night",
+     "action": "hunter runs on the train roof",
+     "fx": [
+      "speedlines",
+      "rim"
+     ],
+     "line_ru": "Охотник уже на крыше."
+    },
+    {
+     "t": [
+      10.0,
+      12.0
+     ],
+     "name": "charge",
+     "shots": [
+      "TITLE"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "metro_night",
+     "action": "'Seventh Cut: Express'",
+     "fx": [
+      "cut_light",
+      "focuslines"
+     ]
+    },
+    {
+     "t": [
+      12.0,
+      20.0
+     ],
+     "name": "clash",
+     "shots": [
+      "TRACK",
+      "SMASH",
+      "IMPACT",
+      "TOP",
+      "SMASH",
+      "IMPACT",
+      "WHIP"
+     ],
+     "avg_cut_s": 1.14,
+     "loc": "metro_night",
+     "action": "fight at 80 km/h, sparks from rails, cut through the maw at the tunnel mouth",
+     "fx": [
+      "sparks",
+      "impact_bw",
+      "impact_red",
+      "shake",
+      "smear"
+     ]
+    },
+    {
+     "t": [
+      20.0,
+      23.0
+     ],
+     "name": "peak",
+     "shots": [
+      "SLOWMO"
+     ],
+     "avg_cut_s": 3.0,
+     "loc": "metro_night",
+     "action": "the train bursts out of the Eater into the station light",
+     "fx": [
+      "shards",
+      "glow"
+     ]
+    },
+    {
+     "t": [
+      23.0,
+      30.0
+     ],
+     "name": "loop",
+     "shots": [
+      "POV_SCREEN",
+      "CTA"
+     ],
+     "avg_cut_s": 3.5,
+     "loc": "metro_night",
+     "action": "streamer hits the high note as doors open",
+     "fx": [
+      "counter"
+     ],
+     "line_ru": "Момент доехал."
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "title": "Speedrun",
+   "title_ru": "Спидран",
+   "duration_s": 25,
+   "cuts": 17,
+   "target_cuts": 29,
+   "logline": "A world-record run; Oblivion reaches for the final split and the hunter has exactly one frame to cut it free.",
+   "tags": [
+    "gaming",
+    "short"
+   ],
+   "cast": [
+    "hunter",
+    "streamer",
+    "buffer"
+   ],
+   "locations": [
+    "neon_street",
+    "stream_room"
+   ],
+   "palette_script": [
+    "NIGHT_NEON",
+    "OBLIVION",
+    "CUT_LIGHT"
+   ],
+   "hook": "split timer 0.01 s ahead of record",
+   "loop": "timer resets to 00:00.00",
+   "beats": [
+    {
+     "t": [
+      0.0,
+      1.0
+     ],
+     "name": "hook",
+     "shots": [
+      "INSERT"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "stream_room",
+     "action": "split timer green by 0.01",
+     "fx": [
+      "timecode_hud"
+     ]
+    },
+    {
+     "t": [
+      1.0,
+      4.0
+     ],
+     "name": "setup",
+     "shots": [
+      "CU",
+      "POV_SCREEN"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "stream_room",
+     "action": "streamer's hands shaking on the last level",
+     "fx": [],
+     "line_ru": "Мировой рекорд. Последний сплит."
+    },
+    {
+     "t": [
+      4.0,
+      7.0
+     ],
+     "name": "threat",
+     "shots": [
+      "DUTCH",
+      "OTS"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "stream_room",
+     "action": "Buffer's frozen hand reaches through the monitor",
+     "fx": [
+      "freeze",
+      "static"
+     ]
+    },
+    {
+     "t": [
+      7.0,
+      9.0
+     ],
+     "name": "charge",
+     "shots": [
+      "ECU_EYE",
+      "TITLE"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "neon_street",
+     "action": "'Eighth Cut: One Frame'",
+     "fx": [
+      "cut_light",
+      "focuslines"
+     ],
+     "line_ru": "Один кадр."
+    },
+    {
+     "t": [
+      9.0,
+      15.0
+     ],
+     "name": "clash",
+     "shots": [
+      "SMASH",
+      "IMPACT",
+      "TRACK",
+      "SMASH",
+      "IMPACT",
+      "TOP"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "neon_street",
+     "action": "hunter waits, then one 1-frame strike",
+     "fx": [
+      "smear",
+      "impact_bw",
+      "impact_red",
+      "shake"
+     ]
+    },
+    {
+     "t": [
+      15.0,
+      18.0
+     ],
+     "name": "peak",
+     "shots": [
+      "SLOWMO"
+     ],
+     "avg_cut_s": 3.0,
+     "loc": "neon_street",
+     "action": "the hand falls apart frame by frame",
+     "fx": [
+      "shards",
+      "freeze"
+     ]
+    },
+    {
+     "t": [
+      18.0,
+      25.0
+     ],
+     "name": "loop",
+     "shots": [
+      "POV_SCREEN",
+      "BU",
+      "CTA"
+     ],
+     "avg_cut_s": 2.33,
+     "loc": "stream_room",
+     "action": "WR!; timer resets",
+     "fx": [
+      "counter",
+      "timecode_hud"
+     ],
+     "line_ru": "Рекорд сохранён."
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "title": "Clutch 1v5",
+   "title_ru": "Клатч",
+   "duration_s": 30,
+   "cuts": 24,
+   "target_cuts": 35,
+   "logline": "A 1-versus-5 clutch: five demons for five enemies; the hunter's five cuts mirror the streamer's five kills.",
+   "tags": [
+    "gaming",
+    "fight"
+   ],
+   "cast": [
+    "hunter",
+    "streamer",
+    "eater",
+    "buffer",
+    "scroller"
+   ],
+   "locations": [
+    "burning_street",
+    "stream_room"
+   ],
+   "palette_script": [
+    "NIGHT_NEON",
+    "BLOOD_MOON",
+    "CUT_LIGHT",
+    "DAWN_PAYOFF"
+   ],
+   "hook": "kill-feed with five empty slots",
+   "loop": "kill-feed slot one lights again",
+   "beats": [
+    {
+     "t": [
+      0.0,
+      1.0
+     ],
+     "name": "hook",
+     "shots": [
+      "POV_SCREEN"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "stream_room",
+     "action": "kill feed: 0/5",
+     "fx": [
+      "chat_overlay"
+     ]
+    },
+    {
+     "t": [
+      1.0,
+      4.0
+     ],
+     "name": "setup",
+     "shots": [
+      "CU",
+      "BU"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "stream_room",
+     "action": "streamer alone, team dead, breathing",
+     "fx": [],
+     "line_ru": "Один против пяти."
+    },
+    {
+     "t": [
+      4.0,
+      7.0
+     ],
+     "name": "threat",
+     "shots": [
+      "EST",
+      "LOW"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "burning_street",
+     "action": "five demons step out of the fire",
+     "fx": [
+      "embers",
+      "smoke"
+     ],
+     "line_ru": "Пятеро."
+    },
+    {
+     "t": [
+      7.0,
+      9.0
+     ],
+     "name": "charge",
+     "shots": [
+      "ECU_EYE",
+      "TITLE"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "burning_street",
+     "action": "'Ninth Cut: Five Frames'",
+     "fx": [
+      "cut_light",
+      "focuslines"
+     ]
+    },
+    {
+     "t": [
+      9.0,
+      21.0
+     ],
+     "name": "clash",
+     "shots": [
+      "SMASH",
+      "IMPACT",
+      "CU",
+      "SMASH",
+      "IMPACT",
+      "ORBIT",
+      "SMASH",
+      "IMPACT",
+      "TOP",
+      "SMASH",
+      "IMPACT",
+      "WHIP",
+      "SMASH",
+      "IMPACT"
+     ],
+     "avg_cut_s": 0.86,
+     "loc": "burning_street",
+     "action": "five strikes, each cut on a kill-feed ping",
+     "fx": [
+      "impact_bw",
+      "impact_red",
+      "shards",
+      "shake",
+      "embers"
+     ]
+    },
+    {
+     "t": [
+      21.0,
+      24.0
+     ],
+     "name": "peak",
+     "shots": [
+      "SLOWMO"
+     ],
+     "avg_cut_s": 3.0,
+     "loc": "burning_street",
+     "action": "fifth demon falls; ACE",
+     "fx": [
+      "afterimage",
+      "glow"
+     ]
+    },
+    {
+     "t": [
+      24.0,
+      30.0
+     ],
+     "name": "loop",
+     "shots": [
+      "POV_SCREEN",
+      "CTA"
+     ],
+     "avg_cut_s": 3.0,
+     "loc": "stream_room",
+     "action": "chat explodes; kill feed resets",
+     "fx": [
+      "counter"
+     ],
+     "line_ru": "Эйс. Клип готов."
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "title": "The Editor's Forge",
+   "title_ru": "Кузница монтажа",
+   "duration_s": 35,
+   "cuts": 20,
+   "target_cuts": 41,
+   "logline": "The Archivist forges the hunter a new blade from a timeline, and the blade comes out vertical.",
+   "tags": [
+    "mentor",
+    "training"
+   ],
+   "cast": [
+    "mentor",
+    "hunter"
+   ],
+   "locations": [
+    "editor_forge"
+   ],
+   "palette_script": [
+    "CUT_LIGHT",
+    "MEMORY_WARM",
+    "DAWN_PAYOFF"
+   ],
+   "hook": "hammer hits a keyboard-anvil, sparks shaped like frames",
+   "loop": "the hammer rises again",
+   "beats": [
+    {
+     "t": [
+      0.0,
+      1.0
+     ],
+     "name": "hook",
+     "shots": [
+      "INSERT",
+      "SMASH"
+     ],
+     "avg_cut_s": 0.5,
+     "loc": "editor_forge",
+     "action": "hammer strike, sparks of frames",
+     "fx": [
+      "sparks",
+      "impact_bw"
+     ]
+    },
+    {
+     "t": [
+      1.0,
+      5.0
+     ],
+     "name": "setup",
+     "shots": [
+      "EST",
+      "MS"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "editor_forge",
+     "action": "workshop, timeline on the wall, broken old blade",
+     "fx": [
+      "embers"
+     ],
+     "line_ru": "Старый клинок сломан."
+    },
+    {
+     "t": [
+      5.0,
+      9.0
+     ],
+     "name": "lesson",
+     "shots": [
+      "CU",
+      "BU"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "editor_forge",
+     "action": "mentor: cut what matters, delete the rest",
+     "fx": [],
+     "line_ru": "Режь главное."
+    },
+    {
+     "t": [
+      9.0,
+      15.0
+     ],
+     "name": "forge",
+     "shots": [
+      "INSERT",
+      "TOP",
+      "CU",
+      "INSERT",
+      "OTS"
+     ],
+     "avg_cut_s": 1.2,
+     "loc": "editor_forge",
+     "action": "montage: timeline heated, folded, cut, frames hammered flat",
+     "fx": [
+      "sparks",
+      "embers",
+      "glow"
+     ]
+    },
+    {
+     "t": [
+      15.0,
+      19.0
+     ],
+     "name": "quench",
+     "shots": [
+      "SLOWMO"
+     ],
+     "avg_cut_s": 4.0,
+     "loc": "editor_forge",
+     "action": "blade quenched in a river of film; steam",
+     "fx": [
+      "smoke"
+     ]
+    },
+    {
+     "t": [
+      19.0,
+      23.0
+     ],
+     "name": "reveal",
+     "shots": [
+      "LOW",
+      "PULL"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "editor_forge",
+     "action": "the blade is 9:16, vertical, edge of light",
+     "fx": [
+      "cut_light",
+      "rim"
+     ],
+     "line_ru": "Вертикальный."
+    },
+    {
+     "t": [
+      23.0,
+      29.0
+     ],
+     "name": "test",
+     "shots": [
+      "TRACK",
+      "SMASH",
+      "IMPACT",
+      "ORBIT"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "editor_forge",
+     "action": "first swing cuts a dummy tape into three clean clips",
+     "fx": [
+      "clip_cards",
+      "impact_bw",
+      "shake"
+     ]
+    },
+    {
+     "t": [
+      29.0,
+      35.0
+     ],
+     "name": "loop",
+     "shots": [
+      "BU",
+      "CTA"
+     ],
+     "avg_cut_s": 3.0,
+     "loc": "editor_forge",
+     "action": "mentor nods, raises the hammer again",
+     "fx": [
+      "sparks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "title": "Donation Alert",
+   "title_ru": "Донат",
+   "duration_s": 25,
+   "cuts": 16,
+   "target_cuts": 29,
+   "logline": "A giant donation alert summons a moment; Mute tries to silence the jingle and the hunter fights in its rhythm.",
+   "tags": [
+    "music-sync",
+    "short"
+   ],
+   "cast": [
+    "hunter",
+    "mute",
+    "streamer"
+   ],
+   "locations": [
+    "chat_void",
+    "stream_room"
+   ],
+   "palette_script": [
+    "NIGHT_NEON",
+    "OBLIVION",
+    "CUT_LIGHT"
+   ],
+   "hook": "alert card flies in with a sound wave",
+   "loop": "the alert sound starts again",
+   "beats": [
+    {
+     "t": [
+      0.0,
+      1.0
+     ],
+     "name": "hook",
+     "shots": [
+      "POV_SCREEN"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "stream_room",
+     "action": "huge donation alert flies in",
+     "fx": [
+      "glow",
+      "counter"
+     ]
+    },
+    {
+     "t": [
+      1.0,
+      4.0
+     ],
+     "name": "setup",
+     "shots": [
+      "CU"
+     ],
+     "avg_cut_s": 3.0,
+     "loc": "stream_room",
+     "action": "streamer's jaw drops",
+     "fx": [],
+     "line_ru": "Донат на всю ночь."
+    },
+    {
+     "t": [
+      4.0,
+      7.0
+     ],
+     "name": "threat",
+     "shots": [
+      "LOW",
+      "OTS"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "chat_void",
+     "action": "Mute pinches the sound wave closed",
+     "fx": [
+      "static"
+     ],
+     "line_ru": "Мьют глушит звук."
+    },
+    {
+     "t": [
+      7.0,
+      9.0
+     ],
+     "name": "charge",
+     "shots": [
+      "TITLE"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "chat_void",
+     "action": "'Tenth Cut: Beat'",
+     "fx": [
+      "cut_light",
+      "focuslines"
+     ]
+    },
+    {
+     "t": [
+      9.0,
+      17.0
+     ],
+     "name": "clash",
+     "shots": [
+      "SMASH",
+      "IMPACT",
+      "TRACK",
+      "SMASH",
+      "IMPACT",
+      "WHIP",
+      "SMASH",
+      "IMPACT"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "chat_void",
+     "action": "four hits exactly on the four notes of the jingle",
+     "fx": [
+      "impact_bw",
+      "impact_red",
+      "shockring",
+      "shake"
+     ]
+    },
+    {
+     "t": [
+      17.0,
+      20.0
+     ],
+     "name": "peak",
+     "shots": [
+      "SLOWMO"
+     ],
+     "avg_cut_s": 3.0,
+     "loc": "chat_void",
+     "action": "the wave bursts open",
+     "fx": [
+      "shockring",
+      "glow"
+     ]
+    },
+    {
+     "t": [
+      20.0,
+      25.0
+     ],
+     "name": "loop",
+     "shots": [
+      "POV_SCREEN",
+      "CTA"
+     ],
+     "avg_cut_s": 2.5,
+     "loc": "stream_room",
+     "action": "sound returns, streamer screams; alert loops",
+     "fx": [
+      "counter"
+     ],
+     "line_ru": "Звук вернулся."
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "title": "Hour 23",
+   "title_ru": "Двадцать третий час",
+   "duration_s": 45,
+   "cuts": 25,
+   "target_cuts": 53,
+   "logline": "A 24-hour marathon; at hour 23 the streamer's eyes close and Oblivion creeps in, until dawn and one last laugh.",
+   "tags": [
+    "marathon",
+    "dawn"
+   ],
+   "cast": [
+    "hunter",
+    "streamer",
+    "mute",
+    "chatlings"
+   ],
+   "locations": [
+    "dawn_rooftop",
+    "rooftop_antennas",
+    "stream_room"
+   ],
+   "palette_script": [
+    "NIGHT_NEON",
+    "OBLIVION",
+    "CUT_LIGHT",
+    "DAWN_PAYOFF"
+   ],
+   "hook": "timer 23:00:00, eyelids closing",
+   "loop": "timer 24:00:00, eyes open into sunrise",
+   "beats": [
+    {
+     "t": [
+      0.0,
+      1.0
+     ],
+     "name": "hook",
+     "shots": [
+      "ECU_EYE"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "stream_room",
+     "action": "eyelid closing, timer 23:00:00",
+     "fx": [
+      "timecode_hud"
+     ]
+    },
+    {
+     "t": [
+      1.0,
+      6.0
+     ],
+     "name": "setup",
+     "shots": [
+      "EST",
+      "BU",
+      "PUSH"
+     ],
+     "avg_cut_s": 1.67,
+     "loc": "stream_room",
+     "action": "marathon room, energy cans, chat sleepy",
+     "fx": [
+      "chat_overlay"
+     ],
+     "line_ru": "Двадцать третий час."
+    },
+    {
+     "t": [
+      6.0,
+      11.0
+     ],
+     "name": "threat",
+     "shots": [
+      "OTS",
+      "DUTCH",
+      "CU"
+     ],
+     "avg_cut_s": 1.67,
+     "loc": "stream_room",
+     "action": "static crawls over the chat and the streamer's face",
+     "fx": [
+      "static"
+     ],
+     "line_ru": "Забвение подкрадывается к уставшим."
+    },
+    {
+     "t": [
+      11.0,
+      15.0
+     ],
+     "name": "hunter",
+     "shots": [
+      "EST",
+      "LOW"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "rooftop_antennas",
+     "action": "hunter on the roof above the window, sun not yet up",
+     "fx": [
+      "rim"
+     ]
+    },
+    {
+     "t": [
+      15.0,
+      18.0
+     ],
+     "name": "charge",
+     "shots": [
+      "TITLE"
+     ],
+     "avg_cut_s": 3.0,
+     "loc": "rooftop_antennas",
+     "action": "'Eleventh Cut: Last Hour'",
+     "fx": [
+      "cut_light",
+      "focuslines"
+     ],
+     "line_ru": "Одиннадцатый срез: Последний час."
+    },
+    {
+     "t": [
+      18.0,
+      28.0
+     ],
+     "name": "clash",
+     "shots": [
+      "TRACK",
+      "SMASH",
+      "IMPACT",
+      "PAN_V",
+      "ORBIT",
+      "SMASH",
+      "IMPACT",
+      "TOP",
+      "SMASH"
+     ],
+     "avg_cut_s": 1.11,
+     "loc": "rooftop_antennas",
+     "action": "fight across antennas against Mute; chatlings wake up one by one",
+     "fx": [
+      "glyphs",
+      "impact_bw",
+      "impact_red",
+      "sparks",
+      "shake"
+     ]
+    },
+    {
+     "t": [
+      28.0,
+      32.0
+     ],
+     "name": "peak",
+     "shots": [
+      "SLOWMO"
+     ],
+     "avg_cut_s": 4.0,
+     "loc": "dawn_rooftop",
+     "action": "the cut lands exactly as the sun rises",
+     "fx": [
+      "glow",
+      "afterimage"
+     ]
+    },
+    {
+     "t": [
+      32.0,
+      38.0
+     ],
+     "name": "payoff",
+     "shots": [
+      "BU",
+      "CU",
+      "POV_SCREEN"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "stream_room",
+     "action": "streamer wakes, laughs at a chat joke; that's the clip",
+     "fx": [
+      "counter"
+     ],
+     "line_ru": "Вот он — момент."
+    },
+    {
+     "t": [
+      38.0,
+      45.0
+     ],
+     "name": "loop",
+     "shots": [
+      "EMPTY",
+      "CTA"
+     ],
+     "avg_cut_s": 3.5,
+     "loc": "dawn_rooftop",
+     "action": "timer 24:00:00 over the sunrise",
+     "fx": [
+      "glow"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s16",
+   "title": "Temple of Dead Screens",
+   "title_ru": "Храм мёртвых экранов",
+   "duration_s": 40,
+   "cuts": 25,
+   "target_cuts": 47,
+   "logline": "In a hall of stacked CRTs, one dead screen per forgotten stream, the hunter challenges Mute on his own throne.",
+   "tags": [
+    "boss",
+    "mute"
+   ],
+   "cast": [
+    "hunter",
+    "mute"
+   ],
+   "locations": [
+    "crt_temple"
+   ],
+   "palette_script": [
+    "OBLIVION",
+    "BLOOD_MOON",
+    "CUT_LIGHT"
+   ],
+   "hook": "a wall of dead CRTs, one flickers",
+   "loop": "the same wall, all lit",
+   "beats": [
+    {
+     "t": [
+      0.0,
+      1.0
+     ],
+     "name": "hook",
+     "shots": [
+      "PUSH"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "crt_temple",
+     "action": "one CRT flickers in a dead wall",
+     "fx": [
+      "static"
+     ]
+    },
+    {
+     "t": [
+      1.0,
+      5.0
+     ],
+     "name": "setup",
+     "shots": [
+      "EST",
+      "PAN_V"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "crt_temple",
+     "action": "tower of TVs, cable roots, throne at the top",
+     "fx": [
+      "smoke"
+     ],
+     "line_ru": "Здесь лежат забытые стримы."
+    },
+    {
+     "t": [
+      5.0,
+      9.0
+     ],
+     "name": "threat",
+     "shots": [
+      "LOW",
+      "BU"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "crt_temple",
+     "action": "Mute rises, robe of static",
+     "fx": [
+      "static",
+      "letterbox"
+     ],
+     "line_ru": "Мьют на троне."
+    },
+    {
+     "t": [
+      9.0,
+      13.0
+     ],
+     "name": "standoff",
+     "shots": [
+      "CU",
+      "CU",
+      "ECU_EYE"
+     ],
+     "avg_cut_s": 1.33,
+     "loc": "crt_temple",
+     "action": "silent stare; his sewn mouth smiles",
+     "fx": [
+      "rim"
+     ]
+    },
+    {
+     "t": [
+      13.0,
+      16.0
+     ],
+     "name": "charge",
+     "shots": [
+      "TITLE",
+      "LOW"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "crt_temple",
+     "action": "'Twelfth Cut: Signal'",
+     "fx": [
+      "cut_light",
+      "focuslines"
+     ],
+     "line_ru": "Двенадцатый срез: Сигнал."
+    },
+    {
+     "t": [
+      16.0,
+      28.0
+     ],
+     "name": "clash",
+     "shots": [
+      "TRACK",
+      "SMASH",
+      "IMPACT",
+      "ORBIT",
+      "PAN_V",
+      "SMASH",
+      "IMPACT",
+      "TOP",
+      "DUTCH",
+      "SMASH",
+      "IMPACT"
+     ],
+     "avg_cut_s": 1.09,
+     "loc": "crt_temple",
+     "action": "fight up the TV tower; each cut lights one CRT",
+     "fx": [
+      "impact_red",
+      "impact_bw",
+      "shards",
+      "sparks",
+      "shake",
+      "screens_relight"
+     ]
+    },
+    {
+     "t": [
+      28.0,
+      32.0
+     ],
+     "name": "peak",
+     "shots": [
+      "SLOWMO"
+     ],
+     "avg_cut_s": 4.0,
+     "loc": "crt_temple",
+     "action": "Mute's robe cut open; light pours out",
+     "fx": [
+      "glow",
+      "afterimage"
+     ]
+    },
+    {
+     "t": [
+      32.0,
+      40.0
+     ],
+     "name": "loop",
+     "shots": [
+      "EMPTY",
+      "PULL",
+      "CTA"
+     ],
+     "avg_cut_s": 2.67,
+     "loc": "crt_temple",
+     "action": "the wall fully lit",
+     "fx": [
+      "screens_relight"
+     ],
+     "line_ru": "Каждый экран — чей-то момент."
+    }
+   ]
+  },
+  {
+   "id": "s17",
+   "title": "Burning Stream",
+   "title_ru": "Горящий стрим",
+   "duration_s": 30,
+   "cuts": 19,
+   "target_cuts": 35,
+   "logline": "A stream goes viral for the wrong reason and the comments catch fire; the hunter has to cut the true moment, not the rage.",
+   "tags": [
+    "drama"
+   ],
+   "cast": [
+    "hunter",
+    "streamer",
+    "eater"
+   ],
+   "locations": [
+    "burning_street",
+    "stream_room"
+   ],
+   "palette_script": [
+    "NIGHT_NEON",
+    "BLOOD_MOON",
+    "CUT_LIGHT",
+    "DAWN_PAYOFF"
+   ],
+   "hook": "comment fire races along the street",
+   "loop": "a single kind comment glows in the ash",
+   "beats": [
+    {
+     "t": [
+      0.0,
+      1.0
+     ],
+     "name": "hook",
+     "shots": [
+      "TRACK"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "burning_street",
+     "action": "fire made of comments runs at camera",
+     "fx": [
+      "embers",
+      "smoke"
+     ]
+    },
+    {
+     "t": [
+      1.0,
+      4.0
+     ],
+     "name": "setup",
+     "shots": [
+      "POV_SCREEN",
+      "CU"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "stream_room",
+     "action": "streamer reads angry chat, shaking",
+     "fx": [
+      "chat_overlay"
+     ],
+     "line_ru": "Стрим горит."
+    },
+    {
+     "t": [
+      4.0,
+      7.0
+     ],
+     "name": "threat",
+     "shots": [
+      "LOW",
+      "EST"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "burning_street",
+     "action": "the Eater feeds on the fire, grows",
+     "fx": [
+      "embers",
+      "static"
+     ]
+    },
+    {
+     "t": [
+      7.0,
+      10.0
+     ],
+     "name": "choice",
+     "shots": [
+      "ECU_EYE",
+      "INSERT"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "burning_street",
+     "action": "hunter sees two cards: the rage and the real moment",
+     "fx": [
+      "clip_cards"
+     ],
+     "line_ru": "Какой момент вырезать?"
+    },
+    {
+     "t": [
+      10.0,
+      12.0
+     ],
+     "name": "charge",
+     "shots": [
+      "TITLE"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "burning_street",
+     "action": "'Thirteenth Cut: Truth'",
+     "fx": [
+      "cut_light",
+      "focuslines"
+     ]
+    },
+    {
+     "t": [
+      12.0,
+      20.0
+     ],
+     "name": "clash",
+     "shots": [
+      "SMASH",
+      "IMPACT",
+      "ORBIT",
+      "SMASH",
+      "IMPACT",
+      "TOP",
+      "TRACK"
+     ],
+     "avg_cut_s": 1.14,
+     "loc": "burning_street",
+     "action": "cuts through fire to the real card",
+     "fx": [
+      "impact_red",
+      "impact_bw",
+      "embers",
+      "shake",
+      "shards"
+     ]
+    },
+    {
+     "t": [
+      20.0,
+      23.0
+     ],
+     "name": "peak",
+     "shots": [
+      "SLOWMO"
+     ],
+     "avg_cut_s": 3.0,
+     "loc": "burning_street",
+     "action": "the real moment — streamer helping a viewer — is cut free",
+     "fx": [
+      "glow"
+     ]
+    },
+    {
+     "t": [
+      23.0,
+      30.0
+     ],
+     "name": "loop",
+     "shots": [
+      "EMPTY",
+      "POV_SCREEN",
+      "CTA"
+     ],
+     "avg_cut_s": 2.33,
+     "loc": "burning_street",
+     "action": "fire out; one kind comment glows",
+     "fx": [
+      "counter"
+     ],
+     "line_ru": "Правда тоже вирусная."
+    }
+   ]
+  },
+  {
+   "id": "s18",
+   "title": "Rooftop Duel",
+   "title_ru": "Дуэль на крыше",
+   "duration_s": 30,
+   "cuts": 16,
+   "target_cuts": 35,
+   "logline": "Two hunters, one moment, a full moon: whoever cuts first owns the clip; the hunter lets the streamer keep it.",
+   "tags": [
+    "duel"
+   ],
+   "cast": [
+    "hunter",
+    "echo",
+    "streamer"
+   ],
+   "locations": [
+    "rooftop_antennas"
+   ],
+   "palette_script": [
+    "RAIN_BLUE",
+    "BLOOD_MOON",
+    "CUT_LIGHT"
+   ],
+   "hook": "moon fills the frame, two silhouettes cross it",
+   "loop": "moon again, one silhouette",
+   "beats": [
+    {
+     "t": [
+      0.0,
+      1.0
+     ],
+     "name": "hook",
+     "shots": [
+      "EST"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "rooftop_antennas",
+     "action": "two silhouettes against the moon",
+     "fx": [
+      "rim"
+     ]
+    },
+    {
+     "t": [
+      1.0,
+      5.0
+     ],
+     "name": "standoff",
+     "shots": [
+      "SPLIT",
+      "CU"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "rooftop_antennas",
+     "action": "split: both hands on hilts",
+     "fx": [
+      "rain",
+      "letterbox"
+     ],
+     "line_ru": "Один момент. Два охотника."
+    },
+    {
+     "t": [
+      5.0,
+      8.0
+     ],
+     "name": "wind",
+     "shots": [
+      "INSERT",
+      "ECU_EYE"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "rooftop_antennas",
+     "action": "raindrop falls between them",
+     "fx": [
+      "rain"
+     ]
+    },
+    {
+     "t": [
+      8.0,
+      10.0
+     ],
+     "name": "charge",
+     "shots": [
+      "TITLE"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "rooftop_antennas",
+     "action": "'Fourteenth Cut: Draw'",
+     "fx": [
+      "cut_light",
+      "focuslines"
+     ]
+    },
+    {
+     "t": [
+      10.0,
+      16.0
+     ],
+     "name": "clash",
+     "shots": [
+      "SMASH",
+      "IMPACT",
+      "WHIP",
+      "SMASH",
+      "IMPACT"
+     ],
+     "avg_cut_s": 1.2,
+     "loc": "rooftop_antennas",
+     "action": "one exchange, blades cross",
+     "fx": [
+      "impact_bw",
+      "impact_red",
+      "sparks",
+      "shake"
+     ]
+    },
+    {
+     "t": [
+      16.0,
+      20.0
+     ],
+     "name": "peak",
+     "shots": [
+      "SLOWMO"
+     ],
+     "avg_cut_s": 4.0,
+     "loc": "rooftop_antennas",
+     "action": "both cut; Echo's blade shatters",
+     "fx": [
+      "shards",
+      "afterimage"
+     ]
+    },
+    {
+     "t": [
+      20.0,
+      30.0
+     ],
+     "name": "loop",
+     "shots": [
+      "BU",
+      "POV_SCREEN",
+      "EMPTY",
+      "CTA"
+     ],
+     "avg_cut_s": 2.5,
+     "loc": "rooftop_antennas",
+     "action": "hunter sends the clip to the streamer, not his own channel",
+     "fx": [
+      "clip_cards",
+      "counter"
+     ],
+     "line_ru": "Момент принадлежит тому, кто его прожил."
+    }
+   ]
+  },
+  {
+   "id": "s19",
+   "title": "Moderator",
+   "title_ru": "Модератор",
+   "duration_s": 25,
+   "cuts": 17,
+   "target_cuts": 29,
+   "logline": "Bot spam floods a chat like locusts; Mika's glyph fans sweep them clean so one real question can reach the streamer.",
+   "tags": [
+    "chat",
+    "mika",
+    "short"
+   ],
+   "cast": [
+    "mika",
+    "chatlings",
+    "streamer"
+   ],
+   "locations": [
+    "chat_void",
+    "stream_room"
+   ],
+   "palette_script": [
+    "NIGHT_NEON",
+    "OBLIVION",
+    "CHAT_GLYPH"
+   ],
+   "hook": "chat column turns into identical grey spam",
+   "loop": "the real question at the top of chat",
+   "beats": [
+    {
+     "t": [
+      0.0,
+      1.0
+     ],
+     "name": "hook",
+     "shots": [
+      "POV_SCREEN"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "stream_room",
+     "action": "spam floods chat",
+     "fx": [
+      "static",
+      "chat_overlay"
+     ]
+    },
+    {
+     "t": [
+      1.0,
+      4.0
+     ],
+     "name": "threat",
+     "shots": [
+      "EST",
+      "LOW"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "chat_void",
+     "action": "grey bot swarm darkens the void",
+     "fx": [
+      "static"
+     ],
+     "line_ru": "Боты."
+    },
+    {
+     "t": [
+      4.0,
+      7.0
+     ],
+     "name": "mika",
+     "shots": [
+      "CU",
+      "ECU_EYE"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "chat_void",
+     "action": "Mika opens her fans",
+     "fx": [
+      "glyphs",
+      "rim"
+     ],
+     "line_ru": "Мика на смене."
+    },
+    {
+     "t": [
+      7.0,
+      9.0
+     ],
+     "name": "charge",
+     "shots": [
+      "TITLE"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "chat_void",
+     "action": "'Chat Form: Sweep'",
+     "fx": [
+      "glyphs",
+      "focuslines"
+     ]
+    },
+    {
+     "t": [
+      9.0,
+      17.0
+     ],
+     "name": "clash",
+     "shots": [
+      "TRACK",
+      "SMASH",
+      "IMPACT",
+      "ORBIT",
+      "SMASH",
+      "IMPACT",
+      "TOP"
+     ],
+     "avg_cut_s": 1.14,
+     "loc": "chat_void",
+     "action": "three sweeps, bots burst into grey dust",
+     "fx": [
+      "glyphs",
+      "impact_inv",
+      "shockring",
+      "shake"
+     ]
+    },
+    {
+     "t": [
+      17.0,
+      20.0
+     ],
+     "name": "peak",
+     "shots": [
+      "SLOWMO"
+     ],
+     "avg_cut_s": 3.0,
+     "loc": "chat_void",
+     "action": "one real question floats free",
+     "fx": [
+      "glyphs",
+      "glow"
+     ]
+    },
+    {
+     "t": [
+      20.0,
+      25.0
+     ],
+     "name": "loop",
+     "shots": [
+      "POV_SCREEN",
+      "BU",
+      "CTA"
+     ],
+     "avg_cut_s": 1.67,
+     "loc": "stream_room",
+     "action": "streamer reads it and answers",
+     "fx": [
+      "chat_overlay"
+     ],
+     "line_ru": "Один живой вопрос."
+    }
+   ]
+  },
+  {
+   "id": "s20",
+   "title": "High Score",
+   "title_ru": "Рекорд аркады",
+   "duration_s": 30,
+   "cuts": 19,
+   "target_cuts": 35,
+   "logline": "A 1999 arcade high score is about to be forgotten forever; the hunter dives into the cabinet to save it.",
+   "tags": [
+    "retro"
+   ],
+   "cast": [
+    "hunter",
+    "buffer"
+   ],
+   "locations": [
+    "arcade"
+   ],
+   "palette_script": [
+    "NIGHT_NEON",
+    "GLITCH",
+    "CUT_LIGHT",
+    "MEMORY_WARM"
+   ],
+   "hook": "high-score table with the top name flickering",
+   "loop": "the same name now steady, a new name below it",
+   "beats": [
+    {
+     "t": [
+      0.0,
+      1.0
+     ],
+     "name": "hook",
+     "shots": [
+      "INSERT"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "arcade",
+     "action": "top score name flickers",
+     "fx": [
+      "glitch"
+     ]
+    },
+    {
+     "t": [
+      1.0,
+      5.0
+     ],
+     "name": "setup",
+     "shots": [
+      "EST",
+      "TRACK"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "arcade",
+     "action": "empty arcade, one cabinet hums",
+     "fx": [
+      "glow"
+     ],
+     "line_ru": "Рекорд девяносто девятого."
+    },
+    {
+     "t": [
+      5.0,
+      8.0
+     ],
+     "name": "threat",
+     "shots": [
+      "OTS",
+      "DUTCH"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "arcade",
+     "action": "Buffer's frozen frames creep over the screen",
+     "fx": [
+      "freeze",
+      "static"
+     ]
+    },
+    {
+     "t": [
+      8.0,
+      11.0
+     ],
+     "name": "dive",
+     "shots": [
+      "PUSH",
+      "POV_SCREEN"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "arcade",
+     "action": "hunter steps into the screen, world turns pixel",
+     "fx": [
+      "glitch",
+      "speedlines"
+     ],
+     "line_ru": "Внутрь."
+    },
+    {
+     "t": [
+      11.0,
+      13.0
+     ],
+     "name": "charge",
+     "shots": [
+      "TITLE"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "arcade",
+     "action": "'Fifteenth Cut: Continue'",
+     "fx": [
+      "cut_light",
+      "focuslines"
+     ]
+    },
+    {
+     "t": [
+      13.0,
+      21.0
+     ],
+     "name": "clash",
+     "shots": [
+      "SMASH",
+      "IMPACT",
+      "TRACK",
+      "SMASH",
+      "IMPACT",
+      "TOP",
+      "ORBIT"
+     ],
+     "avg_cut_s": 1.14,
+     "loc": "arcade",
+     "action": "pixel fight, every hit scores points",
+     "fx": [
+      "glitch",
+      "impact_bw",
+      "impact_red",
+      "shake",
+      "shards"
+     ]
+    },
+    {
+     "t": [
+      21.0,
+      24.0
+     ],
+     "name": "peak",
+     "shots": [
+      "SLOWMO"
+     ],
+     "avg_cut_s": 3.0,
+     "loc": "arcade",
+     "action": "the name card cut free",
+     "fx": [
+      "clip_cards"
+     ]
+    },
+    {
+     "t": [
+      24.0,
+      30.0
+     ],
+     "name": "loop",
+     "shots": [
+      "MS",
+      "INSERT",
+      "CTA"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "arcade",
+     "action": "a kid at the cabinet beats it; name below",
+     "fx": [
+      "glow",
+      "counter"
+     ],
+     "line_ru": "Рекорды живут, пока их помнят."
+    }
+   ]
+  },
+  {
+   "id": "s21",
+   "title": "Sea of Thumbnails",
+   "title_ru": "Море превью",
+   "duration_s": 40,
+   "cuts": 23,
+   "target_cuts": 47,
+   "logline": "The hunter dives into an ocean of drowned thumbnails to bring up one moment that sank with zero views.",
+   "tags": [
+    "dive"
+   ],
+   "cast": [
+    "hunter",
+    "eater"
+   ],
+   "locations": [
+    "dawn_rooftop",
+    "thumb_ocean"
+   ],
+   "palette_script": [
+    "RAIN_BLUE",
+    "OBLIVION",
+    "CUT_LIGHT",
+    "DAWN_PAYOFF"
+   ],
+   "hook": "a thumbnail sinks past camera into the dark",
+   "loop": "the thumbnail rises out of the water",
+   "beats": [
+    {
+     "t": [
+      0.0,
+      1.0
+     ],
+     "name": "hook",
+     "shots": [
+      "PAN_V"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "thumb_ocean",
+     "action": "a thumbnail sinks past the lens",
+     "fx": [
+      "glow"
+     ]
+    },
+    {
+     "t": [
+      1.0,
+      5.0
+     ],
+     "name": "setup",
+     "shots": [
+      "EST",
+      "HIGH"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "thumb_ocean",
+     "action": "endless underwater field of thumbnails",
+     "fx": [],
+     "line_ru": "Здесь тонут ролики без просмотров."
+    },
+    {
+     "t": [
+      5.0,
+      9.0
+     ],
+     "name": "dive",
+     "shots": [
+      "TRACK",
+      "FS"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "thumb_ocean",
+     "action": "hunter dives, cape trailing like a fin",
+     "fx": [
+      "speedlines"
+     ]
+    },
+    {
+     "t": [
+      9.0,
+      13.0
+     ],
+     "name": "threat",
+     "shots": [
+      "INSERT",
+      "PULL"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "thumb_ocean",
+     "action": "the Eater's eyes in the deep, coiled around one card",
+     "fx": [
+      "static"
+     ],
+     "line_ru": "На дне — Пожиратель."
+    },
+    {
+     "t": [
+      13.0,
+      16.0
+     ],
+     "name": "charge",
+     "shots": [
+      "TITLE",
+      "LOW"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "thumb_ocean",
+     "action": "'Sixteenth Cut: Surface'",
+     "fx": [
+      "cut_light",
+      "focuslines"
+     ],
+     "line_ru": "Шестнадцатый срез: Всплытие."
+    },
+    {
+     "t": [
+      16.0,
+      26.0
+     ],
+     "name": "clash",
+     "shots": [
+      "ORBIT",
+      "SMASH",
+      "IMPACT",
+      "TRACK",
+      "SMASH",
+      "IMPACT",
+      "TOP",
+      "SMASH",
+      "IMPACT"
+     ],
+     "avg_cut_s": 1.11,
+     "loc": "thumb_ocean",
+     "action": "slow-water fight, bubbles instead of sparks",
+     "fx": [
+      "impact_bw",
+      "impact_inv",
+      "shockring",
+      "shake"
+     ]
+    },
+    {
+     "t": [
+      26.0,
+      30.0
+     ],
+     "name": "peak",
+     "shots": [
+      "SLOWMO"
+     ],
+     "avg_cut_s": 4.0,
+     "loc": "thumb_ocean",
+     "action": "card cut free, rises",
+     "fx": [
+      "clip_cards",
+      "afterimage"
+     ]
+    },
+    {
+     "t": [
+      30.0,
+      40.0
+     ],
+     "name": "loop",
+     "shots": [
+      "PAN_V",
+      "EMPTY",
+      "POV_SCREEN",
+      "CTA"
+     ],
+     "avg_cut_s": 2.5,
+     "loc": "dawn_rooftop",
+     "action": "card breaks the surface into dawn; first view",
+     "fx": [
+      "counter",
+      "glow"
+     ],
+     "line_ru": "Первый просмотр."
+    }
+   ]
+  },
+  {
+   "id": "s22",
+   "title": "Ten Seconds to Live",
+   "title_ru": "Десять секунд до эфира",
+   "duration_s": 20,
+   "cuts": 15,
+   "target_cuts": 24,
+   "logline": "Ten seconds before a big stream the Eater bites the cable; the hunter reconnects it at zero.",
+   "tags": [
+    "micro"
+   ],
+   "cast": [
+    "hunter",
+    "eater",
+    "streamer"
+   ],
+   "locations": [
+    "stream_room"
+   ],
+   "palette_script": [
+    "NIGHT_NEON",
+    "OBLIVION",
+    "CUT_LIGHT"
+   ],
+   "hook": "countdown 10",
+   "loop": "LIVE badge",
+   "beats": [
+    {
+     "t": [
+      0.0,
+      1.0
+     ],
+     "name": "hook",
+     "shots": [
+      "INSERT"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "stream_room",
+     "action": "countdown 10",
+     "fx": [
+      "timecode_hud"
+     ]
+    },
+    {
+     "t": [
+      1.0,
+      4.0
+     ],
+     "name": "threat",
+     "shots": [
+      "OTS",
+      "INSERT"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "stream_room",
+     "action": "a claw bites the cable behind the PC",
+     "fx": [
+      "static"
+     ],
+     "line_ru": "Кабель перегрызен."
+    },
+    {
+     "t": [
+      4.0,
+      6.0
+     ],
+     "name": "hunter",
+     "shots": [
+      "LOW",
+      "CU"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "stream_room",
+     "action": "hunter crouches behind the PC",
+     "fx": [
+      "rim"
+     ]
+    },
+    {
+     "t": [
+      6.0,
+      12.0
+     ],
+     "name": "clash",
+     "shots": [
+      "SMASH",
+      "IMPACT",
+      "TRACK",
+      "SMASH",
+      "IMPACT",
+      "TOP"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "stream_room",
+     "action": "tiny fight behind the desk, 6…5…4…",
+     "fx": [
+      "impact_bw",
+      "impact_red",
+      "sparks",
+      "shake",
+      "timecode_hud"
+     ]
+    },
+    {
+     "t": [
+      12.0,
+      14.0
+     ],
+     "name": "peak",
+     "shots": [
+      "SLOWMO"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "stream_room",
+     "action": "cable ends rejoined with a cut of light at 1",
+     "fx": [
+      "cut_light",
+      "glow"
+     ]
+    },
+    {
+     "t": [
+      14.0,
+      20.0
+     ],
+     "name": "loop",
+     "shots": [
+      "POV_SCREEN",
+      "BU",
+      "CTA"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "stream_room",
+     "action": "LIVE; streamer never knew",
+     "fx": [
+      "counter"
+     ],
+     "line_ru": "В эфире."
+    }
+   ]
+  },
+  {
+   "id": "s23",
+   "title": "The First Forgotten",
+   "title_ru": "Первый забытый",
+   "duration_s": 50,
+   "cuts": 20,
+   "target_cuts": 59,
+   "logline": "Mute's mask falls: Oblivion was once a streamer nobody ever clipped; the hunter clips him for the first time.",
+   "tags": [
+    "lore",
+    "mute"
+   ],
+   "cast": [
+    "hunter",
+    "mute",
+    "mentor"
+   ],
+   "locations": [
+    "crt_temple",
+    "stream_room"
+   ],
+   "palette_script": [
+    "OBLIVION",
+    "MEMORY_WARM",
+    "BLOOD_MOON",
+    "CUT_LIGHT",
+    "DAWN_PAYOFF"
+   ],
+   "hook": "the sewn mouth in ECU, one stitch snaps",
+   "loop": "the same mouth, now smiling, unsewn",
+   "beats": [
+    {
+     "t": [
+      0.0,
+      1.0
+     ],
+     "name": "hook",
+     "shots": [
+      "INSERT"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "crt_temple",
+     "action": "one stitch on Mute's mouth snaps",
+     "fx": [
+      "static"
+     ]
+    },
+    {
+     "t": [
+      1.0,
+      6.0
+     ],
+     "name": "setup",
+     "shots": [
+      "EST",
+      "BU"
+     ],
+     "avg_cut_s": 2.5,
+     "loc": "crt_temple",
+     "action": "after the battle Mute kneels among dead CRTs",
+     "fx": [
+      "smoke"
+     ],
+     "line_ru": "Мьют проиграл."
+    },
+    {
+     "t": [
+      6.0,
+      11.0
+     ],
+     "name": "reveal",
+     "shots": [
+      "CU",
+      "ECU_EYE"
+     ],
+     "avg_cut_s": 2.5,
+     "loc": "crt_temple",
+     "action": "his eye reflects a tiny room and a webcam",
+     "fx": [
+      "letterbox"
+     ]
+    },
+    {
+     "t": [
+      11.0,
+      19.0
+     ],
+     "name": "flashback",
+     "shots": [
+      "MS",
+      "POV_SCREEN",
+      "CU",
+      "INSERT"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "stream_room",
+     "action": "warm flashback: years of streams to 0 viewers; nobody clips; he goes grey",
+     "fx": [
+      "static"
+     ],
+     "line_ru": "Его никто ни разу не вырезал."
+    },
+    {
+     "t": [
+      19.0,
+      23.0
+     ],
+     "name": "mentor",
+     "shots": [
+      "BU"
+     ],
+     "avg_cut_s": 4.0,
+     "loc": "crt_temple",
+     "action": "the Archivist: he was the first",
+     "fx": [],
+     "line_ru": "Он был первым забытым."
+    },
+    {
+     "t": [
+      23.0,
+      27.0
+     ],
+     "name": "choice",
+     "shots": [
+      "CU",
+      "INSERT"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "crt_temple",
+     "action": "hunter raises the blade, not to kill",
+     "fx": [
+      "cut_light"
+     ]
+    },
+    {
+     "t": [
+      27.0,
+      30.0
+     ],
+     "name": "charge",
+     "shots": [
+      "TITLE"
+     ],
+     "avg_cut_s": 3.0,
+     "loc": "crt_temple",
+     "action": "'Final Cut: Remember'",
+     "fx": [
+      "focuslines"
+     ],
+     "line_ru": "Финальный срез: Помнить."
+    },
+    {
+     "t": [
+      30.0,
+      36.0
+     ],
+     "name": "cut",
+     "shots": [
+      "SLOWMO",
+      "ORBIT"
+     ],
+     "avg_cut_s": 3.0,
+     "loc": "crt_temple",
+     "action": "a gentle cut; a warm card of his old laugh rises",
+     "fx": [
+      "clip_cards",
+      "glow",
+      "afterimage"
+     ]
+    },
+    {
+     "t": [
+      36.0,
+      42.0
+     ],
+     "name": "payoff",
+     "shots": [
+      "EMPTY",
+      "PAN_V"
+     ],
+     "avg_cut_s": 3.0,
+     "loc": "crt_temple",
+     "action": "CRTs relight one by one",
+     "fx": [
+      "screens_relight"
+     ]
+    },
+    {
+     "t": [
+      42.0,
+      50.0
+     ],
+     "name": "loop",
+     "shots": [
+      "INSERT",
+      "CU",
+      "CTA"
+     ],
+     "avg_cut_s": 2.67,
+     "loc": "crt_temple",
+     "action": "the mouth unsewn, smiling",
+     "fx": [
+      "glow"
+     ],
+     "line_ru": "Каждого стоит вырезать хоть раз."
+    }
+   ]
+  },
+  {
+   "id": "s24",
+   "title": "Collab",
+   "title_ru": "Коллаб",
+   "duration_s": 35,
+   "cuts": 19,
+   "target_cuts": 41,
+   "logline": "Two streamers collab in a stacked split-screen; the Eater hides in the seam and the hunter fights across both halves.",
+   "tags": [
+    "collab",
+    "split"
+   ],
+   "cast": [
+    "hunter",
+    "streamer",
+    "eater"
+   ],
+   "locations": [
+    "neon_street",
+    "stream_room"
+   ],
+   "palette_script": [
+    "NIGHT_NEON",
+    "OBLIVION",
+    "CUT_LIGHT",
+    "DAWN_PAYOFF"
+   ],
+   "hook": "split screen, two streamers wave at each other across the seam",
+   "loop": "they high-five across the seam",
+   "beats": [
+    {
+     "t": [
+      0.0,
+      1.0
+     ],
+     "name": "hook",
+     "shots": [
+      "SPLIT"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "stream_room",
+     "action": "two streamers, top and bottom",
+     "fx": [
+      "chat_overlay"
+     ]
+    },
+    {
+     "t": [
+      1.0,
+      5.0
+     ],
+     "name": "setup",
+     "shots": [
+      "SPLIT",
+      "CU"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "stream_room",
+     "action": "they laugh; the seam crackles",
+     "fx": [
+      "static"
+     ],
+     "line_ru": "Коллаб."
+    },
+    {
+     "t": [
+      5.0,
+      9.0
+     ],
+     "name": "threat",
+     "shots": [
+      "INSERT",
+      "PUSH"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "stream_room",
+     "action": "the Eater opens its eyes inside the seam",
+     "fx": [
+      "static"
+     ],
+     "line_ru": "Шов ест момент."
+    },
+    {
+     "t": [
+      9.0,
+      12.0
+     ],
+     "name": "charge",
+     "shots": [
+      "LOW",
+      "TITLE"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "neon_street",
+     "action": "'Seventeenth Cut: Seam'",
+     "fx": [
+      "cut_light",
+      "focuslines"
+     ]
+    },
+    {
+     "t": [
+      12.0,
+      22.0
+     ],
+     "name": "clash",
+     "shots": [
+      "SPLIT",
+      "SMASH",
+      "IMPACT",
+      "PAN_V",
+      "SPLIT",
+      "SMASH",
+      "IMPACT",
+      "ORBIT"
+     ],
+     "avg_cut_s": 1.25,
+     "loc": "neon_street",
+     "action": "fight jumps from the top half to the bottom half",
+     "fx": [
+      "impact_bw",
+      "impact_red",
+      "shards",
+      "shake"
+     ]
+    },
+    {
+     "t": [
+      22.0,
+      25.0
+     ],
+     "name": "peak",
+     "shots": [
+      "SLOWMO"
+     ],
+     "avg_cut_s": 3.0,
+     "loc": "neon_street",
+     "action": "seam cut closed",
+     "fx": [
+      "glow"
+     ]
+    },
+    {
+     "t": [
+      25.0,
+      35.0
+     ],
+     "name": "loop",
+     "shots": [
+      "SPLIT",
+      "POV_SCREEN",
+      "CTA"
+     ],
+     "avg_cut_s": 3.33,
+     "loc": "stream_room",
+     "action": "high-five across the seam",
+     "fx": [
+      "counter"
+     ],
+     "line_ru": "Вдвоём — вдвойне."
+    }
+   ]
+  },
+  {
+   "id": "s25",
+   "title": "Storm Over the Tower",
+   "title_ru": "Шторм над вышкой",
+   "duration_s": 45,
+   "cuts": 28,
+   "target_cuts": 53,
+   "logline": "Mute takes the broadcast tower to switch off the whole city; in a lightning storm the hunter unleashes the Vertical Cut.",
+   "tags": [
+    "boss",
+    "finale"
+   ],
+   "cast": [
+    "hunter",
+    "mute",
+    "mika",
+    "mentor"
+   ],
+   "locations": [
+    "broadcast_tower",
+    "dawn_rooftop"
+   ],
+   "palette_script": [
+    "RAIN_BLUE",
+    "OBLIVION",
+    "BLOOD_MOON",
+    "CUT_LIGHT",
+    "DAWN_PAYOFF"
+   ],
+   "hook": "lightning lights a tower from top to bottom",
+   "loop": "lightning again, now the city is lit below",
+   "beats": [
+    {
+     "t": [
+      0.0,
+      1.0
+     ],
+     "name": "hook",
+     "shots": [
+      "PAN_V"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "broadcast_tower",
+     "action": "lightning down the tower",
+     "fx": [
+      "glow",
+      "rain"
+     ]
+    },
+    {
+     "t": [
+      1.0,
+      5.0
+     ],
+     "name": "setup",
+     "shots": [
+      "EST",
+      "HIGH"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "broadcast_tower",
+     "action": "the city goes dark district by district",
+     "fx": [
+      "static"
+     ],
+     "line_ru": "Мьют отключает город."
+    },
+    {
+     "t": [
+      5.0,
+      9.0
+     ],
+     "name": "allies",
+     "shots": [
+      "CU",
+      "CU",
+      "BU"
+     ],
+     "avg_cut_s": 1.33,
+     "loc": "broadcast_tower",
+     "action": "Mika and the Archivist hold the stairs",
+     "fx": [
+      "glyphs",
+      "timecode_hud"
+     ]
+    },
+    {
+     "t": [
+      9.0,
+      13.0
+     ],
+     "name": "climb",
+     "shots": [
+      "TRACK",
+      "PAN_V"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "broadcast_tower",
+     "action": "hunter runs up the mast",
+     "fx": [
+      "speedlines",
+      "rain"
+     ]
+    },
+    {
+     "t": [
+      13.0,
+      17.0
+     ],
+     "name": "threat",
+     "shots": [
+      "LOW",
+      "OTS"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "broadcast_tower",
+     "action": "Mute on the antenna top, red sky",
+     "fx": [
+      "static",
+      "letterbox"
+     ]
+    },
+    {
+     "t": [
+      17.0,
+      20.0
+     ],
+     "name": "charge",
+     "shots": [
+      "ECU_EYE",
+      "TITLE"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "broadcast_tower",
+     "action": "'Ultimate Cut: Vertical'",
+     "fx": [
+      "cut_light",
+      "focuslines"
+     ],
+     "line_ru": "Абсолютный срез: Вертикаль."
+    },
+    {
+     "t": [
+      20.0,
+      32.0
+     ],
+     "name": "clash",
+     "shots": [
+      "SMASH",
+      "IMPACT",
+      "ORBIT",
+      "SMASH",
+      "IMPACT",
+      "DUTCH",
+      "TOP",
+      "SMASH",
+      "IMPACT",
+      "TRACK",
+      "SMASH",
+      "IMPACT"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "broadcast_tower",
+     "action": "lightning-lit duel on the mast",
+     "fx": [
+      "impact_bw",
+      "impact_red",
+      "sparks",
+      "shards",
+      "shake",
+      "rain"
+     ]
+    },
+    {
+     "t": [
+      32.0,
+      36.0
+     ],
+     "name": "peak",
+     "shots": [
+      "SLOWMO"
+     ],
+     "avg_cut_s": 4.0,
+     "loc": "broadcast_tower",
+     "action": "a 9:16 cut from sky to ground",
+     "fx": [
+      "afterimage",
+      "glow",
+      "shockring"
+     ]
+    },
+    {
+     "t": [
+      36.0,
+      45.0
+     ],
+     "name": "loop",
+     "shots": [
+      "EMPTY",
+      "PULL",
+      "CTA"
+     ],
+     "avg_cut_s": 3.0,
+     "loc": "dawn_rooftop",
+     "action": "the city lights up as dawn breaks",
+     "fx": [
+      "screens_relight",
+      "counter"
+     ],
+     "line_ru": "Город снова в эфире."
+    }
+   ]
+  },
+  {
+   "id": "s26",
+   "title": "Rewind",
+   "title_ru": "Перемотка",
+   "duration_s": 30,
+   "cuts": 17,
+   "target_cuts": 35,
+   "logline": "Told backwards: we start in the aftermath and rewind to the moment the hunter chose to cut.",
+   "tags": [
+    "structure",
+    "loop"
+   ],
+   "cast": [
+    "hunter",
+    "eater",
+    "streamer"
+   ],
+   "locations": [
+    "dawn_rooftop",
+    "neon_street",
+    "stream_room"
+   ],
+   "palette_script": [
+    "DAWN_PAYOFF",
+    "CUT_LIGHT",
+    "OBLIVION",
+    "NIGHT_NEON"
+   ],
+   "hook": "rewind icon over an empty street at dawn",
+   "loop": "ends on the press of the clip button that starts the story",
+   "beats": [
+    {
+     "t": [
+      0.0,
+      1.0
+     ],
+     "name": "hook",
+     "shots": [
+      "EMPTY"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "dawn_rooftop",
+     "action": "rewind icon, empty street",
+     "fx": [
+      "timecode_hud"
+     ]
+    },
+    {
+     "t": [
+      1.0,
+      5.0
+     ],
+     "name": "aftermath",
+     "shots": [
+      "BU",
+      "PUSH"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "dawn_rooftop",
+     "action": "hunter resting, played backwards",
+     "fx": [
+      "chroma"
+     ],
+     "line_ru": "Перемотаем."
+    },
+    {
+     "t": [
+      5.0,
+      11.0
+     ],
+     "name": "clash_rev",
+     "shots": [
+      "SMASH",
+      "IMPACT",
+      "ORBIT",
+      "SMASH",
+      "IMPACT",
+      "TOP"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "neon_street",
+     "action": "fight in reverse: shards fly back together",
+     "fx": [
+      "impact_inv",
+      "shards",
+      "shake"
+     ]
+    },
+    {
+     "t": [
+      11.0,
+      15.0
+     ],
+     "name": "threat_rev",
+     "shots": [
+      "LOW",
+      "OTS"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "neon_street",
+     "action": "the Eater un-swallows a screen",
+     "fx": [
+      "static"
+     ]
+    },
+    {
+     "t": [
+      15.0,
+      19.0
+     ],
+     "name": "moment",
+     "shots": [
+      "POV_SCREEN",
+      "CU"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "stream_room",
+     "action": "the moment itself: streamer saves a friend in game",
+     "fx": [
+      "glow"
+     ],
+     "line_ru": "Вот ради чего."
+    },
+    {
+     "t": [
+      19.0,
+      24.0
+     ],
+     "name": "choice",
+     "shots": [
+      "ECU_EYE",
+      "INSERT"
+     ],
+     "avg_cut_s": 2.5,
+     "loc": "stream_room",
+     "action": "the viewer's finger reaches the clip button",
+     "fx": [
+      "cut_light"
+     ]
+    },
+    {
+     "t": [
+      24.0,
+      30.0
+     ],
+     "name": "loop",
+     "shots": [
+      "INSERT",
+      "CTA"
+     ],
+     "avg_cut_s": 3.0,
+     "loc": "stream_room",
+     "action": "press — cut back to the first frame",
+     "fx": [
+      "glow"
+     ],
+     "line_ru": "Нажми."
+    }
+   ]
+  },
+  {
+   "id": "s27",
+   "title": "3 A.M. Store",
+   "title_ru": "Круглосуточный",
+   "duration_s": 25,
+   "cuts": 13,
+   "target_cuts": 29,
+   "logline": "A comedic IRL moment: a streamer drops noodles in a 3 a.m. store; a tiny chibi Eater tries to eat the laugh and the hunter catches it.",
+   "tags": [
+    "comedy",
+    "irl"
+   ],
+   "cast": [
+    "hunter",
+    "streamer",
+    "eater"
+   ],
+   "locations": [
+    "konbini"
+   ],
+   "palette_script": [
+    "NIGHT_NEON",
+    "MEMORY_WARM"
+   ],
+   "hook": "noodles fall in slow motion",
+   "loop": "noodles fall again",
+   "beats": [
+    {
+     "t": [
+      0.0,
+      1.0
+     ],
+     "name": "hook",
+     "shots": [
+      "SLOWMO"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "konbini",
+     "action": "noodle cup falls, slow",
+     "fx": [
+      "glow"
+     ]
+    },
+    {
+     "t": [
+      1.0,
+      4.0
+     ],
+     "name": "setup",
+     "shots": [
+      "MS",
+      "POV_SCREEN"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "konbini",
+     "action": "streamer on an IRL stream at the fridge",
+     "fx": [
+      "chat_overlay"
+     ],
+     "line_ru": "Три часа ночи. Лапша."
+    },
+    {
+     "t": [
+      4.0,
+      7.0
+     ],
+     "name": "moment",
+     "shots": [
+      "CU"
+     ],
+     "avg_cut_s": 3.0,
+     "loc": "konbini",
+     "action": "he laughs at himself",
+     "fx": [],
+     "line_ru": "Смех."
+    },
+    {
+     "t": [
+      7.0,
+      10.0
+     ],
+     "name": "threat",
+     "shots": [
+      "INSERT",
+      "LOW"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "konbini",
+     "action": "a palm-sized Eater on the shelf opens its mouth",
+     "fx": [
+      "static"
+     ]
+    },
+    {
+     "t": [
+      10.0,
+      16.0
+     ],
+     "name": "clash",
+     "shots": [
+      "SMASH",
+      "IMPACT",
+      "TRACK",
+      "SMASH"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "konbini",
+     "action": "tiny fight among cup noodles, comic impact frames",
+     "fx": [
+      "impact_bw",
+      "smear",
+      "shake"
+     ]
+    },
+    {
+     "t": [
+      16.0,
+      25.0
+     ],
+     "name": "loop",
+     "shots": [
+      "BU",
+      "POV_SCREEN",
+      "CTA"
+     ],
+     "avg_cut_s": 3.0,
+     "loc": "konbini",
+     "action": "the laugh clip; hunter eats the noodles",
+     "fx": [
+      "counter"
+     ],
+     "line_ru": "Мелочи тоже клипы."
+    }
+   ]
+  },
+  {
+   "id": "s28",
+   "title": "A Hundred Clips",
+   "title_ru": "Сотня клипов",
+   "duration_s": 60,
+   "cuts": 35,
+   "target_cuts": 71,
+   "logline": "Oblivion swallows the whole city in one night; the hunter cuts a hundred clips and throws them back into a hundred screens.",
+   "tags": [
+    "epic",
+    "finale"
+   ],
+   "cast": [
+    "hunter",
+    "mute",
+    "eater",
+    "buffer",
+    "scroller",
+    "mika",
+    "mentor",
+    "streamer"
+   ],
+   "locations": [
+    "broadcast_tower",
+    "dawn_rooftop",
+    "neon_street",
+    "rooftop_antennas",
+    "vod_archive"
+   ],
+   "palette_script": [
+    "NIGHT_NEON",
+    "OBLIVION",
+    "BLOOD_MOON",
+    "CUT_LIGHT",
+    "DAWN_PAYOFF"
+   ],
+   "hook": "the whole city skyline turns grey in one second",
+   "loop": "the skyline lights up and one screen shows the first frame",
+   "beats": [
+    {
+     "t": [
+      0.0,
+      1.0
+     ],
+     "name": "hook",
+     "shots": [
+      "EST"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "neon_street",
+     "action": "skyline turns grey",
+     "fx": [
+      "static"
+     ]
+    },
+    {
+     "t": [
+      1.0,
+      6.0
+     ],
+     "name": "setup",
+     "shots": [
+      "PAN_V",
+      "BU"
+     ],
+     "avg_cut_s": 2.5,
+     "loc": "neon_street",
+     "action": "every screen dead; streamers staring at nothing",
+     "fx": [
+      "static"
+     ],
+     "line_ru": "Забвение съело город."
+    },
+    {
+     "t": [
+      6.0,
+      11.0
+     ],
+     "name": "gather",
+     "shots": [
+      "CU",
+      "CU",
+      "CU"
+     ],
+     "avg_cut_s": 1.67,
+     "loc": "rooftop_antennas",
+     "action": "hunter, Mika, Archivist on the roof",
+     "fx": [
+      "rim"
+     ],
+     "line_ru": "Нас трое."
+    },
+    {
+     "t": [
+      11.0,
+      15.0
+     ],
+     "name": "plan",
+     "shots": [
+      "INSERT",
+      "ECU_EYE"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "rooftop_antennas",
+     "action": "hunter counts: a hundred moments",
+     "fx": [
+      "timecode_hud"
+     ],
+     "line_ru": "Сто моментов."
+    },
+    {
+     "t": [
+      15.0,
+      25.0
+     ],
+     "name": "wave1",
+     "shots": [
+      "TRACK",
+      "SMASH",
+      "IMPACT",
+      "ORBIT",
+      "SMASH",
+      "IMPACT",
+      "TOP",
+      "WHIP"
+     ],
+     "avg_cut_s": 1.25,
+     "loc": "neon_street",
+     "action": "Scroller and Eaters; first cards cut",
+     "fx": [
+      "impact_bw",
+      "impact_red",
+      "shards",
+      "shake",
+      "clip_cards"
+     ]
+    },
+    {
+     "t": [
+      25.0,
+      30.0
+     ],
+     "name": "breather",
+     "shots": [
+      "BU",
+      "HIGH"
+     ],
+     "avg_cut_s": 2.5,
+     "loc": "vod_archive",
+     "action": "Archivist opens the archive door",
+     "fx": [
+      "glow"
+     ]
+    },
+    {
+     "t": [
+      30.0,
+      40.0
+     ],
+     "name": "wave2",
+     "shots": [
+      "SMASH",
+      "IMPACT",
+      "DUTCH",
+      "SMASH",
+      "IMPACT",
+      "TOP",
+      "ORBIT"
+     ],
+     "avg_cut_s": 1.43,
+     "loc": "vod_archive",
+     "action": "Buffer freezes them; Mika's swarm thaws",
+     "fx": [
+      "freeze",
+      "glyphs",
+      "impact_inv",
+      "shake"
+     ]
+    },
+    {
+     "t": [
+      40.0,
+      43.0
+     ],
+     "name": "charge",
+     "shots": [
+      "TITLE",
+      "LOW"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "broadcast_tower",
+     "action": "'Ultimate Cut: Hundred'",
+     "fx": [
+      "cut_light",
+      "focuslines"
+     ],
+     "line_ru": "Абсолютный срез: Сотня."
+    },
+    {
+     "t": [
+      43.0,
+      49.0
+     ],
+     "name": "boss",
+     "shots": [
+      "SMASH",
+      "IMPACT",
+      "SMASH",
+      "IMPACT"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "broadcast_tower",
+     "action": "Mute blocks; cards orbit the hunter",
+     "fx": [
+      "clip_cards",
+      "impact_red",
+      "shake"
+     ]
+    },
+    {
+     "t": [
+      49.0,
+      53.0
+     ],
+     "name": "peak",
+     "shots": [
+      "SLOWMO"
+     ],
+     "avg_cut_s": 4.0,
+     "loc": "broadcast_tower",
+     "action": "a hundred cards fly into a hundred screens",
+     "fx": [
+      "clip_cards",
+      "afterimage",
+      "glow"
+     ]
+    },
+    {
+     "t": [
+      53.0,
+      60.0
+     ],
+     "name": "loop",
+     "shots": [
+      "EMPTY",
+      "PULL",
+      "CTA"
+     ],
+     "avg_cut_s": 2.33,
+     "loc": "dawn_rooftop",
+     "action": "skyline lights up",
+     "fx": [
+      "screens_relight",
+      "counter"
+     ],
+     "line_ru": "Сто клипов. Город жив."
+    }
+   ]
+  },
+  {
+   "id": "s29",
+   "title": "Chat Is the Blade",
+   "title_ru": "Чат — это клинок",
+   "duration_s": 35,
+   "cuts": 21,
+   "target_cuts": 41,
+   "logline": "When the hunter's blade breaks, thousands of '!clip' messages fuse into a new one.",
+   "tags": [
+    "chat",
+    "power"
+   ],
+   "cast": [
+    "hunter",
+    "mika",
+    "chatlings",
+    "mute"
+   ],
+   "locations": [
+    "chat_void",
+    "stream_room"
+   ],
+   "palette_script": [
+    "OBLIVION",
+    "CHAT_GLYPH",
+    "CUT_LIGHT"
+   ],
+   "hook": "a blade snaps in ECU",
+   "loop": "a viewer types '!clip'",
+   "beats": [
+    {
+     "t": [
+      0.0,
+      1.0
+     ],
+     "name": "hook",
+     "shots": [
+      "INSERT",
+      "IMPACT"
+     ],
+     "avg_cut_s": 0.5,
+     "loc": "chat_void",
+     "action": "blade snaps",
+     "fx": [
+      "impact_bw",
+      "shards"
+     ]
+    },
+    {
+     "t": [
+      1.0,
+      5.0
+     ],
+     "name": "setup",
+     "shots": [
+      "FS",
+      "LOW"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "chat_void",
+     "action": "hunter on his knees, Mute above",
+     "fx": [
+      "static"
+     ],
+     "line_ru": "Клинок сломан."
+    },
+    {
+     "t": [
+      5.0,
+      9.0
+     ],
+     "name": "call",
+     "shots": [
+      "CU",
+      "POV_SCREEN"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "stream_room",
+     "action": "Mika to chat: type '!clip'",
+     "fx": [
+      "chat_overlay",
+      "glyphs"
+     ],
+     "line_ru": "Чат, пишите «клип»!"
+    },
+    {
+     "t": [
+      9.0,
+      13.0
+     ],
+     "name": "fusion",
+     "shots": [
+      "PAN_V",
+      "TOP"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "chat_void",
+     "action": "rivers of '!clip' pour down and fuse in his hands",
+     "fx": [
+      "glyphs",
+      "glow"
+     ]
+    },
+    {
+     "t": [
+      13.0,
+      16.0
+     ],
+     "name": "charge",
+     "shots": [
+      "TITLE",
+      "LOW"
+     ],
+     "avg_cut_s": 1.5,
+     "loc": "chat_void",
+     "action": "'Chat Cut: Thousand Voices'",
+     "fx": [
+      "cut_light",
+      "glyphs",
+      "focuslines"
+     ]
+    },
+    {
+     "t": [
+      16.0,
+      26.0
+     ],
+     "name": "clash",
+     "shots": [
+      "SMASH",
+      "IMPACT",
+      "ORBIT",
+      "SMASH",
+      "IMPACT",
+      "TRACK",
+      "SMASH",
+      "IMPACT"
+     ],
+     "avg_cut_s": 1.25,
+     "loc": "chat_void",
+     "action": "the chat-blade cuts through Mute's static",
+     "fx": [
+      "impact_inv",
+      "impact_red",
+      "shockring",
+      "shake"
+     ]
+    },
+    {
+     "t": [
+      26.0,
+      29.0
+     ],
+     "name": "peak",
+     "shots": [
+      "SLOWMO"
+     ],
+     "avg_cut_s": 3.0,
+     "loc": "chat_void",
+     "action": "Mute dissolves into letters",
+     "fx": [
+      "glyphs",
+      "afterimage"
+     ]
+    },
+    {
+     "t": [
+      29.0,
+      35.0
+     ],
+     "name": "loop",
+     "shots": [
+      "POV_SCREEN",
+      "CTA"
+     ],
+     "avg_cut_s": 3.0,
+     "loc": "stream_room",
+     "action": "a viewer types '!clip'",
+     "fx": [
+      "counter"
+     ],
+     "line_ru": "Каждое сообщение — сила."
+    }
+   ]
+  },
+  {
+   "id": "s30",
+   "title": "Dawn Upload",
+   "title_ru": "Загрузка на рассвете",
+   "duration_s": 30,
+   "cuts": 11,
+   "target_cuts": 35,
+   "logline": "Epilogue template: after the night the clip uploads at dawn, the counters climb and the hunter finally sleeps.",
+   "tags": [
+    "epilogue",
+    "cta"
+   ],
+   "cast": [
+    "hunter",
+    "streamer"
+   ],
+   "locations": [
+    "dawn_rooftop",
+    "stream_room"
+   ],
+   "palette_script": [
+    "NIGHT_NEON",
+    "DAWN_PAYOFF"
+   ],
+   "hook": "upload bar at 99%",
+   "loop": "a new night falls and the upload bar resets",
+   "beats": [
+    {
+     "t": [
+      0.0,
+      1.0
+     ],
+     "name": "hook",
+     "shots": [
+      "INSERT"
+     ],
+     "avg_cut_s": 1.0,
+     "loc": "dawn_rooftop",
+     "action": "upload bar at 99%",
+     "fx": [
+      "counter"
+     ]
+    },
+    {
+     "t": [
+      1.0,
+      6.0
+     ],
+     "name": "aftermath",
+     "shots": [
+      "EST",
+      "PAN_V"
+     ],
+     "avg_cut_s": 2.5,
+     "loc": "dawn_rooftop",
+     "action": "city at sunrise, screens alive",
+     "fx": [
+      "screens_relight"
+     ],
+     "line_ru": "Ночь закончилась."
+    },
+    {
+     "t": [
+      6.0,
+      11.0
+     ],
+     "name": "rest",
+     "shots": [
+      "FS",
+      "BU"
+     ],
+     "avg_cut_s": 2.5,
+     "loc": "dawn_rooftop",
+     "action": "hunter sits on the edge, blade across knees",
+     "fx": [
+      "rim"
+     ]
+    },
+    {
+     "t": [
+      11.0,
+      16.0
+     ],
+     "name": "upload",
+     "shots": [
+      "POV_SCREEN",
+      "CU"
+     ],
+     "avg_cut_s": 2.5,
+     "loc": "stream_room",
+     "action": "streamer wakes to notifications",
+     "fx": [
+      "counter"
+     ],
+     "line_ru": "Клип загружен."
+    },
+    {
+     "t": [
+      16.0,
+      20.0
+     ],
+     "name": "smile",
+     "shots": [
+      "ECU_EYE",
+      "CU"
+     ],
+     "avg_cut_s": 2.0,
+     "loc": "dawn_rooftop",
+     "action": "hunter closes his eyes and smiles",
+     "fx": [
+      "glow"
+     ]
+    },
+    {
+     "t": [
+      20.0,
+      30.0
+     ],
+     "name": "loop",
+     "shots": [
+      "EMPTY",
+      "CTA"
+     ],
+     "avg_cut_s": 5.0,
+     "loc": "dawn_rooftop",
+     "action": "night falls again; bar resets; CTA",
+     "fx": [
+      "counter"
+     ],
+     "line_ru": "Пришли стрим — мы найдём твой момент."
+    }
+   ]
+  }
+ ]
+}
