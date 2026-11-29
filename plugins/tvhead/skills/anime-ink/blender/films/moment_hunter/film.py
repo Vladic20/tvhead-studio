@@ -121,8 +121,11 @@ def render_shot(n):
     sc = C.reset(B.W, B.H, B.S); B.build(n); soften(n); motion(n, N)
     if 8 <= n <= 13 and B.RIG[0] is not None:   # lair: the wall of monitors melts into bokeh behind the fighter
         cd = B.RIG[0].cam.data
-        if cd.animation_data and cd.animation_data.action:
-            for fc in [fc for fc in cd.animation_data.action.fcurves if 'aperture' in fc.data_path]: cd.animation_data.action.fcurves.remove(fc)
+        act = cd.animation_data.action if cd.animation_data else None
+        if act is not None:   # Blender 5 layered actions keep fcurves in channelbags
+            bags = [act] if hasattr(act, 'fcurves') else [cb for l in act.layers for s in l.strips for cb in s.channelbags]
+            for bag in bags:
+                for fc in [fc for fc in bag.fcurves if 'aperture' in fc.data_path]: bag.fcurves.remove(fc)
         cd.dof.aperture_fstop = 1.2
     sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = .5
     sc.frame_start, sc.frame_end = 1, N
