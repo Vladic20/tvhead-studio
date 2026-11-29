@@ -19,10 +19,11 @@ def anchor(Sx, k, d=((0, 0, 0), 0)):
     if v is None: return d
     return (tuple(v['pos']), v.get('yaw', 0)) if isinstance(v, dict) else (tuple(v), 0)
 
-def put(name, Sx, k, yaw=None, pose='stance', expr=None, s=1., off=(0, 0, 0)):
+def put(name, Sx, k, yaw=None, pose='stance', expr=None, s=1., off=(0, 0, 0), weapon=None):
     p, y = anchor(Sx, k)
     p = tuple(p[i] + off[i] for i in range(3))
-    o = cast.spawn(name, loc=p, yaw=y if yaw is None else yaw, pose=pose, expr=expr)
+    o = cast.spawn(name, loc=p, yaw=y if yaw is None else yaw, pose=pose, expr=expr,
+                   weapon=(name not in ('lumi',)) if weapon is None else weapon)
     if s != 1 and isinstance(o, cast.Creature): o.root.scale = (s,) * 3
     bpy.context.view_layer.update(); return o
 
