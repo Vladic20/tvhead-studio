@@ -269,6 +269,12 @@ def _mix(ng, a, b, fac, blend='MIX'):
         else: sk.default_value = _col(v)
     return mx.outputs[2]
 
+def _display(ng, cur, inv=False):
+    """linear <-> display-ish (gamma 2.2) so contrast / posterize act on perceived values; negatives clamped to 0."""
+    mx = ng.nodes.new('ShaderNodeVectorMath'); mx.operation = 'MAXIMUM'; ng.links.new(cur, mx.inputs[0])
+    g = ng.nodes.new('ShaderNodeVectorMath'); g.operation = 'POWER'; ng.links.new(mx.outputs[0], g.inputs[0])
+    g.inputs[1].default_value = (2.2,) * 3 if inv else (1 / 2.2,) * 3; return g.outputs[0]
+
 def glare(scene, mode='Bloom', threshold=.85, strength=.6, size=.6, smooth=.2, saturation=1., tint='#ffffff',
           quality='High', streaks=4, angle=0., fade=.9, sun=(.5, .7), iterations=3):
     """glow from bright pixels. mode: 'Bloom' (soft anime glow), 'Fog Glow' (halation), 'Streaks'
@@ -331,7 +337,7 @@ def posterize(scene, steps=8, mix=.6):
     """toon posterization: quantise colours to `steps` levels (mix<1 keeps soft gradients from banding)."""
     ng, src, go = _tail(scene)
     p = ng.nodes.new('CompositorNodePosterize'); p.inputs['Steps'].default_value = steps
-    ng.links.new(src, p.inputs['Image']); _push(ng, go, _mix(ng, src, p.outputs[0], mix)); return p
+    ng.links.new(_display(ng, src), p.inputs['Image']); _push(ng, go, _mix(ng, src, _display(ng, p.outputs[0], True), mix)); return p
 
 def kuwahara(scene, size=4, mix=.7):
     """painterly cel flattening (anisotropic Kuwahara) — gives backgrounds a painted-anime look."""
@@ -395,7 +401,7 @@ def grade(scene, lift=(1, 1, 1), gamma=(1, 1, 1), gain=(1, 1, 1), sat=1., contra
         ng.links.new(cur, hs.inputs['Image']); cur = hs.outputs[0]
     if contrast or bright:
         bc = ng.nodes.new('CompositorNodeBrightContrast'); bc.inputs['Contrast'].default_value = contrast; bc.inputs['Brightness'].default_value = bright
-        ng.links.new(cur, bc.inputs['Image']); cur = bc.outputs[0]
+        ng.links.new(_display(ng, cur), bc.inputs['Image']); cur = _display(ng, bc.outputs[0], True)
     _push(ng, go, cur); return cb
 
 def mono_red(scene, keep=.85, red='#ff1a2a'):
