@@ -17,7 +17,7 @@ os.makedirs(OUT, exist_ok=True)
 def anchor(Sx, k, d=((0, 0, 0), 0)):
     v = Sx['anchors'].get(k)
     if v is None: return d
-    return (tuple(v['pos']), v.get('yaw', 0)) if isinstance(v, dict) else (tuple(v), 0)
+    return (tuple(v.get('pos', v.get('loc'))), v.get('yaw', 0)) if isinstance(v, dict) else (tuple(v), 0)
 
 def put(name, Sx, k, yaw=None, pose='stance', expr=None, s=1., off=(0, 0, 0), weapon=None):
     p, y = anchor(Sx, k)
