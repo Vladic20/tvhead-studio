@@ -14,3 +14,34 @@ Run scripts WITHOUT `--factory-startup` (it disables the add-on):
 `blender -b -P examples/test_vrm_actor.py`.
 
 Licences: VRoid sample models listed in fetch_models.sh are CC0 (VRoid Project). AvatarSample_A/B/C are NOT CC0 — do not use.
+
+## Library (one entry point: `ak3/library.py`)
+
+```python
+from ak3 import core as C, library as L, cast
+C.reset(1080, 1920, 16)
+S = L.location('city.neon_street', seed=2)   # anchors, cameras, lights
+hero = cast.spawn('kaito', pose='slash')      # VRoid-based original cast
+L.prop('katana', variant=3)
+print(L.catalog())
+```
+
+| Area | Module | Presets |
+|---|---|---|
+| City sets | `ak3/sets/city.py` | neon_street, alley, rooftop, burning, corridor |
+| Supernatural sets | `ak3/sets/domain.py` | red_domain, black_hole, white_room, sky_islands, abyss, streamer_room, screen_lair |
+| Nature sets | `ak3/sets/nature.py` | shrine, forest, cliff, beach, snow, interior |
+| Urban sets 2 | `ak3/sets/urban2.py` | subway, train, market, bridge, fortress, warehouse, rooftop, arena (arena builds slowly, ~5 min CPU) |
+| Cast | `ak3/cast.py` | kaito, ren, oboro, hana, yui, gorou, vesper, lumi, mod7, pip, saya + creatures husk, glitch, wraith; poses stance, dash, slash, block, jump_strike, hit_reaction |
+| Props | `ak3/props.py` | 43: 17 weapons, 9 street, 8 interior, 9 fantasy |
+| Extra models | `models.json` | 77 CC0/CC-BY low-poly characters and creatures (credit lines in `attribution`) |
+| Stories | `presets/stories.json` | 30 original 20–60 s story templates |
+| Style | `../references/style-bible.md` | palettes, shot grammar, safe zones (captions inside x 120–780, y 288–1248) |
+| Audio | `../audio/catalog.json` | 1033 SFX + 940 music tracks (CC0/CC-BY), `fetch_audio.sh` writes CREDITS.txt |
+
+## Windows PC (GPU) setup
+1. Install Blender 5.2 from blender.org and Git for Windows.
+2. In Blender: Edit → Preferences → Get Extensions → install "VRM format" (or install the VRM_Addon_for_Blender extension zip).
+3. In Git Bash: `bash fetch_models.sh` (models go to `blender/vrm/`, not committed), `bash ../audio/fetch_audio.sh` for sounds.
+4. Render: `"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b -P examples\cast_contact.py`.
+   With a GPU, EEVEE renders 1080×1920 frames in seconds; keep storyboard → contact sheet → full render order.
