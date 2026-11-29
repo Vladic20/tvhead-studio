@@ -11,6 +11,8 @@ A [Claude Code](https://claude.com/claude-code) skill and a local app. Type a to
 
 The promo video above was made with the skill itself: `episodes/promo/story.json` → `node make.mjs promo`.
 
+For Codex, ChatGPT, Cursor or any other agent: start with [`AGENTS.md`](AGENTS.md).
+
 ## Five skills in one plugin
 
 | Skill | What it makes |
@@ -19,7 +21,7 @@ The promo video above was made with the skill itself: `episodes/promo/story.json
 | `motion-studio` | social-media motion reels in Remotion, **five styles from one command**: kinetic motion with a voxel mascot, cozy-3D elevator tower, cozy-3D film set with a clapperboard, an **anime opening** (cel shading, ink outlines, impact frames, speed lines), and a **"shot on a phone"** laptop-screen look (handheld camera, depth of field) |
 | `ai-montage` | documentary montage from real material: charts from real data, licensed archive photos, marker over footage, honest maths |
 | `blender-3d` | 3D scenes and plates from Blender 5.2 (headless or via Blender MCP), a ready clay-mascot turntable in cozy or toon look, PNG + alpha for compositing |
-| `anime-ink` | code-drawn TV-anime shorts: every frame painted by Python (pycairo, numpy, OpenCV) — pressure-tapered ink, cel shading, rim light, screentone, smears, impact frames, cracks and shards, film finish; original cast and a 35 s Dota/clipper example film. `SKILL.md` for Claude, `AGENTS.md` for Codex / ChatGPT / other agents |
+| `anime-ink` | code-drawn TV-anime shorts: every frame painted by Python (pycairo, numpy, OpenCV) — pressure-tapered ink, cel shading, rim light, screentone, smears, impact frames, cracks and shards, film finish; original cast and a 35 s Dota/clipper example film; plus a Blender 3-D library (VRM cast with fight poses, 26 locations, 43 props, 28 VFX, cameras, looks, licensed model and audio catalogs). `SKILL.md` for Claude, `AGENTS.md` for Codex / ChatGPT / other agents |
 
 ![motion-studio styles: motion reel, tower, film set, anime, phone shot, Blender plate](docs/motion-studio-styles.jpg)
 
