@@ -7,6 +7,7 @@ def hexc(h, a=1.):
     return tuple(x ** 2.2 for x in c) + (a,)
 
 def reset(W=1080, H=1920, samples=16, fps=24):
+    _MATS.clear()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     sc.render.engine = 'BLENDER_EEVEE'
