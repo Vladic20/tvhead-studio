@@ -11,13 +11,15 @@ _on = False
 
 def _enable():
     # re-check every time: core.reset() (read_factory_settings) unloads add-ons
-    if hasattr(bpy.ops.import_scene, 'vrm'): return
+    ok = lambda: hasattr(bpy.types, 'IMPORT_SCENE_OT_vrm')  # hasattr(bpy.ops...) is always True
+    if ok(): return
     # repo id depends on how it was installed: user_default (from zip) or blender_org (online)
     mods = [m.__name__ for m in addon_utils.modules() if m.__name__.split('.')[-1] == 'vrm']
     for m in mods or ['bl_ext.user_default.vrm', 'bl_ext.blender_org.vrm']:
         try: addon_utils.enable(m, default_set=True)
         except Exception: continue
-        if hasattr(bpy.ops.import_scene, 'vrm'): return
+        ok = lambda: hasattr(bpy.types, 'IMPORT_SCENE_OT_vrm')  # hasattr(bpy.ops...) is always True
+    if ok(): return
     raise RuntimeError('VRM add-on not found: blender -c extension install -s -e vrm')
 
 # cast -> base model + recolours (multiply tints per material keyword)
