@@ -54,12 +54,11 @@ Dialogue: 0,0:00:34.72,0:00:35.20,Main,,0,0,0,,{\c&H00D07AFF&\fscx112\fscy112\t(
 Dialogue: 0,0:00:35.22,0:00:35.28,Main,,0,0,0,,{\c&H00D07AFF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}вы{\fscx100\fscy100} {\alpha&HFF&}видели?!{\alpha&H00&}
 Dialogue: 0,0:00:35.28,0:00:35.95,Main,,0,0,0,,{\c&H00FFFFFF&}вы {\c&H00D07AFF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}видели?!{\fscx100\fscy100}
 Dialogue: 0,0:00:36.80,0:00:37.30,Main,,0,0,0,,{\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}Моменты{\fscx100\fscy100} {\alpha&HFF&}живут,{\alpha&H00&}
-Dialogue: 0,0:00:37.30,0:00:37.70,Main,,0,0,0,,{\c&H00FFFFFF&}Моменты {\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}живут,{\fscx100\fscy100}
-Dialogue: 0,0:00:37.72,0:00:37.90,Main,,0,0,0,,{\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}пока{\fscx100\fscy100} {\alpha&HFF&}их{\alpha&H00&} {\alpha&HFF&}помнят.{\alpha&H00&}
-Dialogue: 0,0:00:37.90,0:00:38.08,Main,,0,0,0,,{\c&H00FFFFFF&}пока {\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}их{\fscx100\fscy100} {\alpha&HFF&}помнят.{\alpha&H00&}
-Dialogue: 0,0:00:38.08,0:00:38.72,Main,,0,0,0,,{\c&H00FFFFFF&}пока {\c&H00FFFFFF&}их {\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}помнят.{\fscx100\fscy100}
-Dialogue: 0,0:00:38.74,0:00:38.92,Main,,0,0,0,,{\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}Так{\fscx100\fscy100} {\alpha&HFF&}пиши,{\alpha&H00&}
-Dialogue: 0,0:00:38.92,0:00:39.32,Main,,0,0,0,,{\c&H00FFFFFF&}Так {\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}пиши,{\fscx100\fscy100}
-Dialogue: 0,0:00:39.34,0:00:39.44,Main,,0,0,0,,{\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}чтобы{\fscx100\fscy100} {\alpha&HFF&}не{\alpha&H00&} {\alpha&HFF&}забыть.{\alpha&H00&}
-Dialogue: 0,0:00:39.44,0:00:39.66,Main,,0,0,0,,{\c&H00FFFFFF&}чтобы {\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}не{\fscx100\fscy100} {\alpha&HFF&}забыть.{\alpha&H00&}
-Dialogue: 0,0:00:39.66,0:00:40.41,Main,,0,0,0,,{\c&H00FFFFFF&}чтобы {\c&H00FFFFFF&}не {\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}забыть.{\fscx100\fscy100}
+Dialogue: 0,0:00:37.30,0:00:37.84,Main,,0,0,0,,{\c&H00FFFFFF&}Моменты {\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}живут,{\fscx100\fscy100}
+Dialogue: 0,0:00:37.86,0:00:38.20,Main,,0,0,0,,{\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}пока{\fscx100\fscy100} {\alpha&HFF&}их{\alpha&H00&} {\alpha&HFF&}помнят.{\alpha&H00&}
+Dialogue: 0,0:00:38.20,0:00:38.42,Main,,0,0,0,,{\c&H00FFFFFF&}пока {\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}их{\fscx100\fscy100} {\alpha&HFF&}помнят.{\alpha&H00&}
+Dialogue: 0,0:00:38.42,0:00:39.24,Main,,0,0,0,,{\c&H00FFFFFF&}пока {\c&H00FFFFFF&}их {\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}помнят.{\fscx100\fscy100}
+Dialogue: 0,0:00:39.26,0:00:39.82,Main,,0,0,0,,{\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}Подпишись,{\fscx100\fscy100}
+Dialogue: 0,0:00:39.84,0:00:40.04,Main,,0,0,0,,{\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}чтобы{\fscx100\fscy100} {\alpha&HFF&}не{\alpha&H00&} {\alpha&HFF&}забыть.{\alpha&H00&}
+Dialogue: 0,0:00:40.04,0:00:40.24,Main,,0,0,0,,{\c&H00FFFFFF&}чтобы {\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}не{\fscx100\fscy100} {\alpha&HFF&}забыть.{\alpha&H00&}
+Dialogue: 0,0:00:40.24,0:00:40.99,Main,,0,0,0,,{\c&H00FFFFFF&}чтобы {\c&H00FFFFFF&}не {\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}забыть.{\fscx100\fscy100}
