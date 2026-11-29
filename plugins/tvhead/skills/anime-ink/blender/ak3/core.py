@@ -6,8 +6,19 @@ def hexc(h, a=1.):
     h = h.lstrip('#'); c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
     return tuple(x ** 2.2 for x in c) + (a,)
 
+def _purge_caches():
+    import sys
+    for name, mod in list(sys.modules.items()):
+        if not name.startswith('ak3'):
+            continue
+        for v in list(vars(mod).values()):
+            if isinstance(v, dict) and v:
+                v.clear() if any(isinstance(x, bpy.types.ID) for x in v.values()) else None
+
+
 def reset(W=1080, H=1920, samples=16, fps=24):
-    _MATS.clear()
+    global INK
+    _purge_caches(); INK = None
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     sc.render.engine = 'BLENDER_EEVEE'
