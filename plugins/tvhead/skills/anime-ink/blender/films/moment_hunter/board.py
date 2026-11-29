@@ -26,12 +26,14 @@ def put(name, Sx, k, yaw=None, pose='stance', expr=None, s=1., off=(0, 0, 0), we
     o = cast.spawn(name, loc=p, yaw=y if yaw is None else yaw, pose=pose, expr=expr,
                    weapon=(name not in ('lumi',)) if weapon is None else weapon)
     if s != 1 and isinstance(o, cast.Creature): o.root.scale = (s,) * 3
-    bpy.context.view_layer.update(); return o
+    bpy.context.view_layer.update(); ACT.append(o); return o
 
-def cam(sh): r = K.Rig(sh); return r
+ACT = []; RIG = [None]   # actors / camera rig of the last built shot (used by film.py)
+
+def cam(sh): r = K.Rig(sh); RIG[0] = r; return r
 
 def setcam(Sx, k):
-    c = Sx['cams'][k]; return K.Rig(dict(loc=c['loc'], target=c['target'], lens=c['lens'], roll=c.get('roll', 0), fstop=8))
+    c = Sx['cams'][k]; RIG[0] = K.Rig(dict(loc=c['loc'], target=c['target'], lens=c['lens'], roll=c.get('roll', 0), fstop=8))
 
 def face_at(o, target):
     """turn an actor/creature (yaw) toward a world point."""
@@ -41,7 +43,7 @@ def face_at(o, target):
 
 def axcam(t, back=3., up=0., x=.5, lens=28, roll=0, fstop=4):
     """camera on the alley axis (-Y of target) so it never ends up inside the narrow walls"""
-    t = Vector(t); return K.Rig(dict(loc=tuple(t + Vector((x, -back, up))), target=tuple(t), lens=lens, roll=roll, fstop=fstop))
+    t = Vector(t); RIG[0] = K.Rig(dict(loc=tuple(t + Vector((x, -back, up))), target=tuple(t), lens=lens, roll=roll, fstop=fstop)); return RIG[0]
 
 def head(o): return K.focus(o, 'head') if hasattr(o, 'arm') else o.root.matrix_world.translation + Vector((0, 0, 2.2 * o.root.scale.z))
 
@@ -144,13 +146,19 @@ def s25():  # Kaito walks away in the rain
     cam(K.high_angle(k, dist=4, up=3)); FX.rain(center=tuple(Vector(anchor(Sx, 'hero')[0]) + Vector((0, 2, 0))), end=24); return 12
 
 SHOTS = [s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15, s16, s17, s18, s19, s20, s21, s22, s23, s24, s25]
-for n, fn in enumerate(SHOTS, 1):
-    if ONLY and n not in ONLY: continue
-    t = time.time()
-    try:
-        sc = C.reset(W, H, S)
-        f = fn() or 1
-        sc.frame_set(f); C.render(f'{OUT}/s{n:02d}.png')
-        print('SHOT', n, 'ok %.1fs' % (time.time() - t), flush=True)
-    except Exception:
-        print('SHOT', n, 'FAIL', flush=True); traceback.print_exc()
+
+def build(n):
+    ACT.clear(); RIG[0] = None
+    return SHOTS[n - 1]() or 1
+
+if __name__ == '__main__':
+  for n, fn in enumerate(SHOTS, 1):
+      if ONLY and n not in ONLY: continue
+      t = time.time()
+      try:
+          sc = C.reset(W, H, S)
+          f = fn() or 1
+          sc.frame_set(f); C.render(f'{OUT}/s{n:02d}.png')
+          print('SHOT', n, 'ok %.1fs' % (time.time() - t), flush=True)
+      except Exception:
+          print('SHOT', n, 'FAIL', flush=True); traceback.print_exc()
