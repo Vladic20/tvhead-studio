@@ -99,7 +99,7 @@ def motion(n, N):
     elif n == 17: end = combo(k, ('shout', dict(dur=N))).end; talk(k, 2, N - 2, 3); K.push_in(R, 1, N, .15)
     elif n == 18: end = combo(k, 'draw', 'ready').end; K.push_in(R, 1, N, .3)
     elif n == 19: end = combo(k, ('dash', dict(dist=3.))).end; K.handheld(R, 1, N, amp=.03); K.push_in(R, 1, N, .2)
-    elif n == 20: c = combo(k, ('jump_strike', dict(speed=.4)), ('landing', dict(speed=.8))); end = c.end; K.slowmo_orbit(R, 1, N, k, arc=90.)
+    elif n == 20: c = combo(k, ('jump_strike', dict(speed=.4)), ('landing', dict(speed=.8))); end = c.end; K.push_in(R, 1, N, .3); K.handheld(R, 1, N, amp=.008)
     elif n == 21: hits = [1]; K.push_in(R, 1, N, .1)
     elif n == 22:
         end = combo(k, 'hit').end

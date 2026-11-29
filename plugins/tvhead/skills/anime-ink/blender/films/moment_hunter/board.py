@@ -50,7 +50,7 @@ def head(o): return K.focus(o, 'head') if hasattr(o, 'arm') else o.root.matrix_w
 # ---------------- shots ----------------
 def s1():   # eye ECU of Kaito
     Sx = L.location('city.neon_street', seed=2, rain_n=0); k = put('kaito', Sx, 'hero', expr='focus')
-    cam(K.eye_ecu(k)); RIG[0].cam.data.dof.aperture_fstop = 5.6; LK.apply(bpy.context.scene, 'bloom'); return 1
+    cam(K.eye_ecu(k, dist=.55, lens=70)); RIG[0].cam.data.dof.aperture_fstop = 4.; LK.apply(bpy.context.scene, 'bloom'); return 1
 def s2():   # rooftop wide, rain
     Sx = L.location('city.rooftop'); k = put('kaito', Sx, 'hero', expr='focus')
     cam(K.wide(k, dist=4.2, look_up=1.2)); FX.rain(center=tuple(Vector(anchor(Sx, 'hero')[0]) + Vector((0, 3, 0))), end=24); return 12
@@ -123,7 +123,7 @@ def s19():  # dash through tendrils
     FX.tendrils(origin=tuple(mp + Vector((0, 0, .5))), direction=(0, -1, .2), end=36); return 18
 def s20():  # jump strike, slow-mo orbit
     Sx, k, m, h, mp = _alley(pose='jump-strike', expr='shout', koff=(0, 2.6, 1.4)); c = K.focus(k, 'chest')
-    axcam(c, back=-3.4, up=-.8, x=.8, lens=22, roll=-6)
+    axcam(c, back=3.8, up=-.9, x=1.1, lens=24, roll=-6)
     FX.fire_trail(path=[tuple(c + Vector((0, .6 + .3 * math.sin(t), 1.4 * math.cos(t)))) for t in [i * .2 for i in range(16)]], width=.8, end=24)
     LK.apply(bpy.context.scene, 'grade_hero'); return 18
 def s21():  # impact frame
