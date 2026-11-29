@@ -1,3 +1,4 @@
+import sys
 # Fish Audio free TTS (s2.1-pro-free) for moment_hunter lines; key from ~/tvhead-studio/.env
 import os, json, time, urllib.request, urllib.error, subprocess
 env = dict(l.strip().split('=', 1) for l in open(os.path.expanduser('~/tvhead-studio/.env'), encoding='utf-8') if '=' in l and not l.startswith('#'))
@@ -9,6 +10,7 @@ LINES = [('01_kaito', K, 'Каждый забытый момент кто-то �
          ('09_lumi', L, 'Он... вернулся! Чат, вы видели?!'), ('10_kaito', K, 'Моменты живут, пока их помнят. Подпишись, чтобы не забыть.')]
 out = os.path.expanduser('~/mh_audio/vo_fish'); os.makedirs(out, exist_ok=True)
 for n, v, t in LINES:
+    if len(sys.argv) > 1 and n not in sys.argv[1:]: continue
     p = f'{out}/{n}.mp3'
     for i in range(4):
         req = urllib.request.Request('https://api.fish.audio/v1/tts', method='POST', data=json.dumps(dict(text=t, reference_id=v, format='mp3')).encode('utf-8'),

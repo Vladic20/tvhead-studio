@@ -107,7 +107,7 @@ def motion(n, N):
         hits = [2]; K.pull_out(R, 1, N, .15)
     elif n == 23: end = combo(k, ('shout', dict(dur=N - 8, armed=False))).end; talk(k, 2, N - 6, 4); K.handheld(R, 1, N); K.push_in(R, 1, N, .15); armed = False
     elif n == 24: end = combo(k, ('idle', dict(dur=N))).end; K.push_in(R, 1, N, .25); armed = False
-    elif n == 25: walk_cycle(k, 1, N); end = N; K.pull_out(R, 1, N, .5, up=1.)
+    elif n == 25: walk_cycle(k, 1, N); end = N; K.follow(R, 1, N, k, part='chest'); K.handheld(R, 1, N, amp=.004)
     if n not in (4, 7): fill(k, end, N, armed)
     elif k is not None: A.idle_breathing(k, 1, dur=N + 12, depth=1.6, armed=False)
     for o in act[1:]: A.idle_breathing(o, 1, dur=N + 12, depth=1.4, armed=False)

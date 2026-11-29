@@ -143,7 +143,7 @@ def s24():  # OTS behind Lumi to the screen
     cam(K.full(l, side=-1, dist=3.6)); return 1
 def s25():  # Kaito walks away in the rain
     Sx = L.location('city.neon_street', seed=2); k = put('kaito', Sx, 'hero', expr='calm', yaw=180)
-    cam(K.high_angle(k, dist=4, up=3)); FX.rain(center=tuple(Vector(anchor(Sx, 'hero')[0]) + Vector((0, 2, 0))), end=24); return 12
+    axcam(Vector(anchor(Sx, 'hero')[0]) + Vector((0, 0, 1.2)), back=3.2, up=.5, x=.9, lens=35, fstop=2.8); FX.rain(center=tuple(Vector(anchor(Sx, 'hero')[0]) + Vector((0, 2, 0))), end=24); return 12
 
 SHOTS = [s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15, s16, s17, s18, s19, s20, s21, s22, s23, s24, s25]
 
