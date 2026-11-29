@@ -49,11 +49,11 @@ def head(o): return K.focus(o, 'head') if hasattr(o, 'arm') else o.root.matrix_w
 
 # ---------------- shots ----------------
 def s1():   # eye ECU of Kaito
-    Sx = L.location('city.neon_street', seed=2, rain_n=600); k = put('kaito', Sx, 'hero', expr='focus')
-    cam(K.eye_ecu(k)); LK.apply(bpy.context.scene, 'bloom'); return 1
+    Sx = L.location('city.neon_street', seed=2, rain_n=0); k = put('kaito', Sx, 'hero', expr='focus')
+    cam(K.eye_ecu(k)); RIG[0].cam.data.dof.aperture_fstop = 5.6; LK.apply(bpy.context.scene, 'bloom'); return 1
 def s2():   # rooftop wide, rain
     Sx = L.location('city.rooftop'); k = put('kaito', Sx, 'hero', expr='focus')
-    cam(K.wide(k, dist=7, look_up=1.4)); FX.rain(center=tuple(Vector(anchor(Sx, 'hero')[0]) + Vector((0, 3, 0))), end=24); return 12
+    cam(K.wide(k, dist=4.2, look_up=1.2)); FX.rain(center=tuple(Vector(anchor(Sx, 'hero')[0]) + Vector((0, 3, 0))), end=24); return 12
 def s3():   # Lumi in the studio
     Sx = L.location('domain.streamer_room'); l = put('lumi', Sx, 'stand', expr='smile')
     cam(K.medium(l)); return 1

@@ -79,7 +79,7 @@ def motion(n, N):
     hits = []; end = 1; armed = True
     for i, g in enumerate(cr): crawl(g, 1, N, amp=14. if g.kind == 'spider' else 6., speed=.55 if g.kind == 'spider' else .18, seed=i)
     if n == 1: K.push_in(R, 1, N, .35); K.handheld(R, 1, N, amp=.004)
-    elif n == 2: K.pull_out(R, 1, N, .4, up=.6); end = combo(k, ('idle', dict(dur=N))).end
+    elif n == 2: K.push_in(R, 1, N, .25); K.handheld(R, 1, N, amp=.006); end = combo(k, ('idle', dict(dur=N))).end
     elif n == 3: end = combo(k, ('idle', dict(dur=N))).end; talk(k, 4, N - 2); K.push_in(R, 1, N, .12); K.handheld(R, 1, N); armed = False
     elif n == 4: K.crash_zoom(R, 4, mult=1.5); K.handheld(R, 8, N, amp=.012, rot=1.); talk(k, 2, N - 4, 1); armed = False
     elif n == 5: K.push_in(R, 1, N, .25); end = combo(k, ('draw', dict(speed=.6))).end
