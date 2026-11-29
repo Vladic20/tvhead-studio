@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # concat shot clips -> hold last frame -> burn subtitles -> mux mix.wav
 set -e
-F=~/repos/tvhead-studio/plugins/tvhead/skills/anime-ink/blender/out/film; M=~/mh_mix
+F=${F:-~/repos/tvhead-studio/plugins/tvhead/skills/anime-ink/blender/out/film}; M=~/mh_mix
 cd "$F"; : > list.txt; for n in $(seq -w 1 25); do echo "file 's$n.mp4'" >> list.txt; done
 ffmpeg -y -v error -f concat -safe 0 -i list.txt -c copy picture.mp4
 cp "$M/subs.ass" subs.ass
