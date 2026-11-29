@@ -35,6 +35,14 @@ Make short vertical anime-style videos where **every frame is drawn by Python co
 - `film/scenes3d.py` — every non-fight shot of the template built on these (room → timer, sleeping chat, map table with mini figures → march → eyes, film strip over the sea, underwater waveform, scissors → phone, CTA with phones and Klip).
 - `finish` — `finish(img, f, bloom, grade=(shadow, highlight, amount), grain)` and `to8`.
 
+## Blender 3-D pipeline (`blender/`, for high-end anime shorts)
+Use this instead of the 2-D engine when the film needs real 3-D characters, locations and camera moves. Full catalog and Windows setup: `blender/README.md`.
+- **Setup:** Blender 5.2 + the "VRM format" extension, then `bash blender/fetch_models.sh` (models are downloaded, never committed). Run scripts as `blender -b -P script.py` **without** `--factory-startup` (it disables the VRM extension). A GPU PC is strongly preferred: on CPU a 1080×1920 frame takes minutes.
+- **One entry point:** `from ak3 import core as C, library as L, cast` → `C.reset(1080, 1920, 16)`, `L.location('city.neon_street')` (26 sets, return anchors, cameras and lights), `cast.spawn('kaito', pose='slash')` (14 original cast, 6 fight poses), `L.prop('katana')` (43 props), `L.catalog()`.
+- **Other modules:** `ak3/fx.py` (28 breath/impact effects), `ak3/cams.py` + `ak3/anim.py` (shots, camera moves, fight combos on twos), `ak3/look.py` (light rigs, grades), `ak3/faces.py` (eyes, skin, hair, expressions).
+- **Libraries:** `blender/models.json` (77 licensed models, credit lines), `blender/presets/stories.json` (30 original story templates), `audio/catalog.json` + `audio/fetch_audio.sh` (CC0/CC-BY SFX and music, writes CREDITS.txt), `references/style-bible.md`.
+- **Order:** story template → storyboard/contact sheet sent to the user → render → QA (1080×1920, 24 fps, H.264, yuv420p) → voice, SFX and music. Captions stay inside x 120–780, y 288–1248.
+
 ## Quality bar
 Read `references/techniques.md`. Every shot: readable silhouette, one through-object, motion every frame, a caused effect on every accent, text inside 960 px.
 

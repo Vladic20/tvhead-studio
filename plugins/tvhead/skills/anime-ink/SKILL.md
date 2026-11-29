@@ -1,6 +1,6 @@
 ---
 name: anime-ink
-description: Code-drawn TV-anime shorts — every frame is painted by Python (numpy, pycairo, OpenCV, Pillow), no image models, no stock art. Inked cels with pressure-tapered lines, flat cel shading + rim light, screentone and hatch, 2.5-D faces and authored key poses, smears, speed and focus lines, black/white and red impact frames, cracks, shards, shock rings, camera shake, bloom, halation, grain and split-tone grade. Original cast included (hooded hero, streamer from behind, the Klip mascot), plates (night room, MOBA-style minimap, film tape, ink sea), captions and CTA. Use for "anime reel / аниме-ролик / опенинг / impact / манга-стиль / Dota-аниме / нарисуй кодом".
+description: Code-drawn TV-anime shorts — every frame is painted by Python (numpy, pycairo, OpenCV, Pillow), no image models, no stock art. Inked cels with pressure-tapered lines, flat cel shading + rim light, screentone and hatch, 2.5-D faces and authored key poses, smears, speed and focus lines, black/white and red impact frames, cracks, shards, shock rings, camera shake, bloom, halation, grain and split-tone grade. Original cast included (hooded hero, streamer from behind, the Klip mascot), plates (night room, MOBA-style minimap, film tape, ink sea), captions and CTA. Also a Blender 3-D library (`blender/`: VRM cast, 26 locations, props, VFX, cameras, fight animation, looks, licensed models, audio catalog). Use for "anime reel / аниме-ролик / опенинг / impact / манга-стиль / Dota-аниме / нарисуй кодом".
 ---
 
 # anime-ink — idea → code-drawn anime mp4
@@ -52,3 +52,11 @@ Use the voice/music pipeline of `tvhead-video` / `motion-studio` (Fish Audio, ge
 - No dead time: something moves in every frame (motes, wind in cloth, scrolling, camera drift).
 - Text ≤ 960 px wide, captions Inter 850 with 7 px ink stroke, 2–3 rows at y≈1600–1700, CTA above y 1500.
 - Report honestly: what was rendered, what was checked by eye, what was not.
+
+## Blender 3-D pipeline (`blender/`, for high-end anime shorts)
+Use this instead of the 2-D engine when the film needs real 3-D characters, locations and camera moves. Full catalog and Windows setup: `blender/README.md`.
+- **Setup:** Blender 5.2 + the "VRM format" extension, then `bash blender/fetch_models.sh` (models are downloaded, never committed). Run scripts as `blender -b -P script.py` **without** `--factory-startup` (it disables the VRM extension). A GPU PC is strongly preferred: on CPU a 1080×1920 frame takes minutes.
+- **One entry point:** `from ak3 import core as C, library as L, cast` → `C.reset(1080, 1920, 16)`, `L.location('city.neon_street')` (26 sets, return anchors, cameras and lights), `cast.spawn('kaito', pose='slash')` (14 original cast, 6 fight poses), `L.prop('katana')` (43 props), `L.catalog()`.
+- **Other modules:** `ak3/fx.py` (28 breath/impact effects), `ak3/cams.py` + `ak3/anim.py` (shots, camera moves, fight combos on twos), `ak3/look.py` (light rigs, grades), `ak3/faces.py` (eyes, skin, hair, expressions).
+- **Libraries:** `blender/models.json` (77 licensed models, credit lines), `blender/presets/stories.json` (30 original story templates), `audio/catalog.json` + `audio/fetch_audio.sh` (CC0/CC-BY SFX and music, writes CREDITS.txt), `references/style-bible.md`.
+- **Order:** story template → storyboard/contact sheet sent to the user → render → QA (1080×1920, 24 fps, H.264, yuv420p) → voice, SFX and music. Captions stay inside x 120–780, y 288–1248.
