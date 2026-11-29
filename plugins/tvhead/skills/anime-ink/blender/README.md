@@ -10,7 +10,8 @@
   sweat, tears, scars/tattoos, hard cel shadow + ellipsoid face normals), hair recolour with gradient tips, extra hair
   pieces on the head bone (`piece('spiky'|'ponytail'|'side')`), expressions = shape keys + texture swaps
   (`expr('calm'|'rage'|'shock'|'crying'|'smirk'|'determined'|'focus')`). Presets: `IRIS`, `LOOKS`, `EXPR`.
-  Contact sheet: `blender -b -P examples/test_faces.py -- <cast> <look> <outdir> [size]`.
+  Close-ups: `AK3_HEAD_ONLY=1 blender -b -P examples/test_faces.py -- <cast> <look> <outdir> [size] [1] [expr,..] [samples]`
+  (`AK3_HEAD_ONLY` skips haori/visor for speed).
 - `tex/` — numpy texture painters used by faces.py (`paint` SDF canvas, `eyes`, `skin`; `skin.MARKS`).
 - `facetex.py` — painted anime face decals for procedural heads.
 - `fetch_models.sh` — downloads the CC0 models into `vrm/` (not in git).
