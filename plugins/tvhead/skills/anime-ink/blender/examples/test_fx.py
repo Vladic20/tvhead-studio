@@ -99,17 +99,19 @@ elif preset in ('speed_radial', 'speed_parallel'):
     still[preset] = 10
 elif preset in ('aura', 'afterimage', 'sword_trail'):
     C.world('#0a0c22', 1.)
-    h = actor()
     C.point((.9, -.6, 2.), '#6ab0ff', 220, .2).data.use_shadow = False   # point shadows on a VRM are very slow on CPU
-    if preset == 'aura':
-        h.pose(hip_drop=.12, spine=(8, 0, 0), chest=(0, -15, 0), hand_R=(-.06, -.38, 1.12), hand_L=(.06, -.32, 1.02),
-               elbow_R=(-.6, .3, 1.0), elbow_L=(.6, .3, .9), foot_L=(.18, -.35, .12), foot_R=(-.18, .38, .12),
-               knee_L=(.2, -1, .5), knee_R=(-.2, -1, .5), grip=(1, 1), frame=1)
-        F.aura(h.meshes, 1, 60, '#ff5a1a', '#ffe07a', .045)
+    if preset == 'aura':   # procedural Char: an aura over a full VRM takes >15 min/frame on a CPU-only box
+        from ak3 import char as Ch
+        h = Ch.Char('hero', 'hunter', expr='angry', hand_pose=('fist', 'fist'))
+        h.pose(hip_drop=.12, spine=(8, 0, 0), chest=(0, -15, 0), hand_R=(-.3, -.3, 1.05), hand_L=(.3, -.3, 1.05),
+               elbow_R=(-.6, .3, 1.0), elbow_L=(.6, .3, 1.0))
+        F.aura(h.parts, 1, 60, '#ff5a1a', '#ffe07a', .05, strength=1.4)
         F.embers((0, 0, 1), (1.4, 1, 2), 1, 60, 50, '#ffa04a')
-        C.set_cam(cam, (-.6, -3.6, 1.3), (0, 0, 1.1), 34)
+        C.set_cam(cam, (-.6, -3.6, 1.3), (0, 0, 1.0), 34)
         still[preset] = 24
-    elif preset == 'afterimage':
+    else:
+        h = actor()
+    if preset == 'afterimage':
         for f, x in ((1, -1.6), (16, 1.4)):
             h.pose(loc=(x, 0, 0), yaw=-90, hip_drop=.18, spine=(15, 0, 0), chest=(0, -20, 0), hand_R=(-.06, -.5, 1.0),
                    hand_L=(.06, -.42, .95), foot_L=(.2, -.45, .12), foot_R=(-.2, .5, .2), knee_L=(.2, -1, .5), knee_R=(-.2, -1, .5),
@@ -118,7 +120,7 @@ elif preset in ('aura', 'afterimage', 'sword_trail'):
         F.speed_lines(cam, 1, 30, 'parallel', '#ffffff', angle=0., thresh=.7, density=30)
         C.set_cam(cam, (0, -4.6, 1.1), (0, 0, 1.), 32)
         still[preset] = 15
-    else:
+    elif preset == 'sword_trail':
         poses = [(1, (-.25, -.25, 1.65), (-.3, -.2, 1.5)), (6, (-.1, -.55, 1.5), (-.1, -.45, 1.35)),
                  (10, (.25, -.5, 1.0), (.2, -.4, .95)), (14, (.35, -.25, .8), (.3, -.2, .8))]
         for f, hr, hl in poses:
@@ -126,7 +128,7 @@ elif preset in ('aura', 'afterimage', 'sword_trail'):
                    elbow_L=(.6, .3, .9), foot_L=(.18, -.35, .12), foot_R=(-.18, .38, .12), knee_L=(.2, -1, .5),
                    knee_R=(-.2, -1, .5), grip=(1, 1), frame=f)
         rails = F.sword_rails(h.sword_root, 1, 14, .15, 1.0)
-        F.fire_trail(rails=rails, start=1, end=22, sync=None) if False else F.fire_trail(rails=rails, start=1, end=22, grow=.6, lag=.35)
+        F.fire_trail(rails=rails, start=1, end=22, grow=.6, lag=.35)
         C.set_cam(cam, (-.6, -3.6, 1.3), (0, 0, 1.15), 34)
         still[preset] = 12
 else:

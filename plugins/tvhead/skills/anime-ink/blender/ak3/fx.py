@@ -967,14 +967,14 @@ def speed_lines(cam=None, start=1, end=24, mode='radial', col='#ffffff', bg=None
     o.location = (0, 0, -dist); show(o, start, end)
     return [o]
 
-def aura(objs, start=1, end=48, col='#ff6a2a', col2='#fff0a0', thick=.035, flame=.6, strength=3., cam=None):
-    """glowing flame aura around (armature-deformed) meshes: an extra inverted-hull shell (like C.outline, so it
-    follows the rig for free) that only shows at the silhouette, with upward-licking noise flames.
-    Works on Actor.meshes (vrm) and Char parts (char)."""
+def aura(objs, start=1, end=48, col='#ff6a2a', col2='#fff0a0', thick=.06, flame=.6, strength=3., cam=None, wobble=.5):
+    """glowing flame aura around (armature-deformed) meshes: a linked duplicate of each mesh (shares mesh data, keeps
+    the armature modifier / bone parent, so it follows the rig for free), inflated by `thick` and shown only from
+    its back faces (inverted hull), with upward-licking noise flames. Works on Actor.meshes (vrm) and Char.parts (char). Returns the shells."""
     meshes = []
     for o in objs:
         meshes += [o] if o.type == 'MESH' else [c for c in o.children_recursive if c.type == 'MESH']
-    s = Sh('aura', blend=False)   # dithered: blended hulls over a whole VRM are very slow in EEVEE
+    s = Sh('aura')
     t = s.time(start, end, 1.6)
     tc = s.node('ShaderNodeTexCoord').outputs['Object']
     scroll = s.node('ShaderNodeVectorMath', tc, s.vec(0., 0., s.mul(t, -1.)), operation='ADD').outputs[0]
@@ -983,15 +983,28 @@ def aura(objs, start=1, end=48, col='#ff6a2a', col2='#fff0a0', thick=.035, flame
     fl = s.smooth(nz, .5 - flame * .2, .62)
     fadev = s.keyed([(start, 0.), (start + 4, 1.), (end - 4, 1.), (end, 0.)])
     col_ = s.ramp(nz, [(.3, col), (.62, col2)], 'LINEAR')
-    m = s.finish(col_, s.mul(fl, fadev), strength, 'add'); m.use_backface_culling = True
+    back = s.node('ShaderNodeNewGeometry').outputs['Backfacing']   # inverted hull: only the far side shows
+    m = s.finish(col_, s.mul(s.mul(fl, fadev), back), strength, 'add')
+    shells = []
     for o in meshes:
-        md = o.modifiers.new('aura', 'SOLIDIFY'); md.thickness = -thick; md.use_flip_normals = True
-        md.offset = 1.; md.use_rim = False; md.material_offset = len(o.data.materials)
-        o.data.materials.append(m)
-        ink = [k for k, x in enumerate(o.modifiers) if x.type == 'SOLIDIFY' and x != md]
-        if ink: o.modifiers.move(len(o.modifiers) - 1, ink[0])
-        key(md, 'show_render', ([(start - 1, False)] if start > 1 else []) + [(start, True), (end + 1, False)], 'CONSTANT')
-    return meshes
+        sh = o.copy(); sh.name = o.name + '_aura'
+        if sh.animation_data and sh.animation_data.action:
+            sh.animation_data.action = sh.animation_data.action.copy()   # own keys for hide_render
+        for c in o.users_collection: c.objects.link(sh)
+        for md in [x for x in sh.modifiers if x.type == 'SOLIDIFY']: sh.modifiers.remove(md)
+        md = sh.modifiers.new('aura', 'DISPLACE'); md.strength = thick; md.mid_level = 0.   # inflate along normals
+        if wobble:   # lumpy, boiling silhouette instead of a clean offset
+            tx = bpy.data.textures.new(sh.name, 'CLOUDS'); tx.noise_scale = .12
+            dp = sh.modifiers.new('aura_wobble', 'DISPLACE'); dp.texture = tx; dp.texture_coords = 'GLOBAL'
+            dp.strength = thick * wobble * 2; dp.mid_level = .3
+        for ms in sh.material_slots:
+            ms.link = 'OBJECT'; ms.material = m
+        sh.visible_shadow = False
+        try: sh.visible_diffuse = sh.visible_glossy = False
+        except Exception: pass
+        key(sh, 'hide_render', ([(start - 1, True)] if start > 1 else []) + [(start, False), (end + 1, True)], 'CONSTANT')
+        shells.append(sh)
+    return shells
 
 def afterimage(objs, start=1, end=24, step=2, life=6, col='#6ad0ff', alpha=.55, rim='#ffffff'):
     """after-image ghost trail: snapshots of the (animated) meshes every `step` frames, each lingering `life`
