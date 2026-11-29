@@ -22,7 +22,8 @@ def anchor(Sx, k, d=((0, 0, 0), 0)):
 def put(name, Sx, k, yaw=None, pose='stance', expr=None, s=1., off=(0, 0, 0), weapon=None, look=None):
     p, y = anchor(Sx, k)
     p = tuple(p[i] + off[i] for i in range(3))
-    if look is not None: yaw = math.degrees(math.atan2(look[0] - p[0], -(look[1] - p[1])))
+    # measured on renders: spawned models face +Y at yaw 0, so aim with +180 off the -Y convention
+    if look is not None: yaw = math.degrees(math.atan2(look[0] - p[0], -(look[1] - p[1]))) + 180
     o = cast.spawn(name, loc=p, yaw=y if yaw is None else yaw, pose=pose, expr=expr,
                    weapon=(name not in ('lumi',)) if weapon is None else weapon)
     if s != 1 and isinstance(o, cast.Creature): o.root.scale = (s,) * 3
@@ -106,7 +107,7 @@ def s15():  # Oblivion rises in the alley
     axcam(mp + Vector((0, 0, 3.2)), back=7.5, up=-2.6, x=.6, lens=18, roll=3)
     FX.tendrils(origin=tuple(mp + Vector((0, 0, 1.))), end=36); LK.apply(bpy.context.scene, 'blood', target=tuple(mp + Vector((0, 0, 3)))); return 20
 def s16():  # demon screen-face push-in
-    Sx, k, m, h, mp = _alley(); axcam(mp + Vector((0, 0, 4.4)), back=-6.5, up=-1.2, x=.3, lens=35, roll=4); return 1
+    Sx, k, m, h, mp = _alley(); axcam(mp + Vector((0, 0, 4.4)), back=5.5, up=-1.2, x=.3, lens=35, roll=4); return 1
 def s17():  # Kaito: "I will remember"
     Sx, k, m, h, mp = _alley(husk=False); hd = K.focus(k, 'head')
     axcam(hd, back=-1.1, up=.05, x=-.25, lens=50, fstop=2)
@@ -138,7 +139,7 @@ def s23():  # clip returns, Lumi cheers
     cam(K.medium(l, side=-1)); FX.petal_storm(center=tuple(K.focus(l, 'chest')), radius=1.2, end=48); return 24
 def s24():  # OTS behind Lumi to the screen
     Sx = L.location('domain.streamer_room'); l = put('lumi', Sx, 'stand', expr='smile')
-    c = Sx['cams'].get('side') or Sx['cams']['wide']; setcam(Sx, 'side' if 'side' in Sx['cams'] else 'wide'); return 1
+    cam(K.full(l, side=-1, dist=3.6)); return 1
 def s25():  # Kaito walks away in the rain
     Sx = L.location('city.neon_street', seed=2); k = put('kaito', Sx, 'hero', expr='calm', yaw=180)
     cam(K.high_angle(k, dist=4, up=3)); FX.rain(center=tuple(Vector(anchor(Sx, 'hero')[0]) + Vector((0, 2, 0))), end=24); return 12
