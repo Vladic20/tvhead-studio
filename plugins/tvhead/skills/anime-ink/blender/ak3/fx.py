@@ -387,7 +387,7 @@ def thunder_trail(path=None, start=1, end=24, width=.35, rails=None, up=(0, -1, 
     s = Sh('thunder_glow'); u, v = s.uv()
     core = s.smooth(s.sub(1., s.math('ABSOLUTE', s.sub(s.mul(v, 2.), 1.))), 0., .9)
     col = s.ramp(core, [(0., pal[2]), (.55, pal[1]), (.9, pal[0])], 'LINEAR')
-    m = s.finish(col, s.mul(s.reveal(u, start, end, grow, lag), core), 3., 'add')
+    m = s.finish(col, s.mul(s.reveal(u, start, end, grow, lag), s.mul(core, core)), 1.3, 'add')
     objs.append(ribbon('thunder_glow', tr, m, rows=2))
     for b in range(bolts):
         P = [p + s_ * h * (b - 1) * .6 for p, s_, h in zip(tr['P'], tr['S'], tr['HW'])]
@@ -974,7 +974,7 @@ def aura(objs, start=1, end=48, col='#ff6a2a', col2='#fff0a0', thick=.035, flame
     meshes = []
     for o in objs:
         meshes += [o] if o.type == 'MESH' else [c for c in o.children_recursive if c.type == 'MESH']
-    s = Sh('aura')
+    s = Sh('aura', blend=False)   # dithered: blended hulls over a whole VRM are very slow in EEVEE
     t = s.time(start, end, 1.6)
     tc = s.node('ShaderNodeTexCoord').outputs['Object']
     scroll = s.node('ShaderNodeVectorMath', tc, s.vec(0., 0., s.mul(t, -1.)), operation='ADD').outputs[0]

@@ -36,7 +36,7 @@ sc, cam = stage()
 if preset in F.TRAILS:
     kw = dict(water=dict(width=.6), fire=dict(width=.62), thunder=dict(width=.5), wind=dict(width=.7),
               flower=dict(width=.6), ice=dict(width=.55), void=dict(width=.62))[preset]
-    if preset == 'thunder': C.world('#0a0a20', 1.)
+    if preset == 'thunder': C.world('#0a0a20', 1.); F.glow(.95, .35, 5)   # white-hot bolts: softer bloom
     F.trail(preset, swing(), S0, S1, **kw)
     still[preset] = 30
 elif preset == 'lightning':
@@ -104,10 +104,10 @@ elif preset in ('aura', 'afterimage', 'sword_trail'):
     if preset == 'aura':
         h.pose(hip_drop=.12, spine=(8, 0, 0), chest=(0, -15, 0), hand_R=(-.06, -.38, 1.12), hand_L=(.06, -.32, 1.02),
                elbow_R=(-.6, .3, 1.0), elbow_L=(.6, .3, .9), foot_L=(.18, -.35, .12), foot_R=(-.18, .38, .12),
-               knee_L=(.2, -1, .5), knee_R=(-.2, -1, .5), grip=(1, 1))
+               knee_L=(.2, -1, .5), knee_R=(-.2, -1, .5), grip=(1, 1), frame=1)
         F.aura(h.meshes, 1, 60, '#ff5a1a', '#ffe07a', .045)
         F.embers((0, 0, 1), (1.4, 1, 2), 1, 60, 50, '#ffa04a')
-        C.set_cam(cam, (-.9, -3.4, 1.1), (0, 0, .95), 40)
+        C.set_cam(cam, (-.6, -3.6, 1.3), (0, 0, 1.1), 34)
         still[preset] = 24
     elif preset == 'afterimage':
         for f, x in ((1, -1.6), (16, 1.4)):
