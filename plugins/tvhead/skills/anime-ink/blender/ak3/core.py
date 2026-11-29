@@ -6,8 +6,15 @@ def hexc(h, a=1.):
     h = h.lstrip('#'); c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
     return tuple(x ** 2.2 for x in c) + (a,)
 
+def alive(idb):
+    """False if a cached datablock was freed (e.g. by reset())"""
+    try: idb.name; return True
+    except (ReferenceError, AttributeError): return False
+
 def reset(W=1080, H=1920, samples=16, fps=24):
+    global INK
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    _MATS.clear(); INK = None
     sc = bpy.context.scene
     sc.render.engine = 'BLENDER_EEVEE'
     try: sc.eevee.taa_render_samples = samples
@@ -38,11 +45,13 @@ def world(col, strength=1.):
 _MATS = {}
 
 def toon(name, base, shade=None, shade_amt=.55, rim='#ffffff', rim_amt=0., spec=0., soft=.06, tex=None,
-         split=.5, emit_light=.12, ink=False, alpha=False, tint=None):
+         split=.5, emit_light=.12, ink=False, alpha=False, tint=None, recolor=None):
     """Cel material: Diffuse -> ShaderToRGB -> hard 2-tone ramp (+ narrow soft edge), coloured light tint,
-    fresnel rim, optional hard specular, optional image texture multiplied on base."""
-    key = (name, base, shade, shade_amt, rim, rim_amt, spec, tex if isinstance(tex, (str, type(None))) else tex.name, split, alpha, tint)
-    if key in _MATS: return _MATS[key]
+    fresnel rim, optional hard specular, optional image texture multiplied on base.
+    alpha: False | True (soft, dithered) | 'clip' (binary cut-out at 0.5, no transparent shadow: cheaper).
+    tint multiplies the texture; recolor replaces its hue: recolor * texture luminance / mean luminance."""
+    key = (name, base, shade, shade_amt, rim, rim_amt, spec, tex if isinstance(tex, (str, type(None))) else tex.name, split, alpha, tint, recolor)
+    if key in _MATS and alive(_MATS[key]): return _MATS[key]
     m = bpy.data.materials.new(name)
     try: m.use_nodes = True
     except Exception: pass
@@ -59,7 +68,7 @@ def toon(name, base, shade=None, shade_amt=.55, rim='#ffffff', rim_amt=0., spec=
     L.new(bw.outputs[0], ramp.inputs[0])
     if tex:
         img = bpy.data.images.load(tex, check_existing=True) if isinstance(tex, str) else tex
-        ti = N.new('ShaderNodeTexImage'); ti.image = img; ti.interpolation = 'Cubic'
+        ti = N.new('ShaderNodeTexImage'); ti.image = img; ti.interpolation = 'Linear'  # 'Cubic' made VRM close-ups >40x slower on CPU
         uv = N.new('ShaderNodeTexCoord'); L.new(uv.outputs['UV'], ti.inputs[0])
         basec = ti.outputs[0]; alpha_out = ti.outputs[1]
         # texture painted over base where alpha
@@ -69,6 +78,12 @@ def toon(name, base, shade=None, shade_amt=.55, rim='#ffffff', rim_amt=0., spec=
         if alpha:
             for lk in list(mixb.inputs[0].links): nt.links.remove(lk)
             mixb.inputs[0].default_value = 1.
+        if recolor:
+            bwt = N.new('ShaderNodeRGBToBW'); L.new(ti.outputs[0], bwt.inputs[0])
+            g = N.new('ShaderNodeMath'); g.operation = 'MULTIPLY'; g.inputs[1].default_value = _lum_gain(img)
+            L.new(bwt.outputs[0], g.inputs[0])
+            rm = N.new('ShaderNodeMix'); rm.data_type = 'RGBA'; rm.blend_type = 'MULTIPLY'; rm.inputs[0].default_value = 1.
+            rm.inputs[6].default_value = hexc(recolor); L.new(g.outputs[0], rm.inputs[7]); basec = rm.outputs[2]
         if tint:
             tm = N.new('ShaderNodeMix'); tm.data_type = 'RGBA'; tm.blend_type = 'MULTIPLY'; tm.inputs[0].default_value = 1.
             L.new(basec, tm.inputs[6]); tm.inputs[7].default_value = hexc(tint); basec = tm.outputs[2]
@@ -107,6 +122,10 @@ def toon(name, base, shade=None, shade_amt=.55, rim='#ffffff', rim_amt=0., spec=
     em = N.new('ShaderNodeEmission'); L.new(cur, em.inputs[0])
     if tex and alpha:
         tr = N.new('ShaderNodeBsdfTransparent'); ms = N.new('ShaderNodeMixShader')
+        if alpha == 'clip':
+            gt = N.new('ShaderNodeMath'); gt.operation = 'GREATER_THAN'; gt.inputs[1].default_value = .5
+            L.new(alpha_out, gt.inputs[0]); alpha_out = gt.outputs[0]
+            m.use_transparent_shadow = False
         L.new(alpha_out, ms.inputs[0]); L.new(tr.outputs[0], ms.inputs[1]); L.new(em.outputs[0], ms.inputs[2])
         L.new(ms.outputs[0], out.inputs[0])
         try: m.surface_render_method = 'DITHERED'
@@ -115,6 +134,17 @@ def toon(name, base, shade=None, shade_amt=.55, rim='#ffffff', rim_amt=0., spec=
         L.new(em.outputs[0], out.inputs[0])
     _MATS[key] = m
     return m
+
+_GAIN = {}
+def _lum_gain(img):
+    """1 / mean linear luminance of the opaque texels (so recolor keeps the texture's strand shading)"""
+    if img.name not in _GAIN:
+        import numpy as np
+        px = np.empty(len(img.pixels), np.float32); img.pixels.foreach_get(px); px = px.reshape(-1, 4)
+        px = px[px[:, 3] > .5][::7]
+        lum = (px[:, :3] ** 2.2 @ np.array([.2126, .7152, .0722])).mean() if len(px) else .5
+        _GAIN[img.name] = float(np.clip(1 / max(lum, 1e-3), .8, 8.))
+    return _GAIN[img.name]
 
 def emissive(name, col, strength=4.):
     m = bpy.data.materials.new(name)
@@ -156,7 +186,7 @@ def pbr(name, col, rough=.5, metal=0., emit=None, emit_s=0.):
 INK = None
 def ink_mat(col='#0a0710'):
     global INK
-    if INK is None:
+    if INK is None or not alive(INK):
         INK = emissive('INK', hexc(col), 1.)
         INK.use_backface_culling = True
         try: INK.use_backface_culling_shadow = True
@@ -209,8 +239,9 @@ def sun(direction=(-.5, .4, -.8), col='#ffffff', energy=4., angle=2.):
     o.rotation_euler = Vector(direction).to_track_quat('-Z', 'Y').to_euler()
     return o
 
-def point(loc, col='#ffffff', energy=200., radius=.1, kind='POINT', size=1., spot=None):
-    d = bpy.data.lights.new('l', kind); d.energy = energy; d.color = hexc(col)[:3]
+def point(loc, col='#ffffff', energy=200., radius=.1, kind='POINT', size=1., spot=None, shadow=True):
+    """shadow=False for fill/rim/glow lights: each shadowed point light costs ~6x render time on CPU."""
+    d = bpy.data.lights.new('l', kind); d.energy = energy; d.color = hexc(col)[:3]; d.use_shadow = shadow
     if kind == 'AREA': d.size = size
     else: d.shadow_soft_size = radius
     if kind == 'SPOT' and spot: d.spot_size = math.radians(spot)
@@ -235,7 +266,44 @@ def set_cam(c, loc, target, lens=None, roll=0., dof=None):
     if lens: c.data.lens = lens
     if dof: c.data.dof.focus_distance = dof
 
-def render(path):
+def speed(samples=None, local_shadows=False, gi=False):
+    """Preview profile: fewer TAA samples, no shadows from point/spot/area lights, no raytracing / fast GI.
+    Measured on CPU (llvmpipe) at 540x960 with one VRM actor: shadowed point light 65 s -> 9 s."""
+    sc = bpy.context.scene
+    if samples: sc.eevee.taa_render_samples = samples
+    if not local_shadows:
+        for l in bpy.data.lights:
+            if l.type != 'SUN': l.use_shadow = False
+    for a, v in (('use_raytracing', gi), ('use_fast_gi', gi), ('use_gtao', gi)):
+        try: setattr(sc.eevee, a, v)
+        except Exception: pass
+
+def bake_pose():
+    """Swap armature/shape-key deformed meshes for static evaluated copies; returns an undo function.
+    EEVEE treats deformed meshes as dynamic and re-evaluates them every TAA sample (and the inverted-hull
+    SOLIDIFY on top of them): a posed VRM actor at 8 samples went 303 s -> 83 s with this."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    made, hid = [], []
+    for o in list(bpy.context.scene.objects):
+        if o.type != 'MESH' or o.hide_render or not o.visible_get(): continue
+        if not (o.data.shape_keys or any(m.type == 'ARMATURE' and m.show_render for m in o.modifiers)): continue
+        me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), preserve_all_data_layers=False, depsgraph=dg)
+        f = bpy.data.objects.new(o.name + '_still', me); link(f); f.matrix_world = o.matrix_world.copy()
+        for a, b in zip(o.material_slots, f.material_slots):
+            if a.link == 'OBJECT': b.link = 'OBJECT'; b.material = a.material
+        f.visible_shadow = o.visible_shadow
+        o.hide_render = True; hid.append(o); made.append(f)
+    def undo():
+        for f in made:
+            me = f.data; bpy.data.objects.remove(f); bpy.data.meshes.remove(me)
+        for o in hid: o.hide_render = False
+    return undo
+
+def render(path, bake=True):
+    """bake=True: render a still with deformed meshes frozen (see bake_pose); scene is restored afterwards."""
     sc = bpy.context.scene
     sc.render.filepath = os.path.abspath(path)
-    bpy.ops.render.render(write_still=True)
+    undo = bake_pose() if bake else None
+    try: bpy.ops.render.render(write_still=True)
+    finally:
+        if undo: undo()

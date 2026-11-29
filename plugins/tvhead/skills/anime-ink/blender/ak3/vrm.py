@@ -1,16 +1,18 @@
 """CC0 VRoid (VRM) characters re-styled as original cast: cel re-shade, ink outline, recolour,
 procedural haori/sleeves, sword, IK posing, facial shape keys."""
 import bpy, addon_utils, os, math
-from mathutils import Vector, Euler
+import numpy as np
+from mathutils import Vector, Euler, Matrix
+from mathutils.bvhtree import BVHTree
 from . import core as C
 os.environ["BLENDER_VRM_AUTOMATIC_LICENSE_CONFIRMATION"] = "true"
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'vrm')
 _on = False
 
 def _enable():
-    global _on
-    if not _on:
-        addon_utils.enable('bl_ext.user_default.vrm', default_set=True); _on = True
+    # re-check every time: core.reset() (read_factory_settings) unloads add-ons
+    if 'bl_ext.user_default.vrm' not in bpy.context.preferences.addons or not hasattr(bpy.ops.import_scene, 'vrm'):
+        addon_utils.enable('bl_ext.user_default.vrm', default_set=True)
 
 # cast -> base model + recolours (multiply tints per material keyword)
 CAST = {
@@ -24,10 +26,39 @@ CAST = {
 def _humanoid(arm):
     return {b.name: b for b in arm.pose.bones}
 
+def _rgb(h):
+    h = h.lstrip('#'); return [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+
+PATTERNS = ('plain', 'stripes', 'waves', 'dots', 'diamond', 'flame', 'chevron', 'circuit', 'stars')
+
+def pattern(kind, c1, c2, n=256, rep=8):
+    """procedural tileable cloth print (packed image). kinds: PATTERNS. v=0 is the collar, v=1 the hem."""
+    name = f'pat_{kind}_{c1}_{c2}_{rep}'
+    if name in bpy.data.images: return bpy.data.images[name]
+    y, x = np.mgrid[0:n, 0:n] / n
+    u, v = (x * rep) % 1, (y * rep) % 1
+    if kind == 'stripes': m = u < .3
+    elif kind == 'waves': m = ((y * rep + .18 * np.sin(x * 2 * np.pi * rep * .5)) % 1) < .28
+    elif kind == 'dots': m = (u - .5) ** 2 + (v - .5) ** 2 < .06
+    elif kind == 'diamond': m = np.abs(u - .5) + np.abs(v - .5) < .32
+    elif kind == 'flame': m = y > .72 - .2 * np.abs(np.sin(x * np.pi * rep * .75)) ** 1.5 - .06 * np.sin(x * 37)
+    elif kind == 'chevron': m = ((v + np.abs(u - .5) * .8) % 1) < .3
+    elif kind == 'circuit':
+        m = ((np.abs(u - .5) < .05) & (v < .7)) | ((np.abs(v - .7) < .05) & (u > .45)) | ((u - .82) ** 2 + (v - .7) ** 2 < .012)
+    elif kind == 'stars':
+        r = np.hypot(u - .5, v - .5); a = np.arctan2(v - .5, u - .5)
+        m = r < .12 + .1 * np.cos(5 * a) ** 8
+    else: m = np.zeros_like(x, bool)
+    col = np.where(m[..., None], _rgb(c2), _rgb(c1))
+    px = np.concatenate([col, np.ones((n, n, 1))], -1)[::-1].astype(np.float32)
+    img = bpy.data.images.new(name, n, n); img.pixels.foreach_set(px.ravel()); img.pack()
+    return img
+
 class Actor:
-    def __init__(self, name, kind='hunter', expr=None):
+    def __init__(self, name, kind='hunter', expr=None, preset=None):
+        """kind: key of CAST, or pass preset=dict(vrm=, tint=, eye=, haori=, scale=) (see ak3.cast)."""
         _enable()
-        P = CAST[kind]; self.kind = kind; self.name = name
+        P = preset or CAST[kind]; self.kind = kind; self.name = name; self.P = P
         before = set(bpy.data.objects)
         r = bpy.ops.import_scene.vrm(filepath=os.path.join(ROOT, P['vrm'] + '.vrm'))
         assert r == {'FINISHED'}, r
@@ -38,8 +69,6 @@ class Actor:
         self.face = next((o for o in self.meshes if o.data.shape_keys and any('Fcl_' in k.name for k in o.data.shape_keys.key_blocks)), None)
         self.pb = _humanoid(self.arm)
         self.H = (self.arm.data.bones['J_Bip_C_Head'].head_local).z
-        sc = P.get('scale', 1.)
-        self.arm.scale = (sc, sc, sc)
         self._retoon(P)
         for o in self.meshes:
             isface = o is self.face
@@ -50,8 +79,10 @@ class Actor:
                 if m.type == 'NODES': m.show_render = False
         self.targets = {}
         self._ik()
-        if P.get('haori'): self.haori(*P['haori'])
+        if P.get('haori'): self.haori(*P['haori']) if isinstance(P['haori'], tuple) else self.haori(**P['haori'])
         if expr: self.expr(expr)
+        self.scale = P.get('scale', 1.)
+        if self.scale != 1. and not P.get('defer_scale'): self.arm.scale = (self.scale,) * 3
 
     def _retoon(self, P):
         for o in self.meshes:
@@ -65,16 +96,21 @@ class Actor:
                         if n.type == 'TEX_IMAGE' and n.image and 'nml' not in n.image.name and 'Matcap' not in n.image.name and 'None' not in n.image.name:
                             img = n.image; break
                 if img is None: continue
-                nm = m.name
-                tint = next((v for k, v in P['tint'].items() if k in nm), None)
+                nm = m.name.replace(' (Instance)', '')
+                tint = next((v for k, v in P.get('tint', {}).items() if k in nm), None)
+                rec = next((v for k, v in P.get('recolor', {}).items() if k in nm), None)
+                if 'EyeIris' in nm and P.get('eye'): rec = P['eye']
                 is_face = 'FACE' in nm or 'EYE' in nm or 'Face' in nm
                 is_hair = 'HAIR' in nm
-                alpha = any(k in nm for k in ('Eyeline', 'Eyelash', 'Brow', 'EyeHighlight', 'EyeExtra', 'Mouth', 'HAIR', 'Iris', 'EyeWhite', 'Accessory'))
+                # soft alpha only on thin face decals; hair / eye-white / accessories are binary cut-outs
+                alpha = True if any(k in nm for k in ('Eyeline', 'Eyelash', 'Brow', 'EyeHighlight', 'EyeExtra', 'Mouth', 'Iris')) else \
+                    ('clip' if any(k in nm for k in ('HAIR', 'EyeWhite', 'Accessory')) else False)
                 shade = '#c87a90' if ('SKIN' in nm or 'Face' in nm) else ('#4a3a80' if is_hair else '#3a3070')
                 amt = .32 if ('SKIN' in nm) else (.5 if is_hair else .55)
                 if any(k in nm for k in ('EyeHighlight', 'EyeIris', 'EyeWhite', 'Eyeline', 'Eyelash', 'Brow', 'Mouth', 'EyeExtra')): amt = 0.
-                nmat = C.toon(f'{self.name}_{nm}', '#ffffff', shade, amt, '#bcd4ff', .35 if not is_face else 0.,
-                              spec=.25 if is_hair else 0., tex=img, split=.48, alpha=alpha, tint=tint, soft=.03)
+                # shared by every actor using the same model + tint (material cache key), not one per actor
+                nmat = C.toon(f'{P["vrm"]}_{nm}', '#ffffff', shade, amt, '#bcd4ff', .35 if not is_face else 0.,
+                              spec=.25 if is_hair else 0., tex=img, split=.48, alpha=alpha, tint=tint, soft=.03, recolor=rec)
                 o.data.materials[i] = nmat
 
     def _ik(self):
@@ -99,7 +135,12 @@ class Actor:
                'shout': {'BRW_Angry': 1, 'EYE_Angry': .6, 'MTH_A': 1, 'HA_Fung1': .6},
                'closed': {'EYE_Close': 1}, 'smile': {'ALL_Fun': .8}, 'wide': {'EYE_Surprised': 1, 'BRW_Surprised': 1, 'MTH_O': .4},
                'grin': {'BRW_Angry': .6, 'MTH_Joy': .8, 'EYE_Fun': .3, 'HA_Fung2': .6}, 'sad': {'ALL_Sorrow': .8},
-               'focus': {'BRW_Angry': .7, 'EYE_Angry': .35}}
+               'focus': {'BRW_Angry': .7, 'EYE_Angry': .35},
+               'pain': {'BRW_Sorrow': 1, 'EYE_Close': .55, 'MTH_E': .7, 'HA_Fung2': .4},
+               'smirk': {'BRW_Angry': .4, 'EYE_Fun': .4, 'MTH_Fun': .6},
+               'fierce': {'BRW_Angry': 1, 'EYE_Angry': 1, 'MTH_E': .6, 'HA_Fung1': .4},
+               'cold': {'EYE_Angry': .5, 'BRW_Angry': .3, 'MTH_Close': .6},
+               'cheer': {'ALL_Joy': .8, 'MTH_A': .4}}
         w = pre.get(e, e) if isinstance(e, str) else e
         if not self.face: return
         for kb in self.face.data.shape_keys.key_blocks[1:]:
@@ -166,17 +207,19 @@ class Actor:
         self.sword_root = root
         return root
 
-    def haori(self, col, col2):
-        """open knee-length coat + wide sleeves, manually weighted to VRM bones"""
+    def haori(self, col, col2='#1c1a24', pattern=None, length=1., sleeves=True, flare=1., rep=8):
+        """open coat + wide sleeves, manually weighted to VRM bones.
+        pattern: one of PATTERNS printed in col2 over col; length: 1 = knee, .55 = hip jacket, 1.3 = shin."""
         from . import char as Ch
         A = self.arm; B = A.data.bones
         g = lambda n: Vector(B[n].head_local)
-        mc = C.toon(self.name + '_haori', col, '#5a3060', .5, '#ffe0b0', .3)
+        img = globals()['pattern'](pattern, col, col2, rep=rep) if pattern and pattern != 'plain' else None
+        mc = C.toon('haori', col, '#5a3060', .5, '#ffe0b0', .3, tex=img)
         sh_z = g('J_Bip_L_UpperArm').z; hip_z = g('J_Bip_C_Hips').z; kn_z = g('J_Bip_L_LowerLeg').z
         V, F = [], []; rings = 10; seg = 32
         for i in range(rings):
-            t = i / (rings - 1); z = sh_z + .01 - t * (sh_z - kn_z + .04)
-            rx = .17 + .08 * t; ry = .13 + .07 * t
+            t = i / (rings - 1); z = sh_z + .01 - t * (sh_z - kn_z + .04) * length
+            rx = .17 + .08 * t * flare; ry = .13 + .07 * t * flare
             if t < .25: rx = .15 + .08 * t; ry = .115 + .06 * t
             for k in range(seg + 1):
                 a = -math.pi / 2 + .38 + (2 * math.pi - .76) * k / seg
@@ -185,6 +228,7 @@ class Actor:
             for k in range(seg):
                 a = i * (seg + 1) + k; F.append((a, a + 1, a + seg + 2, a + seg + 1))
         coat = C.new_mesh_obj(self.name + '_coat', V, F, mc)
+        _uv(coat, lambda vi: ((vi % (seg + 1)) / seg, 1 - (vi // (seg + 1)) / (rings - 1)))
         sol = coat.modifiers.new('th', 'SOLIDIFY'); sol.thickness = .008
         bpy.context.view_layer.objects.active = coat; bpy.ops.object.modifier_apply(modifier='th')
         C.smooth(coat, 1)
@@ -198,7 +242,7 @@ class Actor:
             return {'J_Bip_C_Hips': 1 - t, f'J_Bip_{side}_UpperLeg': t}
         Ch.weights(coat, A, cw); C.outline(coat, .005)
         # sleeves: wide tubes along upper/lower arm
-        for k in 'LR':
+        for k in ('LR' if sleeves else ''):
             sd = 1 if k == 'L' else -1
             a, e, w = g(f'J_Bip_{k}_UpperArm'), g(f'J_Bip_{k}_LowerArm'), g(f'J_Bip_{k}_Hand')
             Vs, Fs = [], []; n = 12; segs = 18
@@ -214,6 +258,7 @@ class Actor:
                     a0 = i * segs + j; a1 = i * segs + (j + 1) % segs
                     Fs.append((a0, a1, a1 + segs, a0 + segs))
             sl = C.new_mesh_obj(f'{self.name}_sleeve{k}', Vs, Fs, mc)
+            _uv(sl, lambda vi: ((vi % segs) / segs, 1 - (vi // segs) / (len(path) - 1)))
             sol = sl.modifiers.new('th', 'SOLIDIFY'); sol.thickness = .006
             bpy.context.view_layer.objects.active = sl; bpy.ops.object.modifier_apply(modifier='th')
             C.smooth(sl, 1)
@@ -225,3 +270,47 @@ class Actor:
                 t = (d + .04) / .08; return {f'J_Bip_{k}_UpperArm': 1 - t, f'J_Bip_{k}_LowerArm': t}
             Ch.weights(sl, A, sw); C.outline(sl, .004)
         self.coat = coat
+
+    # ---- helpers for outfit pieces (used by ak3.cast) ------------------------------------------------
+    def rest(self, bone, tail=False):
+        b = self.arm.data.bones[bone]; return Vector(b.tail_local if tail else b.head_local)
+
+    def attach(self, o, bone):
+        """rigidly parent o (built in rest-pose armature space, actor at origin) to a bone"""
+        from . import char as Ch
+        Ch.bone_parent(o, self.arm, bone)
+        self.objs.append(o); return o
+
+    def eyes(self):
+        """rest-pose iris centres (L, R) from the face mesh"""
+        f = self.face; mi = next(i for i, m in enumerate(f.data.materials) if m and 'EyeIris' in m.name)
+        pts = [f.matrix_world @ f.data.vertices[v].co for p in f.data.polygons if p.material_index == mi for v in p.vertices]
+        L = [p for p in pts if p.x > 0]; R = [p for p in pts if p.x <= 0]
+        return sum(L, Vector()) / len(L), sum(R, Vector()) / len(R)
+
+    def surface(self, parts=('face', 'hair')):
+        """BVH of rest-pose meshes: 'face', 'hair', 'body' (base mesh, before modifiers)"""
+        objs = []
+        for o in self.meshes:
+            n = o.name.lower()
+            if ('face' in parts and o is self.face) or ('hair' in parts and 'hair' in n) or ('body' in parts and 'body' in n):
+                objs.append(o)
+        Vv, Ff = [], []
+        for o in objs:
+            mw = o.matrix_world; off = len(Vv)
+            Vv += [mw @ v.co for v in o.data.vertices]
+            Ff += [[off + i for i in p.vertices] for p in o.data.polygons]
+        if 'hair' in parts and 'body' not in parts:   # base models keep the hair inside the Body mesh
+            for o in self.meshes:
+                if 'body' not in o.name.lower(): continue
+                hm = [i for i, m in enumerate(o.data.materials) if m and 'HAIR' in m.name.upper()]
+                if not hm: continue
+                mw = o.matrix_world; off = len(Vv)
+                Vv += [mw @ v.co for v in o.data.vertices]
+                Ff += [[off + i for i in p.vertices] for p in o.data.polygons if p.material_index in hm]
+        return BVHTree.FromPolygons(Vv, Ff)
+
+
+def _uv(o, fn):
+    me = o.data; uv = me.uv_layers.new(name='UVMap')
+    for lp in me.loops: uv.data[lp.index].uv = fn(lp.vertex_index)
