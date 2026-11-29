@@ -22,8 +22,7 @@ def anchor(Sx, k, d=((0, 0, 0), 0)):
 def put(name, Sx, k, yaw=None, pose='stance', expr=None, s=1., off=(0, 0, 0), weapon=None, look=None):
     p, y = anchor(Sx, k)
     p = tuple(p[i] + off[i] for i in range(3))
-    # measured on renders: spawned models face +Y at yaw 0, so aim with +180 off the -Y convention
-    if look is not None: yaw = math.degrees(math.atan2(look[0] - p[0], -(look[1] - p[1]))) + 180
+    if look is not None: yaw = math.degrees(math.atan2(look[0] - p[0], -(look[1] - p[1])))
     o = cast.spawn(name, loc=p, yaw=y if yaw is None else yaw, pose=pose, expr=expr,
                    weapon=(name not in ('lumi',)) if weapon is None else weapon)
     if s != 1 and isinstance(o, cast.Creature): o.root.scale = (s,) * 3

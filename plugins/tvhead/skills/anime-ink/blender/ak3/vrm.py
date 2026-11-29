@@ -72,6 +72,7 @@ class Actor:
         new = [o for o in bpy.data.objects if o not in before]
         self.objs = new
         self.arm = next(o for o in new if o.type == 'ARMATURE'); self.arm.name = name + '_arm'
+        self.arm.rotation_mode = 'XYZ'  # importer leaves QUATERNION, which silently ignores yaw via rotation_euler
         self.meshes = [o for o in new if o.type == 'MESH']
         self.face = next((o for o in self.meshes if o.data.shape_keys and any('Fcl_' in k.name for k in o.data.shape_keys.key_blocks)), None)
         self.pb = _humanoid(self.arm)
