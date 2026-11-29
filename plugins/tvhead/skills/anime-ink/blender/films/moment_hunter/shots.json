@@ -1,0 +1,223 @@
+{
+ "title": "Охотник за моментами: Забвение",
+ "w": 1080,
+ "h": 1920,
+ "fps": 24,
+ "duration": 40,
+ "cast": [
+  "kaito",
+  "lumi",
+  "oboro",
+  "glitch",
+  "husk"
+ ],
+ "sets": [
+  "domain.streamer_room",
+  "domain.screen_lair",
+  "city.neon_street",
+  "city.alley",
+  "city.rooftop"
+ ],
+ "shots": [
+  {
+   "n": 1,
+   "start": 0.0,
+   "end": 1.8,
+   "camera": "`eye_ecu` + `push_in`",
+   "action": "глаз Кайто, в зрачке рассыпается клип",
+   "fx": "look `neon`, блик"
+  },
+  {
+   "n": 2,
+   "start": 1.8,
+   "end": 3.0,
+   "camera": "`wide` + `pull_out`, крыша",
+   "action": "Кайто на краю крыши под дождём, хаори развевается",
+   "fx": "`rain`, look `moonlit`"
+  },
+  {
+   "n": 3,
+   "start": 3.0,
+   "end": 5.0,
+   "camera": "`medium`, студия",
+   "action": "Луми машет в камеру, на мониторе клип",
+   "fx": "look `monitor`"
+  },
+  {
+   "n": 4,
+   "start": 5.0,
+   "end": 7.0,
+   "camera": "`face_cu` + `crash_zoom`",
+   "action": "Луми в шоке, клип рассыпается",
+   "fx": "глитч, `sparks` голубые"
+  },
+  {
+   "n": 5,
+   "start": 7.0,
+   "end": 8.4,
+   "camera": "`hand_insert`",
+   "action": "рука Кайто на рукояти, щелчок гарды",
+   "fx": "look `rim_hero`"
+  },
+  {
+   "n": 6,
+   "start": 8.4,
+   "end": 10.0,
+   "camera": "`low_hero`",
+   "action": "Кайто выпрямляется, поза `stance`",
+   "fx": "ветер, `embers`"
+  },
+  {
+   "n": 7,
+   "start": 10.0,
+   "end": 11.4,
+   "camera": "`face_cu`, наставник",
+   "action": "Оборо с повязкой, губы шевелятся",
+   "fx": "look `candle`"
+  },
+  {
+   "n": 8,
+   "start": 11.4,
+   "end": 13.0,
+   "camera": "`tracking_dash`",
+   "action": "Кайто прыгает в экран монитора",
+   "fx": "`speed_lines`, `afterimage`"
+  },
+  {
+   "n": 9,
+   "start": 13.0,
+   "end": 14.2,
+   "camera": "`monster_wide`, логово мониторов",
+   "action": "3 паука-глитча выползают из экранов",
+   "fx": "look `horror`"
+  },
+  {
+   "n": 10,
+   "start": 14.2,
+   "end": 15.4,
+   "camera": "`dutch` + `handheld`",
+   "action": "рывок `dash` к первому пауку",
+   "fx": "`dust`, `speed_lines`"
+  },
+  {
+   "n": 11,
+   "start": 15.4,
+   "end": 16.4,
+   "camera": "`medium` → `impact_shake`",
+   "action": "`slash_h`, паук разрезан",
+   "fx": "`slash` + `fire_trail`, `impact`"
+  },
+  {
+   "n": 12,
+   "start": 16.4,
+   "end": 17.6,
+   "camera": "`ots`",
+   "action": "второй паук прыгает сверху, `block`",
+   "fx": "`sparks`, `flash_light`"
+  },
+  {
+   "n": 13,
+   "start": 17.6,
+   "end": 19.0,
+   "camera": "`orbit`",
+   "action": "`spin`, оба паука распадаются",
+   "fx": "`fire_trail`, `debris`"
+  },
+  {
+   "n": 14,
+   "start": 19.0,
+   "end": 20.0,
+   "camera": "`wide`, неоновая улица",
+   "action": "Кайто вылетает из экрана на мокрый асфальт, `landing`",
+   "fx": "`rain`, `shockwave`"
+  },
+  {
+   "n": 15,
+   "start": 20.0,
+   "end": 22.0,
+   "camera": "`monster_wide` + низкая камера",
+   "action": "Забвение (husk ×3) поднимается в переулке",
+   "fx": "look `blood`, `tendrils`"
+  },
+  {
+   "n": 16,
+   "start": 22.0,
+   "end": 24.0,
+   "camera": "`face_cu` демона + `push_in`",
+   "action": "экран-лицо показывает украденный клип",
+   "fx": "глитч, `void_trail`"
+  },
+  {
+   "n": 17,
+   "start": 24.0,
+   "end": 25.4,
+   "camera": "`face_cu` Кайто, лицо `angry`",
+   "action": "«Я вспомню»",
+   "fx": "`aura` оранжевая"
+  },
+  {
+   "n": 18,
+   "start": 25.4,
+   "end": 27.0,
+   "camera": "`low_hero` + `push_in`",
+   "action": "`draw`, поза перед ударом",
+   "fx": "`embers`, `wind_spiral`"
+  },
+  {
+   "n": 19,
+   "start": 27.0,
+   "end": 28.0,
+   "camera": "`tracking_dash`",
+   "action": "`dash` сквозь щупальца",
+   "fx": "`afterimage`, `speed_lines`"
+  },
+  {
+   "n": 20,
+   "start": 28.0,
+   "end": 30.5,
+   "camera": "`slowmo_orbit`",
+   "action": "`jump_strike` вертикальный, слоумо ¼",
+   "fx": "`fire_trail` широкий, грейд `hero`"
+  },
+  {
+   "n": 21,
+   "start": 30.5,
+   "end": 31.0,
+   "camera": "кадр удара, 2 кадра",
+   "action": "белая вспышка + силуэт",
+   "fx": "`impact`, `flash_light`"
+  },
+  {
+   "n": 22,
+   "start": 31.0,
+   "end": 33.0,
+   "camera": "`wide` + `impact_shake`",
+   "action": "демон раскалывается, из него летят светящиеся клипы",
+   "fx": "`cracks`, `shockwave`, `embers`"
+  },
+  {
+   "n": 23,
+   "start": 33.0,
+   "end": 35.0,
+   "camera": "`medium`, студия",
+   "action": "клип возвращается на монитор, Луми кричит от радости",
+   "fx": "look `monitor`, `petal_storm` из пикселей"
+  },
+  {
+   "n": 24,
+   "start": 35.0,
+   "end": 37.0,
+   "camera": "`ots` из-за Луми",
+   "action": "на экране чат взрывается сообщениями",
+   "fx": "UI-оверлей"
+  },
+  {
+   "n": 25,
+   "start": 37.0,
+   "end": 40.0,
+   "camera": "`high_angle` + `pull_out`",
+   "action": "Кайто уходит по мокрой улице, титр и призыв подписаться",
+   "fx": "`rain`, look `neon`"
+  }
+ ]
+}
