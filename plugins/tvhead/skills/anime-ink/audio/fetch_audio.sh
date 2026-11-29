@@ -1,0 +1,117 @@
+#!/usr/bin/env bash
+# Download the direct-download entries of catalog.json (CC0 / public domain / CC BY only).
+# Downloaded audio must NOT be committed: the default destination is outside the repo.
+#
+# Usage: ./fetch_audio.sh [-d DEST] [-t sfx|music] [-c CATEGORY[,CATEGORY]] [-l cc0|by|all]
+#                         [-s SOURCE] [-n LIMIT] [-j JOBS] [--no-packs] [--extract] [--dry-run]
+#   -d DEST      destination root (default: $TVHEAD_AUDIO_DIR or ~/tvhead-audio)
+#   -t TYPE      only sfx or music
+#   -c CATS      comma-separated categories (e.g. sword,whoosh,impact or lofi,trap_phonk)
+#   -l LIC       cc0 = CC0 + public domain only, by = CC BY only, all (default)
+#   -s SOURCE    only one source (opengameart, wikimedia-gravity-sound, wikimedia-commons,
+#                freemusicarchive, ccmixter, incompetech, free-stock-music, github-open-lofi)
+#   -n LIMIT     max number of entries
+#   -j JOBS      parallel downloads (default 2; Wikimedia answers 429 when hammered)
+#   --no-packs   skip .zip/.7z/.rar packs
+#   --extract    unpack downloaded packs next to the archive (needs unzip or 7z)
+#   --dry-run    print what would be downloaded
+# Writes DEST/CREDITS.txt with the attribution line of every downloaded entry; paste the
+# CC BY lines into the video description/credits.
+set -euo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CATALOG="$HERE/catalog.json"
+DEST="${TVHEAD_AUDIO_DIR:-$HOME/tvhead-audio}"
+TYPE=""; CATS=""; LIC="all"; SRC=""; LIMIT=0; JOBS=2; PACKS=1; EXTRACT=0; DRY=0
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -d) DEST="$2"; shift 2;;
+    -t) TYPE="$2"; shift 2;;
+    -c) CATS="$2"; shift 2;;
+    -l) LIC="$2"; shift 2;;
+    -s) SRC="$2"; shift 2;;
+    -n) LIMIT="$2"; shift 2;;
+    -j) JOBS="$2"; shift 2;;
+    --no-packs) PACKS=0; shift;;
+    --extract) EXTRACT=1; shift;;
+    --dry-run) DRY=1; shift;;
+    -h|--help) sed -n '2,20p' "$0"; exit 0;;
+    *) echo "unknown option: $1" >&2; exit 2;;
+  esac
+done
+
+PY="$(command -v python3 || command -v python || true)"
+[ -n "$PY" ] || { echo "python3 is required to read catalog.json" >&2; exit 1; }
+command -v curl >/dev/null || { echo "curl is required" >&2; exit 1; }
+
+LIST="$(mktemp)"; trap 'rm -f "$LIST"' EXIT
+"$PY" - "$CATALOG" "$TYPE" "$CATS" "$LIC" "$SRC" "$LIMIT" "$PACKS" > "$LIST" <<'PY'
+import json, re, sys, urllib.parse
+cat, typ, cats, lic, src, limit, packs = sys.argv[1:8]
+d = json.load(open(cat, encoding="utf-8"))
+cats = set(c for c in cats.split(",") if c)
+n = 0
+for e in d["sfx"] + d["music"]:
+    url = e.get("download_url")
+    if not url: continue
+    if typ and e["type"] != typ: continue
+    if cats and e["category"] not in cats: continue
+    if src and e["source"] != src: continue
+    free = e["licence"] in ("CC0-1.0", "Public Domain")
+    if lic == "cc0" and not free: continue
+    if lic == "by" and free: continue
+    if e.get("archive") and packs == "0": continue
+    base = urllib.parse.unquote(url.split("?")[0].rsplit("/", 1)[-1])
+    base = re.sub(r"[^A-Za-z0-9._()-]+", "_", base)[-120:]
+    rel = f'{e["type"]}/{e["category"]}/{e["id"]}__{base}'
+    print("\t".join([url, rel, "1" if e.get("archive") else "0", e["url"]]))
+    n += 1
+    if int(limit) and n >= int(limit): break
+PY
+
+COUNT="$(wc -l < "$LIST" | tr -d ' ')"
+echo "catalog: $CATALOG"
+echo "entries selected: $COUNT -> $DEST"
+if [ "$DRY" = 1 ]; then cut -f1,2 "$LIST"; exit 0; fi
+mkdir -p "$DEST"
+
+UA="Mozilla/5.0 (compatible; tvhead-studio-audio-fetch/1.0; +https://github.com/Vladic20/tvhead-studio)"
+export UA
+
+fetch_one() {
+  # ccMixter and free-stock-music refuse hotlinks without the track page as Referer.
+  local url="$1" rel="$2" arc="$3" page="$4" dest="$5" extract="$6" out
+  out="$dest/$rel"
+  mkdir -p "$(dirname "$out")"
+  if [ -s "$out" ]; then echo "skip  $rel"; else
+    if curl -fsSL --retry 6 --retry-delay 10 -m 600 -A "$UA" -e "$page" -o "$out.part" "$url" \
+       && ! head -c 512 "$out.part" | grep -qiE '<!doctype html|<html'; then
+      mv "$out.part" "$out"; echo "ok    $rel"
+    else rm -f "$out.part"; echo "FAIL  $rel  ($url)" >&2; return 0; fi
+  fi
+  if [ "$arc" = 1 ] && [ "$extract" = 1 ] && [ ! -d "${out}_files" ]; then
+    mkdir -p "${out}_files"
+    if command -v 7z >/dev/null; then 7z x -y -o"${out}_files" "$out" >/dev/null || true
+    elif command -v unzip >/dev/null; then unzip -oq "$out" -d "${out}_files" || true
+    else echo "no 7z/unzip: cannot extract $rel" >&2; fi
+  fi
+}
+export -f fetch_one
+
+while IFS=$'\t' read -r url rel arc page; do
+  printf '%s\0%s\0%s\0%s\0%s\0%s\0' "$url" "$rel" "$arc" "$page" "$DEST" "$EXTRACT"
+done < "$LIST" | xargs -0 -n 6 -P "$JOBS" bash -c 'fetch_one "$@"' _
+
+"$PY" - "$CATALOG" "$DEST" > "$DEST/CREDITS.txt" <<'PY'
+import glob, json, os, sys
+cat, dest = sys.argv[1:3]
+d = json.load(open(cat, encoding="utf-8"))
+have = {os.path.basename(p).split("__", 1)[0] for p in glob.glob(os.path.join(dest, "*", "*", "*__*"))}
+print("# Audio credits for every catalog entry present in this folder (regenerated by fetch_audio.sh).")
+print("# CC BY entries REQUIRE their line in the published video's credits/description.")
+for e in d["sfx"] + d["music"]:
+    if e["id"] in have:
+        print(f'{e["id"]}\t{e["licence"]}\t' + e["attribution"].replace("\n", " "))
+PY
+echo "credits: $DEST/CREDITS.txt"
