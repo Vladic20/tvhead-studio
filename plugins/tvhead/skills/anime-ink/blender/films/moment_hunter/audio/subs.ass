@@ -2,23 +2,65 @@
 ScriptType: v4.00+
 PlayResX: 1080
 PlayResY: 1920
-WrapStyle: 0
+WrapStyle: 2
+ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Default,Arial,62,&H00FFFFFF,&H00FFFFFF,&H00101010,&H90000000,1,0,0,0,100,100,0,0,1,5,2,2,120,300,690,204
-Style: Demon,Arial,62,&H003A3AFF,&H00FFFFFF,&H00000000,&H90000000,1,0,0,0,100,100,0,0,1,5,2,2,120,300,690,204
+Style: Main,Arial Black,78,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,1,0,0,0,100,100,1,0,1,7,3,2,90,90,720,204
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-Dialogue: 0,0:00:00.30,0:00:02.70,Default,,0,0,0,,{\fad(80,80)}Каждый забытый момент\Nкто-то съедает.
-Dialogue: 0,0:00:03.15,0:00:05.80,Default,,0,0,0,,{\fad(80,80)}Чат, смотрите! Это же лучший клип за...
-Dialogue: 0,0:00:05.80,0:00:08.10,Default,,0,0,0,,{\fad(80,80)}...стоп, где он?
-Dialogue: 0,0:00:08.20,0:00:10.75,Default,,0,0,0,,{\fad(80,80)}Забвение.\NОн снова голоден.
-Dialogue: 0,0:00:10.80,0:00:15.20,Default,,0,0,0,,{\fad(80,80)}Иди за ним сквозь экран.\NТолько не моргай.
-Dialogue: 0,0:00:20.30,0:00:23.00,Demon,,0,0,0,,{\fad(80,80)}Никто не вспомнит.\NНикто.
-Dialogue: 0,0:00:24.10,0:00:25.30,Default,,0,0,0,,{\fad(80,80)}Я вспомню.
-Dialogue: 0,0:00:25.30,0:00:27.90,Default,,0,0,0,,{\fad(80,80)}Дыхание пламени.\NПервая форма!
-Dialogue: 0,0:00:33.00,0:00:36.65,Default,,0,0,0,,{\fad(80,80)}Он... вернулся!\NЧат, вы видели?!
-Dialogue: 0,0:00:36.80,0:00:38.80,Default,,0,0,0,,{\fad(80,80)}Моменты живут,\Nпока их помнят.
-Dialogue: 0,0:00:38.80,0:00:41.00,Default,,0,0,0,,{\fad(80,80)}Подпишись,\Nчтобы не забыть.
+Dialogue: 0,0:00:00.30,0:00:00.80,Main,,0,0,0,,{\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}Каждый{\fscx100\fscy100} {\alpha&HFF&}забытый{\alpha&H00&} {\alpha&HFF&}момент{\alpha&H00&}
+Dialogue: 0,0:00:00.80,0:00:01.24,Main,,0,0,0,,{\c&H00FFFFFF&}Каждый {\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}забытый{\fscx100\fscy100} {\alpha&HFF&}момент{\alpha&H00&}
+Dialogue: 0,0:00:01.24,0:00:01.46,Main,,0,0,0,,{\c&H00FFFFFF&}Каждый {\c&H00FFFFFF&}забытый {\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}момент{\fscx100\fscy100}
+Dialogue: 0,0:00:01.48,0:00:01.94,Main,,0,0,0,,{\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}кто-то{\fscx100\fscy100} {\alpha&HFF&}съедает.{\alpha&H00&}
+Dialogue: 0,0:00:01.94,0:00:02.77,Main,,0,0,0,,{\c&H00FFFFFF&}кто-то {\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}съедает.{\fscx100\fscy100}
+Dialogue: 0,0:00:03.15,0:00:03.73,Main,,0,0,0,,{\c&H00D07AFF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}Чат,{\fscx100\fscy100}
+Dialogue: 0,0:00:03.75,0:00:04.69,Main,,0,0,0,,{\c&H00D07AFF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}смотрите!{\fscx100\fscy100}
+Dialogue: 0,0:00:04.71,0:00:04.97,Main,,0,0,0,,{\c&H00D07AFF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}Это{\fscx100\fscy100} {\alpha&HFF&}же{\alpha&H00&} {\alpha&HFF&}лучший{\alpha&H00&}
+Dialogue: 0,0:00:04.97,0:00:05.11,Main,,0,0,0,,{\c&H00FFFFFF&}Это {\c&H00D07AFF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}же{\fscx100\fscy100} {\alpha&HFF&}лучший{\alpha&H00&}
+Dialogue: 0,0:00:05.11,0:00:05.47,Main,,0,0,0,,{\c&H00FFFFFF&}Это {\c&H00FFFFFF&}же {\c&H00D07AFF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}лучший{\fscx100\fscy100}
+Dialogue: 0,0:00:05.49,0:00:05.83,Main,,0,0,0,,{\c&H00D07AFF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}клип{\fscx100\fscy100} {\alpha&HFF&}за{\alpha&H00&} {\alpha&HFF&}стоп.{\alpha&H00&}
+Dialogue: 0,0:00:05.83,0:00:06.01,Main,,0,0,0,,{\c&H00FFFFFF&}клип {\c&H00D07AFF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}за{\fscx100\fscy100} {\alpha&HFF&}стоп.{\alpha&H00&}
+Dialogue: 0,0:00:06.01,0:00:07.15,Main,,0,0,0,,{\c&H00FFFFFF&}клип {\c&H00FFFFFF&}за {\c&H00D07AFF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}стоп.{\fscx100\fscy100}
+Dialogue: 0,0:00:07.17,0:00:07.41,Main,,0,0,0,,{\c&H00D07AFF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}Где{\fscx100\fscy100} {\alpha&HFF&}он?{\alpha&H00&}
+Dialogue: 0,0:00:07.41,0:00:07.96,Main,,0,0,0,,{\c&H00FFFFFF&}Где {\c&H00D07AFF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}он?{\fscx100\fscy100}
+Dialogue: 0,0:00:08.20,0:00:09.38,Main,,0,0,0,,{\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}Забвение.{\fscx100\fscy100}
+Dialogue: 0,0:00:09.40,0:00:09.68,Main,,0,0,0,,{\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}Он{\fscx100\fscy100} {\alpha&HFF&}снова{\alpha&H00&} {\alpha&HFF&}голоден.{\alpha&H00&}
+Dialogue: 0,0:00:09.68,0:00:09.96,Main,,0,0,0,,{\c&H00FFFFFF&}Он {\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}снова{\fscx100\fscy100} {\alpha&HFF&}голоден.{\alpha&H00&}
+Dialogue: 0,0:00:09.96,0:00:10.99,Main,,0,0,0,,{\c&H00FFFFFF&}Он {\c&H00FFFFFF&}снова {\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}голоден.{\fscx100\fscy100}
+Dialogue: 0,0:00:10.95,0:00:11.46,Main,,0,0,0,,{\c&H00D0F03A&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}Иди{\fscx100\fscy100} {\alpha&HFF&}за{\alpha&H00&} {\alpha&HFF&}ним{\alpha&H00&}
+Dialogue: 0,0:00:11.46,0:00:11.71,Main,,0,0,0,,{\c&H00FFFFFF&}Иди {\c&H00D0F03A&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}за{\fscx100\fscy100} {\alpha&HFF&}ним{\alpha&H00&}
+Dialogue: 0,0:00:11.71,0:00:11.89,Main,,0,0,0,,{\c&H00FFFFFF&}Иди {\c&H00FFFFFF&}за {\c&H00D0F03A&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}ним{\fscx100\fscy100}
+Dialogue: 0,0:00:11.91,0:00:12.39,Main,,0,0,0,,{\c&H00D0F03A&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}сквозь{\fscx100\fscy100} {\alpha&HFF&}экран.{\alpha&H00&}
+Dialogue: 0,0:00:12.39,0:00:13.13,Main,,0,0,0,,{\c&H00FFFFFF&}сквозь {\c&H00D0F03A&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}экран.{\fscx100\fscy100}
+Dialogue: 0,0:00:13.15,0:00:13.71,Main,,0,0,0,,{\c&H00D0F03A&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}Только{\fscx100\fscy100} {\alpha&HFF&}не{\alpha&H00&} {\alpha&HFF&}моргай.{\alpha&H00&}
+Dialogue: 0,0:00:13.71,0:00:14.00,Main,,0,0,0,,{\c&H00FFFFFF&}Только {\c&H00D0F03A&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}не{\fscx100\fscy100} {\alpha&HFF&}моргай.{\alpha&H00&}
+Dialogue: 0,0:00:14.00,0:00:14.94,Main,,0,0,0,,{\c&H00FFFFFF&}Только {\c&H00FFFFFF&}не {\c&H00D0F03A&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}моргай.{\fscx100\fscy100}
+Dialogue: 0,0:00:20.30,0:00:20.72,Main,,0,0,0,,{\c&H003A3AFF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}Никто{\fscx100\fscy100} {\alpha&HFF&}не{\alpha&H00&} {\alpha&HFF&}вспомнит.{\alpha&H00&}
+Dialogue: 0,0:00:20.72,0:00:20.85,Main,,0,0,0,,{\c&H00FFFFFF&}Никто {\c&H003A3AFF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}не{\fscx100\fscy100} {\alpha&HFF&}вспомнит.{\alpha&H00&}
+Dialogue: 0,0:00:20.85,0:00:21.59,Main,,0,0,0,,{\c&H00FFFFFF&}Никто {\c&H00FFFFFF&}не {\c&H003A3AFF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}вспомнит.{\fscx100\fscy100}
+Dialogue: 0,0:00:21.61,0:00:22.33,Main,,0,0,0,,{\c&H003A3AFF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}Никто.{\fscx100\fscy100}
+Dialogue: 0,0:00:24.10,0:00:24.46,Main,,0,0,0,,{\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}Я{\fscx100\fscy100} {\alpha&HFF&}вспомню,{\alpha&H00&}
+Dialogue: 0,0:00:24.46,0:00:25.36,Main,,0,0,0,,{\c&H00FFFFFF&}Я {\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}вспомню,{\fscx100\fscy100}
+Dialogue: 0,0:00:25.38,0:00:25.88,Main,,0,0,0,,{\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}дыхание{\fscx100\fscy100} {\alpha&HFF&}пламени{\alpha&H00&} {\alpha&HFF&}–{\alpha&H00&}
+Dialogue: 0,0:00:25.88,0:00:26.46,Main,,0,0,0,,{\c&H00FFFFFF&}дыхание {\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}пламени{\fscx100\fscy100} {\alpha&HFF&}–{\alpha&H00&}
+Dialogue: 0,0:00:26.46,0:00:26.62,Main,,0,0,0,,{\c&H00FFFFFF&}дыхание {\c&H00FFFFFF&}пламени {\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}–{\fscx100\fscy100}
+Dialogue: 0,0:00:26.64,0:00:27.20,Main,,0,0,0,,{\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}первая{\fscx100\fscy100} {\alpha&HFF&}форма.{\alpha&H00&}
+Dialogue: 0,0:00:27.20,0:00:28.03,Main,,0,0,0,,{\c&H00FFFFFF&}первая {\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}форма.{\fscx100\fscy100}
+Dialogue: 0,0:00:33.00,0:00:33.30,Main,,0,0,0,,{\c&H00D07AFF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}Он{\fscx100\fscy100} {\alpha&HFF&}вернулся.{\alpha&H00&}
+Dialogue: 0,0:00:33.30,0:00:34.70,Main,,0,0,0,,{\c&H00FFFFFF&}Он {\c&H00D07AFF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}вернулся.{\fscx100\fscy100}
+Dialogue: 0,0:00:34.72,0:00:35.20,Main,,0,0,0,,{\c&H00D07AFF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}Чат,{\fscx100\fscy100}
+Dialogue: 0,0:00:35.22,0:00:35.28,Main,,0,0,0,,{\c&H00D07AFF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}вы{\fscx100\fscy100} {\alpha&HFF&}видели?{\alpha&H00&}
+Dialogue: 0,0:00:35.28,0:00:35.95,Main,,0,0,0,,{\c&H00FFFFFF&}вы {\c&H00D07AFF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}видели?{\fscx100\fscy100}
+Dialogue: 0,0:00:36.80,0:00:37.30,Main,,0,0,0,,{\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}Моменты{\fscx100\fscy100} {\alpha&HFF&}живут,{\alpha&H00&}
+Dialogue: 0,0:00:37.30,0:00:37.70,Main,,0,0,0,,{\c&H00FFFFFF&}Моменты {\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}живут,{\fscx100\fscy100}
+Dialogue: 0,0:00:37.72,0:00:37.90,Main,,0,0,0,,{\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}пока{\fscx100\fscy100} {\alpha&HFF&}их{\alpha&H00&} {\alpha&HFF&}помнят.{\alpha&H00&}
+Dialogue: 0,0:00:37.90,0:00:38.08,Main,,0,0,0,,{\c&H00FFFFFF&}пока {\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}их{\fscx100\fscy100} {\alpha&HFF&}помнят.{\alpha&H00&}
+Dialogue: 0,0:00:38.08,0:00:38.72,Main,,0,0,0,,{\c&H00FFFFFF&}пока {\c&H00FFFFFF&}их {\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}помнят.{\fscx100\fscy100}
+Dialogue: 0,0:00:38.74,0:00:38.92,Main,,0,0,0,,{\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}Так{\fscx100\fscy100} {\alpha&HFF&}пиши,{\alpha&H00&}
+Dialogue: 0,0:00:38.92,0:00:39.32,Main,,0,0,0,,{\c&H00FFFFFF&}Так {\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}пиши,{\fscx100\fscy100}
+Dialogue: 0,0:00:39.34,0:00:39.44,Main,,0,0,0,,{\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}чтобы{\fscx100\fscy100} {\alpha&HFF&}не{\alpha&H00&} {\alpha&HFF&}забыть.{\alpha&H00&}
+Dialogue: 0,0:00:39.44,0:00:39.66,Main,,0,0,0,,{\c&H00FFFFFF&}чтобы {\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}не{\fscx100\fscy100} {\alpha&HFF&}забыть.{\alpha&H00&}
+Dialogue: 0,0:00:39.66,0:00:40.41,Main,,0,0,0,,{\c&H00FFFFFF&}чтобы {\c&H00FFFFFF&}не {\c&H003AB0FF&\fscx112\fscy112\t(0,90,\fscx100\fscy100)}забыть.{\fscx100\fscy100}

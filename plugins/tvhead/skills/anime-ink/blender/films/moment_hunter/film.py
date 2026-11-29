@@ -67,7 +67,7 @@ def soften(n):
     m = bpy.data.materials.get('wall_screens')
     if m and m.node_tree:
         for nd in m.node_tree.nodes:
-            if nd.type == 'EMISSION': nd.inputs['Strength'].default_value *= .4
+            if nd.type == 'EMISSION': nd.inputs['Strength'].default_value *= .2
             if nd.type == 'BSDF_PRINCIPLED' and 'Emission Strength' in nd.inputs: nd.inputs['Emission Strength'].default_value *= .4
     for o in bpy.data.objects:
         if o.type == 'MESH' and o.active_material and 'fog' in o.active_material.name.lower():
@@ -119,6 +119,11 @@ def render_shot(n):
     sp = SPEC[n - 1]; N = max(2, round((sp['end'] - sp['start']) * 24))
     t = time.time(); A._ST.clear()
     sc = C.reset(B.W, B.H, B.S); B.build(n); soften(n); motion(n, N)
+    if 8 <= n <= 13 and B.RIG[0] is not None:   # lair: the wall of monitors melts into bokeh behind the fighter
+        cd = B.RIG[0].cam.data
+        if cd.animation_data and cd.animation_data.action:
+            for fc in [fc for fc in cd.animation_data.action.fcurves if 'aperture' in fc.data_path]: cd.animation_data.action.fcurves.remove(fc)
+        cd.dof.aperture_fstop = 1.2
     sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = .5
     sc.frame_start, sc.frame_end = 1, N
     os.makedirs(out, exist_ok=True)

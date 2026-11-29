@@ -8,14 +8,17 @@ COL = dict(kaito='&H003AB0FF', lumi='&H00D07AFF', oboro='&H00D0F03A', demon='&H0
 m = WhisperModel('small', device='cpu', compute_type='int8')
 def t(s): h = int(s // 3600); s -= h * 3600; mm = int(s // 60); s -= mm * 60; return f'{h}:{mm:02d}:{s:05.2f}'
 ev = []
-for f, st, tempo, who in cues:
+for f, st, tempo, who, *txt in cues:
     segs, _ = m.transcribe(os.path.join(vo, f), language='ru', word_timestamps=True)
     words = [(st + w.start / tempo, st + w.end / tempo, w.word.strip()) for s in segs for w in s.words if w.word.strip()]
     ww = []
-    for w in words:
+    for w in [w for w in words if any(ch.isalnum() for ch in w[2])]:
         if ww and w[2][:1] in '-—': ww[-1] = (ww[-1][0], w[1], ww[-1][2] + w[2])
         else: ww.append(w)
     words = ww
+    ref = txt[0].split() if txt else []
+    if len(ref) == len(words): words = [(a, b, r) for (a, b, _), r in zip(words, ref)]  # script spelling, whisper timing
+    else: print('word count mismatch', f, len(ref), len(words))
     groups, g = [], []
     for w in words:
         g.append(w)
