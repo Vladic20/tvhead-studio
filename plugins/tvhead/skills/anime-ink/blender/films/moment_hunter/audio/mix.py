@@ -1,4 +1,5 @@
 # Mix voice + SFX + music for moment_hunter (expects ~/tvhead-audio from audio/fetch_audio.sh and ~/mh_audio/vo_fish from fish_vo.py) -> mix.wav, -14 LUFS
+import subprocess, glob, os
 A = os.path.expanduser('~/tvhead-audio/'); V = os.path.expanduser(os.environ.get('MH_VO', '~/mh_audio/vo_fish/')); DUR = 41.5
 def f(p): return glob.glob(A + p)[0]
 ins, chains, buses = [], [], {'vo': [], 'sfx': []}; NI = [0]
