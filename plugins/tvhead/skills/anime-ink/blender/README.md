@@ -42,6 +42,10 @@ print(L.catalog())
 | Nature sets | `ak3/sets/nature.py` | shrine, forest, cliff, beach, snow, interior |
 | Urban sets 2 | `ak3/sets/urban2.py` | subway, train, market, bridge, fortress, warehouse, rooftop, arena (arena builds slowly, ~5 min CPU) |
 | Cast | `ak3/cast.py` | kaito, ren, oboro, hana, yui, gorou, vesper, lumi, mod7, pip, saya + creatures husk, glitch, wraith; poses stance, dash, slash, block, jump_strike, hit_reaction |
+| VFX | `ak3/fx.py` | 28: water/fire/thunder/wind/flower/ice/void breath trails, slash arcs, impact flash, shockwave, cracks, debris, sparks, embers, smoke, dust, rain, speed lines, aura, afterimages |
+| Cameras + fight animation | `ak3/cams.py`, `ak3/anim.py` | shot types and moves (push-in, whip pan, orbit, crash zoom, shake), fight moves + combo sequencer, stepped on-twos timing |
+| Lighting + grading | `ak3/look.py` | lighting rigs and colour grades per mood |
+| Faces / eyes / hair | `ak3/faces.py`, `tex/` | layered anime eyes, skin and hair texture painters, 7 expressions |
 | Props | `ak3/props.py` | 43: 17 weapons, 9 street, 8 interior, 9 fantasy |
 | Extra models | `models.json` | 77 CC0/CC-BY low-poly characters and creatures (credit lines in `attribution`) |
 | Stories | `presets/stories.json` | 30 original 20–60 s story templates |
