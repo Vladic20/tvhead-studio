@@ -448,3 +448,14 @@ Object.assign(I18N.en, {
   'production.card.visual-label': 'Graphic label',
   'production.card.visual-lines': 'Graphic text, one entry per line',
 });
+
+Object.assign(I18N.ru, {
+  'production.staging': 'Место в кадре',
+  'production.scene': 'В композиции',
+  'production.corner': 'В углу',
+});
+Object.assign(I18N.en, {
+  'production.staging': 'Position in frame',
+  'production.scene': 'In the composition',
+  'production.corner': 'In the corner',
+});

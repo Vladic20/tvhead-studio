@@ -69,6 +69,8 @@ test('presenter placement respects first/last scenes and explicit scene numbers'
   assert.deepEqual([0,1,2,3].map(i=>presenterInScene(presenter,i,4)),[true,false,true,false]);
   assert.deepEqual([0,1,2,3].map(i=>presenterInScene({...presenter,placement:'bookends'},i,4)),[true,false,false,true]);
   assert.equal(presenter.design.accessory,'glasses');
+  assert.equal(presenter.staging, 'scene');
+  assert.equal(normalizeProduction({ presenter: { source: 'library', staging: 'corner' } }).presenter.staging, 'corner');
 });
 
 test('silent narration preserves card timing and captions without a voice track or mouth cues', () => {

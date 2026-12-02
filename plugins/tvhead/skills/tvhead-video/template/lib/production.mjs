@@ -20,6 +20,7 @@ export function normalizeProduction(raw = {}) {
   const source = ['none', 'builtin', 'library'].includes(view.source) ? view.source : 'none';
   const presenter = { source, placement: PRESENTER_PLACEMENTS.includes(view.placement) ? view.placement : 'bookends' };
   const scenes = Array.isArray(view.scenes) ? view.scenes : String(view.scenes || '').split(/[,\s]+/);
+  if (source !== 'none') presenter.staging = view.staging === 'corner' ? 'corner' : 'scene';
   if (presenter.placement === 'selected') presenter.scenes = [...new Set(scenes.map(Number).filter(n => Number.isInteger(n) && n > 0 && n <= 120))].sort((a, b) => a - b);
   if (source === 'builtin') presenter.design = presenterDesign(view.design) || { type: 'panda', palette: 0 };
   if (source === 'library') presenter.id = String(view.id || '').slice(0, 100);

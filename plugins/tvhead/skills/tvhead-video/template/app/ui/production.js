@@ -46,6 +46,7 @@ function productionField(id, cfg) {
     ${p.source === 'builtin' ? field('presenter.design.type','production.character',choices(catalog?.types || ['panda','raccoon','tv']),p.design.type) : ''}
     ${p.source === 'library' ? field('presenter.id','production.character', [['',t('production.choose')], ...(catalog?.presenters || []).map(x => [x.id,x.title])],p.id) : ''}
     ${p.source !== 'none' ? field('presenter.placement','production.when',choices(['bookends','selected','all']),p.placement) : ''}
+    ${p.source !== 'none' && cfg.template ? field('presenter.staging', 'production.staging', choices(['scene','corner']), p.staging || 'scene') : ''}
     ${p.source !== 'none' && p.placement === 'selected' ? `<label><span>${h(t('production.scenes'))}</span><input type="text" data-prod="presenter.scenes" value="${h(p.scenes)}" placeholder="2, 4" inputmode="text"></label>` : ''}
   </div>
   <div class="production-actions">

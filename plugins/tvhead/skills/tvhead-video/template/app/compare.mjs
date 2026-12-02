@@ -9,7 +9,7 @@ import { renderStills } from '../lib/frames.mjs';
 
 export const VARIANTS = [
   { id: 'dot', look: 'one-dot', presenter: { source: 'none' } },
-  { id: 'panda', look: 'word-stack', presenter: { source: 'builtin', design: { type: 'panda', palette: 0 }, placement: 'bookends' } },
+  { id: 'panda', look: 'word-stack', presenter: { source: 'builtin', design: { type: 'panda', palette: 0 }, placement: 'bookends', staging: 'scene' } },
   { id: 'poster', look: 'street-poster', presenter: { source: 'none' } },
 ];
 const bad = (code, message) => Object.assign(new Error(message), { code });
@@ -31,7 +31,7 @@ export function readComparison(job) {
     throw bad('compare_unavailable', 'Create the storyboard frames before comparing.');
   }
   if (timeline.scenes?.length !== story.scenes.length) throw bad('compare_unavailable', 'Refresh the storyboard before comparing.');
-  const version = createHash('sha256').update(JSON.stringify([2, lang, story, timeline, brief.production])).digest('hex').slice(0, 20);
+  const version = createHash('sha256').update(JSON.stringify([3, lang, story, timeline, brief.production])).digest('hex').slice(0, 20);
   return { id: job.id, dir, brief, story, timeline, lang, version };
 }
 
@@ -44,7 +44,7 @@ export function previewTimeline({ story, timeline, brief, lang }, variant) {
     theme: resolveTheme(null, variant.look),
     scripts: [],
     finish: brief.production?.finish || { cta: false },
-    presenter: variant.presenter.design ? { design: { ...variant.presenter.design, colors: PRESENTER_PALETTES[0] } } : null,
+    presenter: variant.presenter.design ? { staging: variant.presenter.staging, design: { ...variant.presenter.design, colors: PRESENTER_PALETTES[variant.presenter.design.palette] } } : null,
     scenes: timeline.scenes.map((scene, index, scenes) => ({
       index, from: scene.from, to: scene.to, transition: scene.transition,
       card: sceneCard(localize(story.scenes[index], lang), localize(story.title, lang)),

@@ -44,6 +44,7 @@ function templateFrame(t) {
       return label(text, x, y + j * size * spacing, px, fill);
     }).join('');
   };
+  const stage = presenterStage(sc);
   const lower = PORTRAIT ? H * .53 : H * .55;
   const lowerWidth = available * (sc.presenter ? .63 : .95);
   const details = (start, width = lowerWidth) => {
@@ -56,8 +57,8 @@ function templateFrame(t) {
   };
   let art = rect(0,0,W,H,bg);
   if (ending && progress > .59) {
-    const cardW = available * (sc.presenter ? .69 : 1);
-    const y = H * .34, height = Math.min(H * .33, unit * .36);
+    const cardW = stage ? (PORTRAIT ? available : stage.contentRight - left) : available * (sc.presenter ? .69 : 1);
+    const y = H * (stage && PORTRAIT ? .41 : .34), height = Math.min(H * .33, unit * .36);
     const rgb = accent.slice(1).match(/../g).map(value => parseInt(value,16));
     const onAccent = rgb[0]*.299 + rgb[1]*.587 + rgb[2]*.114 > 144 ? '#1d1822' : '#fffaf0';
     const op = Math.min(1,(progress-.59)*12);
@@ -66,7 +67,7 @@ function templateFrame(t) {
       caption(ending,left+unit*.043,y+unit*.106,cardW-unit*.086,unit*.068,onAccent,1.05,3) + '</g>';
   }
   if (card.visual) return art + evidenceFrame({
-    card, kind, bg, ink, accent, alt, left, available, unit, mini, sc, progress, appear, rect, line, label, caption, dots,
+    card, kind, bg, ink, accent, alt, left, available, unit, mini, sc, stage, progress, appear, rect, line, label, caption, dots,
   });
   if (kind === 'minimal') {
     const track = left + available * .86;
@@ -132,11 +133,13 @@ function templateFrame(t) {
   return art;
 }
 
-function evidenceFrame({ card, kind, bg, ink, accent, alt, left, available, unit, mini, sc, progress, appear, rect, line, label, caption, dots }) {
+function evidenceFrame({ card, kind, bg, ink, accent, alt, left, available, unit, mini, sc, stage, progress, appear, rect, line, label, caption, dots }) {
   const visual = card.visual;
   const paper = kind === 'layers' ? '#f6e8ce' : ink;
   const paperInk = kind === 'layers' ? '#241b16' : bg;
-  const top = H * (visual.type === 'metric' ? .37 : .398), width = available * (sc.presenter ? .77 : 1);
+  const top = H * (visual.type === 'metric' ? (stage && PORTRAIT ? .39 : .37) : stage && PORTRAIT ? .416 : .398);
+  const titleWidth = stage ? stage.contentRight - left : available;
+  const width = stage ? (PORTRAIT ? available : titleWidth) : available * (sc.presenter ? .77 : 1);
   const height = H * (PORTRAIT ? .315 : .36);
   const ease = x => 1 - (1 - x) ** 3;
   const beat = Math.min(.60, (sc.to - sc.from) * .105);
@@ -184,7 +187,7 @@ function evidenceFrame({ card, kind, bg, ink, accent, alt, left, available, unit
   }
   const titleY = H * .233;
   const title = kind === 'street' ? card.title.toLocaleUpperCase(TL.lang) : card.title;
-  art += reveal(caption(title, left, titleY, available, unit * (kind === 'street' ? .106 : .089), kind === 'street' ? accent : ink, .97, PORTRAIT ? 3 : 2), 0);
+  art += reveal(caption(title, left, titleY, titleWidth, unit * (stage && PORTRAIT ? .073 : kind === 'street' ? .106 : .089), kind === 'street' ? accent : ink, .97, PORTRAIT ? 3 : 2), 0);
   if (visual.type === 'metric' || visual.type === 'statement') {
     const metric = visual.type === 'metric';
     const valueSize = measure(visual.value, width - gutter * 2, unit * (metric ? .263 : .16));
