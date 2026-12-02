@@ -420,3 +420,14 @@ Object.assign(I18N.en, {
   'err.compare_scene': 'Choose a storyboard scene and variant.', 'err.compare_busy': 'Another scene is being compared. Try again in a few seconds.',
   'err.compare_stale': 'The storyboard changed. Refresh the comparison frames.'
 });
+
+Object.assign(I18N.ru, {
+  'archive.toggle': 'Архивное оформление', 'archive.title': 'Полка визуальных стилей',
+  'archive.shelf': 'Превью стилей', 'archive.prev': 'Предыдущий стиль', 'archive.next': 'Следующий стиль',
+  'archive.use': 'Выбрать стиль', 'archive.apply': 'В брифе', 'archive.start': 'Начать с идеи'
+});
+Object.assign(I18N.en, {
+  'archive.toggle': 'Archive appearance', 'archive.title': 'The look library',
+  'archive.shelf': 'Look previews', 'archive.prev': 'Previous look', 'archive.next': 'Next look',
+  'archive.use': 'Use this look', 'archive.apply': 'In the brief', 'archive.start': 'Start with an idea'
+});

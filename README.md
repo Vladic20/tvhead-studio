@@ -15,6 +15,7 @@ For Codex, ChatGPT, Cursor or any other agent: start with [`AGENTS.md`](AGENTS.m
 
 ## Studio 3.0
 
+- Browse the interactive archive shelf to preview built-in looks and apply one to a brief. Use the appearance toggle to return to the classic workspace.
 - Pick GPT‑6.2 Sol or Astra per brief in Codex CLI, or export the brief to Codex Desktop or Claude Code.
 - Choose one of five editing templates (One Dot, Paper & Marker, Word Structure, Street Poster and Exploded 3D), or use a built-in look such as Risograph Print or Signal Room. Templates support 16:9 and 9:16, editable scene text, accent colors and an optional end card.
 - Compare three editing treatments from an existing storyboard with the same script and scene timing, then apply one to the project.

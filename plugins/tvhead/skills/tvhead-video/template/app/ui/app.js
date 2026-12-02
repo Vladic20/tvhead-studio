@@ -503,6 +503,25 @@ $('#quitBtn').addEventListener('click', async () => {
   document.body.innerHTML = `<main class="layout"><div class="card"><h2>${h(t('quit.done.h'))}</h2><p>${h(t('quit.done.p'))}</p></div></main>`;
 });
 
+const appearanceButton = $('#appearanceBtn');
+const requestedAppearance = new URLSearchParams(location.search).get('appearance');
+function setAppearance(value) {
+  const appearance = value === 'classic' ? 'classic' : 'archive';
+  document.documentElement.dataset.appearance = appearance;
+  appearanceButton.setAttribute('aria-pressed', String(appearance === 'archive'));
+}
+setAppearance(['archive', 'classic', 'screening'].includes(requestedAppearance) ? requestedAppearance : LS.get('appearance', 'archive'));
+appearanceButton.addEventListener('click', () => {
+  const value = appearanceButton.getAttribute('aria-pressed') === 'true' ? 'classic' : 'archive';
+  setAppearance(value);
+  LS.set('appearance', value);
+  const url = new URL(location.href);
+  if (url.searchParams.has('appearance')) {
+    url.searchParams.delete('appearance');
+    history.replaceState(null, '', url);
+  }
+});
+
 // ─── boot ───────────────────────────────────────────────────────
 setUI(UI);
 window.addEventListener('DOMContentLoaded', () => setView(LS.get('view', 'plan')));   // after the feature scripts have registered their views

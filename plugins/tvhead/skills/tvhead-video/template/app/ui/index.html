@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="/ui/clipper.css">
 <link rel="stylesheet" href="/ui/packs.css">
 <link rel="stylesheet" href="/ui/studio.css">
+<link rel="stylesheet" href="/ui/archive.css">
 </head><body>
 <header class="top">
   <div class="brand"><svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true"><path d="M24 12 18 2M40 12l6-10" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><rect x="6" y="12" width="52" height="44" rx="8" fill="#585858" stroke="currentColor" stroke-width="4"/><rect x="14" y="19" width="36" height="30" rx="5" fill="#e9ebeb" stroke="currentColor" stroke-width="3"/><circle cx="25" cy="31" r="3" fill="currentColor"/><circle cx="39" cy="31" r="3" fill="currentColor"/><path d="M26 39q6 5 12 0" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
@@ -26,6 +27,9 @@
       <button type="button" role="radio" data-ui="ru" aria-checked="false">RU</button>
       <button type="button" role="radio" data-ui="en" aria-checked="false">EN</button>
     </div>
+    <button type="button" class="pill off-btn" id="appearanceBtn" aria-pressed="false" data-i18n-title="archive.toggle" data-i18n-aria="archive.toggle">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 3a9 9 0 1 1 0 18Z" fill="currentColor"/></svg>
+    </button>
     <button type="button" class="pill off-btn" id="quitBtn" data-i18n-title="quit.title" data-i18n-aria="quit.aria"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7.5 6.5a7.5 7.5 0 1 0 9 0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M12 3v8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
   </div>
 </header>

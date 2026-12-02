@@ -122,6 +122,7 @@ dialog.look-dialog { width: min(1050px, calc(100vw - 24px)); max-height: min(86v
   .top .tabs { order: 4; width: 100%; }
 }
 @media (max-width: 660px) {
+  .top .pills { flex-wrap: wrap; max-width: 100%; }
   #studioView .work { grid-template-columns: minmax(0, 1fr); }
   .project-index { position: static; }
   .project-index .jobs { max-height: 190px; }

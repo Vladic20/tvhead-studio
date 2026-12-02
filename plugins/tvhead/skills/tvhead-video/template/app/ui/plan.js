@@ -376,11 +376,61 @@ function listHtml() {
         ${p.title ? ` ${h(p.title)} ·` : ''} ${h(p.format || '')} · ${+p.duration || 0} ${h(t('sec'))} · ${h(new Date(p.updatedAt).toLocaleString(UI === 'ru' ? 'ru-RU' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</span></button>
         <button type="button" class="link" data-act="del" data-id="${h(p.id)}" aria-label="${h(t('plan.del.aria', { t: title }))}">${h(t('plan.del'))}</button></li>`; }).join('')}</ul>` : `<p class="meta">${h(t('plan.mine.empty'))}</p>`}</section>`;
 }
+const shelfLooks = ['one-dot', 'paper-marker', 'word-stack', 'street-poster', 'exploded-layers', 'editorial', 'signal'];
+let shelfPreview = 'word-stack';
+function archiveShelf() {
+  const looks = shelfLooks.map(lookOfId).filter(Boolean);
+  if (!looks.length) return '';
+  const selected = looks.find(look => look.id === shelfPreview) || looks[0];
+  const applyLabel = t(P.draft.look === selected.id ? 'archive.apply' : 'archive.use');
+  return `<section class="archive-shelf" aria-labelledby="archiveHeading">
+    <div class="archive-intro">
+      <h2 id="archiveHeading">${h(t('archive.title'))}</h2>
+      <button type="button" class="btn" data-act="archiveStart">${h(t('archive.start'))}</button>
+    </div>
+    <div class="archive-stage">
+      <button type="button" class="archive-arrow" data-act="archiveStep" data-v="-1" aria-label="${h(t('archive.prev'))}">←</button>
+      <div class="archive-cases" role="group" aria-label="${h(t('archive.shelf'))}">${looks.map((look, index) =>
+        `<button type="button" class="archive-case" data-act="archiveLook" data-v="${h(look.id)}" aria-pressed="${selected === look}"
+          aria-label="${h(lookName(look.id))}">
+          <span class="archive-spine" aria-hidden="true"><span>${String(index + 1).padStart(2, '0')}</span><b>${h(lookName(look.id))}</b></span>
+          <span class="archive-cover" aria-hidden="true"><img src="/ui/look-${h(look.id)}.jpg" alt="" width="420" height="236">
+            <b>${h(lookName(look.id))}</b><span>16:9 / 9:16</span></span>
+        </button>`
+      ).join('')}</div>
+      <button type="button" class="archive-arrow" data-act="archiveStep" data-v="1" aria-label="${h(t('archive.next'))}">→</button>
+    </div>
+    <div class="archive-caption">
+      <p class="archive-info" aria-live="polite"><strong>${h(lookName(selected.id))}</strong><span>${h(lookDescription(selected))}</span></p>
+      <button type="button" class="btn primary" data-act="archiveApply"${P.draft.look === selected.id ? ' disabled' : ''}>${h(applyLabel)}</button>
+    </div>
+  </section>`;
+}
+function previewShelfLook(id) {
+  const look = lookOfId(id);
+  if (!look || !shelfLooks.includes(id)) return;
+  shelfPreview = id;
+  const shelf = root.querySelector('.archive-shelf');
+  if (!shelf) return;
+  shelf.querySelectorAll('.archive-case').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.v === id)));
+  shelf.querySelector('.archive-info strong').textContent = lookName(id);
+  shelf.querySelector('.archive-info span').textContent = lookDescription(look);
+  const apply = shelf.querySelector('[data-act=archiveApply]');
+  apply.disabled = P.draft.look === id;
+  apply.textContent = t(apply.disabled ? 'archive.apply' : 'archive.use');
+}
+function stepShelfLook(direction) {
+  const choices = shelfLooks.filter(lookOfId);
+  if (!choices.length) return;
+  const index = Math.max(0, choices.indexOf(shelfPreview));
+  previewShelfLook(choices[(index + direction + choices.length) % choices.length]);
+}
+
 function render() {
   if (!root) return;
   const busy = isBusy(P.plan);
   root.dataset.step = P.step;
-  root.innerHTML = `<div class="plan-wrap"><header class="plan-head"><h2>${h(t('plan.h'))}</h2><p class="plan-lead">${h(t('plan.lead'))}</p>${stepsHtml()}</header>
+  root.innerHTML = `<div class="plan-wrap">${P.step === 1 && !busy ? archiveShelf() : ''}<header class="plan-head"><h2>${h(t('plan.h'))}</h2><p class="plan-lead">${h(t('plan.lead'))}</p>${stepsHtml()}</header>
     ${busy ? busyHtml() : P.step === 4 ? briefHtml() : P.step === 3 ? editHtml() : P.step === 2 ? anglesHtml() : ideaHtml()}${listHtml()}</div>`;
   if (!busy && P.step === 4 && P.plan?.brief) {
     const brief = P.plan.brief;
@@ -468,6 +518,15 @@ async function openPlan(id) {
 function newPlan(draft) { stopPoll(); P.plan = null; P.angle = null; P.exp = null; LS.set('plan', null); P.draft = { ...blank(), ...(draft || {}) }; saveDraft(); P.step = 1; P.err = ''; P.msg = ''; P.round = -1; P.hookPick = null; P.notes = ''; }
 
 const ACT = {
+  archiveStart: () => root.querySelector('#planIdea')?.focus(),
+  archiveLook: button => previewShelfLook(button.dataset.v),
+  archiveStep: button => stepShelfLook(Number(button.dataset.v)),
+  archiveApply: () => {
+    P.draft.look = shelfPreview;
+    saveDraft();
+    render();
+    root.querySelector('#planIdea')?.focus();
+  },
   step: b => { const n = +b.dataset.i; if (n === P.step) return; if (P.step === 3) saveAngle(true); if (n === 4 && !(P.plan?.brief && ['brief', 'sent'].includes(P.plan.status))) return toBrief(); P.step = n; P.err = ''; P.msg = ''; render(); },
   ex: b => { P.draft.idea = t('plan.ex' + b.dataset.i); saveDraft(); render(); root.querySelector('#planIdea')?.focus(); },
   fmt: b => { P.draft.format = b.dataset.v; saveDraft(); render(); },
@@ -511,6 +570,12 @@ const ACT = {
   del: async b => { if (!confirm(t('plan.del.confirm'))) return; await api(`/api/plans/${b.dataset.id}/delete`, { method: 'POST' }).catch(() => {}); if (P.plan?.id === b.dataset.id) { const d = P.draft; newPlan(); P.draft = d; saveDraft(); } await loadPlans(); render(); },
 };
 if (root) {
+  root.addEventListener('keydown', event => {
+    if (!event.target.closest('.archive-cases') || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    stepShelfLook(event.key === 'ArrowLeft' ? -1 : 1);
+    root.querySelector('.archive-case[aria-pressed=true]')?.focus();
+  });
   root.addEventListener('click', async e => {
     const trigger = e.target.closest('[data-catalog]');
     if (trigger) {
