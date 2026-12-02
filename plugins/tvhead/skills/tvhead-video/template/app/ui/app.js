@@ -217,7 +217,7 @@ async function refreshDetail(force) {
   if (state.selected !== selected) return;
   const sig = JSON.stringify([UI, j.id, j.status, j.updatedAt, j.progress?.done, j.storyboard?.scenes?.map(s => s.thumb)]);
   if (!force && sig === lastSig) return;
-  if (state.editing && j.status === 'storyboard' && !force) return;   // don't wipe textareas while the user types
+  if (state.editing && j.status === 'storyboard') return;   // preserve edits during overlapping detail refreshes
   lastSig = sig;
   const d = $('#detail'), step = STEP_OF[j.status];
   let html = `<div class="dhead"><div><h2>${h(j.brief?.topic || j.id)}</h2>
@@ -243,7 +243,7 @@ async function refreshDetail(force) {
   }
   if (j.status === 'storyboard') html += `<div class="actions">
       <button class="btn primary big" style="width:auto" id="goRender">${h(t('render.go'))}</button>
-      <button class="btn" id="saveText" hidden>${h(t('render.save'))}</button>
+
       <div class="fb"><textarea id="fbText" rows="2" placeholder="${h(t('fb.ph'))}"></textarea>
       <button class="btn" id="sendFb">${h(t('fb.send'))}</button></div></div>`;
   if (j.status === 'rendering') html += renderProgress(j);
@@ -269,23 +269,40 @@ async function refreshDetail(force) {
     if (text) projectAction(event.currentTarget, 'feedback', { text }); else $('#fbText').focus();
   });
   $('#retry')?.addEventListener('click', event => projectAction(event.currentTarget, 'retry'));
-  d.querySelectorAll('[data-scene][data-lang]').forEach(el => el.addEventListener('input', () => { state.editing = true; $('#saveText').hidden = false; }));
+  const markSceneEdit = () => {
+    state.editing = true;
+    $('#saveText').hidden = false;
+    $('#goRender').disabled = true;
+  };
+  d.querySelectorAll('[data-scene][data-lang]').forEach(el => el.addEventListener('input', markSceneEdit));
+  d.querySelectorAll('[data-presenter-action]').forEach(el => el.addEventListener('change', markSceneEdit));
   $('#fbText')?.addEventListener('input', () => state.editing = true);
   $('#saveText')?.addEventListener('click', event => {
     const scenes = {};
     d.querySelectorAll('[data-scene][data-lang]').forEach(el => {
-      const row = scenes[el.dataset.scene] ||= { i: +el.dataset.scene, say: {}, cards: {} };
+      if (el.value === el.defaultValue) return;
+      const row = scenes[el.dataset.scene] ||= { i: +el.dataset.scene };
       const { lang, card } = el.dataset;
-      if (!card) row.say[lang] = el.value;
+      if (!card) (row.say ||= {})[lang] = el.value;
       else {
-        const fields = row.cards[lang] ||= {};
+        const fields = (row.cards ||= {})[lang] ||= {};
         if (card.startsWith('visual-')) {
           const key = card.slice(7);
           (fields.visual ||= {})[key] = key === 'lines' ? el.value.split(/\r?\n/) : el.value;
         } else fields[card] = card === 'items' ? el.value.split(/\r?\n/) : el.value;
       }
     });
-    projectAction(event.currentTarget, 'narration', { scenes: Object.values(scenes) });
+    d.querySelectorAll('[data-presenter-action]').forEach(el => {
+      if (el.value === el.dataset.presenterAction) return;
+      const row = scenes[el.dataset.scene] ||= { i: +el.dataset.scene };
+      row.presenterAction = el.value;
+    });
+    if (Object.keys(scenes).length) projectAction(event.currentTarget, 'narration', { scenes: Object.values(scenes) });
+    else {
+      $('#saveText').hidden = true;
+      $('#goRender').disabled = false;
+      state.editing = Boolean($('#fbText')?.value.trim());
+    }
   });
 }
 const fmt = s => s == null ? '' : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -300,11 +317,16 @@ function boardHtml(j) {
   if (j.storyboard?.motion) return motionBoardHtml(j);
   const sb = j.storyboard, editable = j.status === 'storyboard';
   const dl = sb.director ? `<p class="director">🎬 <a href="${h(sb.director.proposal)}" target="_blank">${h(t('dir.proposal'))}</a> · <a href="${h(sb.director.prompts)}" target="_blank">${h(t('dir.prompts'))}</a>${sb.director.checks ? ` · <span title="${h(sb.director.checkText)}">⚠ ${sb.director.checks}</span>` : ''}</p>` : '';
-  return `<h3>${h(t('board.h', { n: sb.scenes.length }))}${sb.duration ? ` · ${fmt(sb.duration)}` : ''}</h3>${dl}<div class="board${sb.format === '9:16' ? ' tall' : ''}">${sb.scenes.map(s => `
+  return `<div class="board-heading"><h3>${h(t('board.h', { n: sb.scenes.length }))}${sb.duration ? ` · ${fmt(sb.duration)}` : ''}</h3>
+    ${editable ? `<button class="btn" id="saveText" hidden>${h(t('render.save'))}</button>` : ''}</div>${dl}<div class="board${sb.format === '9:16' ? ' tall' : ''}">${sb.scenes.map(s => `
     <article class="scene">
       <div class="img">${s.thumb ? `<img src="${s.thumb}" alt="${h(t('scene.alt', { n: s.i + 1 }))}" loading="lazy">` : ''}<span class="num">#${s.i + 1} ${fmt(s.from)}</span>
         ${s.transition ? `<span class="chip tr" title="${h(t('tr.title'))}">${h(I18N.en['tr.' + s.transition] ? t('tr.' + s.transition) : s.transition)}</span>` : ''}</div>
       <div class="body">${s.note ? `<div class="note">${h(s.note)}</div>` : ''}
+        ${sb.presenterActions && editable ? `<label>${h(t('presenter.action'))}
+          <select data-scene="${s.i}" data-presenter-action="${h(s.presenterAction)}">${sb.presenterActions.map(action =>
+            `<option value="${h(action)}"${action === s.presenterAction ? ' selected' : ''}>${h(t('presenter.action.' + action))}</option>`
+          ).join('')}</select></label>` : ''}
         ${sb.languages.map(l => editable ? `<label>${l.toUpperCase()}<textarea data-scene="${s.i}" data-lang="${l}" rows="2">${h(s.say[l])}</textarea></label>` : `<div><label>${l.toUpperCase()}</label><div>${h(s.say[l])}</div></div>`).join('')}
         ${editable && s.cards ? `<details class="scene-card-edit"><summary>${h(t('production.card'))}</summary>
           ${sb.languages.map(l => `<fieldset><legend>${l.toUpperCase()}</legend>${sceneCardFields(sb, s, l)}</fieldset>`).join('')}</details>` : ''}

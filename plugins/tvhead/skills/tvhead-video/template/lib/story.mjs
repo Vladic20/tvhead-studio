@@ -421,7 +421,8 @@ export function buildTimeline(story0, clips, ctx = { lang: 'en', assetBase: '' }
     // "ae": an After Effects 3D plate is the background of this scene (lib/ae.mjs); the drawn set and ground step aside
     const ae = raw.ae ? (typeof raw.ae === 'string' ? { recipe: raw.ae } : raw.ae) : null;
     scenes.push({ index: i, from, to, ...(ctx.cards ? { card: ctx.cards[i] } : {}),
-      ...(ctx.presenterScenes?.[i] ? { presenter: true, presenterSpeech: ctx.presenterMuted ? [] : clip?.speech?.map(([a, b]) => [vStart + a, vStart + b]) || [] } : {}), cam: resolveCam(raw.cam, g), cam3d: raw.cam3d ?? null, ae, transition, ground: raw.ground ?? (ae ? false : prevSc?.ground ?? (raw.layout === 'pile' || raw.layout === 'title' ? false : true)),
+      ...(ctx.presenterScenes ? { presenterAction: raw.presenterAction, presenterSpeech: ctx.presenterMuted ? [] : clip?.speech?.map(([a, b]) => [vStart + a, vStart + b]) || [] } : {}),
+      ...(ctx.presenterScenes?.[i] ? { presenter: true } : {}), cam: resolveCam(raw.cam, g), cam3d: raw.cam3d ?? null, ae, transition, ground: raw.ground ?? (ae ? false : prevSc?.ground ?? (raw.layout === 'pile' || raw.layout === 'title' ? false : true)),
       particles: raw.particles ?? (ae ? 0 : prevSc?.particles ?? story.particles ?? 1), dark: raw.dark ?? prevSc?.dark ?? false,
       set: normSet(raw.set !== undefined ? raw.set : ae ? null : prevSc ? prevSc.set : story.set), weather: normSet(raw.weather !== undefined ? raw.weather : prevSc ? prevSc.weather : story.weather), items });
     // captions: phrases of ≤ 6 words / ≤ 38 chars (9:16: ≤ 5 / ≤ 28), broken after punctuation

@@ -31,7 +31,7 @@ export function readComparison(job) {
     throw bad('compare_unavailable', 'Create the storyboard frames before comparing.');
   }
   if (timeline.scenes?.length !== story.scenes.length) throw bad('compare_unavailable', 'Refresh the storyboard before comparing.');
-  const version = createHash('sha256').update(JSON.stringify([3, lang, story, timeline, brief.production])).digest('hex').slice(0, 20);
+  const version = createHash('sha256').update(JSON.stringify([4, lang, story, timeline, brief.production])).digest('hex').slice(0, 20);
   return { id: job.id, dir, brief, story, timeline, lang, version };
 }
 
@@ -48,7 +48,8 @@ export function previewTimeline({ story, timeline, brief, lang }, variant) {
     scenes: timeline.scenes.map((scene, index, scenes) => ({
       index, from: scene.from, to: scene.to, transition: scene.transition,
       card: sceneCard(localize(story.scenes[index], lang), localize(story.title, lang)),
-      presenter: presenterInScene(variant.presenter, index, scenes.length),
+      presenterAction: story.scenes[index].presenterAction,
+      presenter: presenterInScene(variant.presenter, index, scenes.length, story.scenes[index].presenterAction),
       presenterSpeech: scene.presenterSpeech || [],
     })),
   };

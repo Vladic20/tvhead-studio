@@ -79,7 +79,7 @@ const staging = selectedPresenter?.staging;
 const presenter = selectedPresenter?.source === 'none' ? null : design
   ? { staging, design: { ...design, colors: PRESENTER_PALETTES[design.palette] } }
   : selectedPresenter?.images?.length ? { staging, images: selectedPresenter.images.map(file => assetBase + file) } : null;
-const presenterScenes = storyRaw.scenes.map((_, index) => presenterInScene(selectedPresenter, index, storyRaw.scenes.length));
+const presenterScenes = storyRaw.scenes.map((scene, index) => presenterInScene(selectedPresenter, index, storyRaw.scenes.length, scene.presenterAction));
 
 // ─── --cast: model sheet of the story's characters + one frame per environment (for the app's "Cast & world" panel) ──
 if (flag('--cast')) {

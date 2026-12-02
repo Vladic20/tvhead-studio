@@ -47,7 +47,7 @@ const I18N = {
     'wait.storyboarding': 'Claude пишет сценарий и раскадровку…', 'wait.revise': 'Claude получил правки и переделывает раскадровку…', 'wait.ack': 'Claude получил бриф и скоро начнёт…',
     'wait.idle': 'Бриф ждёт Claude. Напиши ему в чате: «проверь tvhead-приложение» — он увидит задание и возьмёт его в работу.',
     'hist.brief': 'Бриф отправлен', 'hist.storyboarding': 'Claude работает над раскадровкой', 'hist.revise': 'Правки отправлены Claude', 'hist.storyboard': 'Раскадровка готова', 'hist.rendering': 'Идёт рендер', 'hist.done': 'Видео готово', 'hist.error': 'Ошибка',
-    'render.go': 'Рендерить ▶', 'render.save': 'Сохранить текст и перерисовать', 'fb.ph': 'Правки для Claude: «сцена 3 мрачнее», «добавь график», «концовка короче»…', 'fb.send': 'Отправить правки Claude',
+    'render.go': 'Рендерить ▶', 'render.save': 'Сохранить и перерисовать', 'fb.ph': 'Правки для Claude: «сцена 3 мрачнее», «добавь график», «концовка короче»…', 'fb.send': 'Отправить правки Claude',
     'err.label': 'Ошибка:', 'retry': 'Повторить',
     'board.h': 'Раскадровка · {n} сцен', 'scene.alt': 'Кадр сцены {n}', 'tr.title': 'переход в эту сцену',
     'tr.curve': '→ сдвиг', 'tr.zoom': '⊕ зум сквозь', 'tr.pull': '⊖ отъезд', 'tr.whip': '⇢ whip-пан', 'tr.iris': '◉ ирис', 'tr.wipe': '▥ шторка', 'tr.page': '▤ новый лист', 'tr.fade': '◌ растворение', 'tr.cut': '| склейка', 'tr.none': '= тот же кадр',
@@ -160,7 +160,7 @@ const I18N = {
     'wait.storyboarding': 'Claude is writing the script and storyboard…', 'wait.revise': 'Claude got your notes and is revising the storyboard…', 'wait.ack': 'Claude got the brief and will start shortly…',
     'wait.idle': 'The brief is waiting for Claude. Tell Claude in chat: “check the tvhead app” — it will pick the job up.',
     'hist.brief': 'Brief sent', 'hist.storyboarding': 'Claude is working on the storyboard', 'hist.revise': 'Notes sent to Claude', 'hist.storyboard': 'Storyboard ready', 'hist.rendering': 'Rendering', 'hist.done': 'Video ready', 'hist.error': 'Error',
-    'render.go': 'Render ▶', 'render.save': 'Save text and redraw', 'fb.ph': 'Notes for Claude: “make scene 3 darker”, “add a chart”, “shorter ending”…', 'fb.send': 'Send notes to Claude',
+    'render.go': 'Render ▶', 'render.save': 'Save and redraw', 'fb.ph': 'Notes for Claude: “make scene 3 darker”, “add a chart”, “shorter ending”…', 'fb.send': 'Send notes to Claude',
     'err.label': 'Error:', 'retry': 'Retry',
     'board.h': 'Storyboard · {n} scenes', 'scene.alt': 'Frame of scene {n}', 'tr.title': 'transition into this scene',
     'tr.curve': '→ slide', 'tr.zoom': '⊕ zoom through', 'tr.pull': '⊖ pull back', 'tr.whip': '⇢ whip pan', 'tr.iris': '◉ iris', 'tr.wipe': '▥ wipe', 'tr.page': '▤ new page', 'tr.fade': '◌ fade', 'tr.cut': '| cut', 'tr.none': '= same shot',
@@ -458,4 +458,23 @@ Object.assign(I18N.en, {
   'production.staging': 'Position in frame',
   'production.scene': 'In the composition',
   'production.corner': 'In the corner',
+});
+
+Object.assign(I18N.ru, {
+  'presenter.action': 'Действие ведущего',
+  'presenter.action.auto': 'По настройкам ролика',
+  'presenter.action.explain': 'Объясняет',
+  'presenter.action.point': 'Указывает на графику',
+  'presenter.action.react': 'Реагирует',
+  'presenter.action.off': 'За кадром',
+  'err.presenter_action': 'Выберите допустимое действие для ведущего.',
+});
+Object.assign(I18N.en, {
+  'presenter.action': 'Presenter action',
+  'presenter.action.auto': 'Use project settings',
+  'presenter.action.explain': 'Explains',
+  'presenter.action.point': 'Points to the graphic',
+  'presenter.action.react': 'Reacts',
+  'presenter.action.off': 'Off screen',
+  'err.presenter_action': 'Choose a valid action for the presenter.',
 });

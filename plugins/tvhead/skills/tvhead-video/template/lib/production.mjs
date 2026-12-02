@@ -1,6 +1,7 @@
 import { LOOKS, localize, storyLanguages } from './story.mjs';
 
 export const PRESENTER_TYPES = ['panda', 'raccoon', 'tv'];
+export const PRESENTER_ACTIONS = ['auto', 'explain', 'point', 'react', 'off'];
 export const PRESENTER_PLACEMENTS = ['bookends', 'selected', 'all'];
 export const PRESENTER_PALETTES = [
   { outfit: '#ffb938', face: '#fff0d9', ink: '#24262a' },
@@ -33,8 +34,9 @@ export function normalizeProduction(raw = {}) {
   };
 }
 
-export function presenterInScene(presenter, index, length) {
-  if (!presenter || presenter.source === 'none') return false;
+export function presenterInScene(presenter, index, length, action) {
+  if (!presenter || presenter.source === 'none' || action === 'off') return false;
+  if (PRESENTER_ACTIONS.includes(action) && action !== 'auto') return true;
   if (presenter.placement === 'all') return true;
   if (presenter.placement === 'selected') return !!presenter.scenes?.includes(index + 1);
   return index === 0 || index === length - 1;

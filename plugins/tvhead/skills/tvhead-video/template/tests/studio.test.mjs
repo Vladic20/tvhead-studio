@@ -73,6 +73,24 @@ test('presenter placement respects first/last scenes and explicit scene numbers'
   assert.equal(normalizeProduction({ presenter: { source: 'library', staging: 'corner' } }).presenter.staging, 'corner');
 });
 
+test('scene action overrides placement without changing voice or captions', () => {
+  const view = { source: 'builtin', placement: 'bookends' };
+  const actions = ['explain', 'off', 'point', 'react', 'auto'];
+  const presenterScenes = actions.map((action, i) => presenterInScene(view, i, actions.length, action));
+  assert.deepEqual(presenterScenes, [true, false, true, true, true]);
+  assert.equal(presenterInScene(view, 0, 5, 'off'), false);
+  assert.equal(presenterInScene({ source: 'none' }, 0, 5, 'point'), false);
+  assert.equal(presenterInScene(view, 1, 5, 'unknown'), false);
+  const story = { captions: true, scenes: actions.map(presenterAction => ({ presenterAction, say: 'I can explain.' })) };
+  const clips = actions.map(() => estimateClip('I can explain.'));
+  const tl = buildTimeline(story, clips, { lang: 'en', assetBase: '', presenterScenes });
+  assert.equal(tl.scenes[1].presenter, undefined);
+  assert.equal(tl.scenes[1].presenterAction, 'off');
+  assert.equal(tl.scenes[2].presenterAction, 'point');
+  assert.equal(tl.voice.length, actions.length);
+  assert.equal(tl.subs.length, actions.length);
+});
+
 test('silent narration preserves card timing and captions without a voice track or mouth cues', () => {
   const story = { look: 'word-stack', captions:true, scenes: [{say:'One step at a time.'}] };
   const ctx = {lang:'en', assetBase:'', format:'9:16', cards:story.scenes.map(s=>sceneCard(s,'Topic')),

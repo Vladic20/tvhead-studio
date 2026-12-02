@@ -13,7 +13,7 @@ import { THEMES, LOOKS, localize, storyLanguages, resolveFormat } from '../lib/s
 import { MUSIC_PRESETS } from '../lib/music.mjs';
 import { compareScene, chooseComparison } from './compare.mjs';
 import { prepareProduction } from './production.mjs';
-import { PRESENTER_TYPES, PRESENTER_PALETTES, sceneCard, sceneVisual, templateReview } from '../lib/production.mjs';
+import { PRESENTER_TYPES, PRESENTER_PALETTES, PRESENTER_ACTIONS, sceneCard, sceneVisual, templateReview } from '../lib/production.mjs';
 import { defaultVoice, provider } from '../lib/voice.mjs';
 import { listLibrary, addLibraryItem, updateLibraryItem, deleteLibraryItem, attachToJob, seedLibrary } from './library.mjs';
 import { MOTION_STYLES, isMotionLook, MEDIA_ROOT, listMedia, mediaPath, mediaThumb, warmThumbs, motionBoard, startMotionRender, skillDir } from './motion.mjs';
@@ -76,11 +76,13 @@ function storyboard(id, ui) {   // ui: interface language for notes / names (fal
   const langs = brief.production && brief.languages?.length ? brief.languages : storyLanguages(story), first = langs[0];
   const look = LOOKS[brief.look]?.template ? brief.look : story.look || 'doodle';
   const template = LOOKS[look]?.template;
+  const presenter = (brief.production || story.production)?.presenter;
+  const presenterActions = presenter?.source && presenter.source !== "none" ? PRESENTER_ACTIONS : null;
   const stillsDir = `episodes/${id}/build/${first}/stills`;
   const tl = (() => { try { const s = readFileSync(path.join(jobDir(id), 'build', first, 'timeline.js'), 'utf8'); return JSON.parse(s.split('window.TL = ')[1].replace(/;\s*$/, '')); } catch { return null; } })();
   return {
     title: localize(story.title, first) || id, languages: langs, format: (() => { try { return resolveFormat((brief.production && brief.format) || story.format).id; } catch { return '16:9'; } })(), theme: typeof story.theme === 'object' ? story.theme.preset || 'custom' : story.theme || LOOKS[story.look]?.theme || 'paper', look, ...(template ? { cardFields: ['title', 'kicker', ...(template === 'stack' ? [] : ['detail']), ...(['minimal', 'paper'].includes(template) ? ['items'] : [])] } : {}),
-    review: templateReview(story, brief),
+    review: templateReview(story, brief), presenterActions,
     mood: story.mood || 'dark', duration: tl?.duration ?? null,
     director: (() => {   // Phase A proposal + AI-video prompts written by make.mjs (lib/director.mjs)
       const p = path.join(jobDir(id), 'build', 'proposal.md'); if (!existsSync(p)) return null;
@@ -95,7 +97,7 @@ function storyboard(id, ui) {   // ui: interface language for notes / names (fal
       return { characters: chars, items: cj?.items || [], frames: (cj?.frames || []).map(f => `/files/${f}?v=${v}`) };
     })(),
     scenes: story.scenes.map((s, i) => ({
-      i, ...(template ? { cards: Object.fromEntries(langs.map(l => [l, sceneCard(localize(s, l), localize(story.title, l))])) } : {}), note: localize(s.note, ui || first) || '', say: Object.fromEntries(langs.map(l => [l, localize(s.say, l) || ''])),
+      i, presenterAction: PRESENTER_ACTIONS.includes(s.presenterAction) ? s.presenterAction : "auto", ...(template ? { cards: Object.fromEntries(langs.map(l => [l, sceneCard(localize(s, l), localize(story.title, l))])) } : {}), note: localize(s.note, ui || first) || '', say: Object.fromEntries(langs.map(l => [l, localize(s.say, l) || ''])),
       transition: i === 0 ? null : (typeof s.transition === 'object' ? s.transition?.type : s.transition) || (s.keep ? 'none' : story.transition || 'curve'),
       layout: s.layout || null, keep: !!s.keep, cam: typeof s.cam === 'string' ? s.cam : s.cam ? 'focus' : 'push',
       from: tl?.scenes[i]?.from ?? null, to: tl?.scenes[i]?.to ?? null,
@@ -352,9 +354,17 @@ const server = http.createServer(async (req, res) => {
         if (!story) return send(res, 400, { error: 'This job has no story.json yet', code: 'no_story' });
         if (job.status !== 'storyboard' || running.has(id)) return send(res, 409, { error: 'Storyboard is busy', code: 'busy' });
         const langs = job.brief?.production && job.brief.languages?.length ? job.brief.languages : storyLanguages(story);
-        for (const e of Array.isArray(b.scenes) ? b.scenes : []) {
+        const edits = Array.isArray(b.scenes) ? b.scenes : [];
+        const presenter = (job.brief?.production || story.production)?.presenter;
+        if (edits.some(e => e?.presenterAction !== undefined &&
+            (!presenter?.source || presenter.source === 'none' || !PRESENTER_ACTIONS.includes(e.presenterAction)))) {
+          return send(res, 400, { error: 'Choose a valid action for the configured presenter', code: 'presenter_action' });
+        }
+        for (const e of edits) {
           const scene = Number.isInteger(e?.i) && story.scenes[e.i];
           if (!scene) continue;
+          if (e.presenterAction === 'auto') delete scene.presenterAction;
+          else if (e.presenterAction) scene.presenterAction = e.presenterAction;
           if (e.say) scene.say = Object.fromEntries(langs.map(l => [l, typeof e.say[l] === 'string' ? e.say[l].slice(0, 1000) : localize(scene.say, l)]));
           if (e.cards && LOOKS[job.brief?.look || story.look]?.template) {
             const cards = Object.fromEntries(langs.map(lang => {
@@ -375,7 +385,7 @@ const server = http.createServer(async (req, res) => {
               [key, Object.fromEntries(langs.map(lang => [lang, cards[lang][key]]))])) };
           }
         }
-        writeJson(file, story); setStatus(id, 'storyboarding', 'Текст обновлён, перерисовываю кадры'); restill(id);
+        writeJson(file, story); setStatus(id, 'storyboarding', 'Сцены обновлены, перерисовываю кадры'); restill(id);
         return send(res, 200, getJob(id));
       }
       if (M === 'POST' && action === 'retry') {

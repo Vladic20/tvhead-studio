@@ -1,8 +1,9 @@
 // Shared by the render page and the presenter picker.
 window.presenterArtwork = function presenterArtwork(design, frame = 0, speaking = false, direction = {}) {
   const { outfit, face, ink } = design.colors;
+  const reacting = direction.reacting;
   const blink = frame % 91 >= 85 ? .13 : 1;
-  const open = speaking ? 4 + 8 * Math.abs(Math.sin(frame * .65)) : 3;
+  const open = reacting ? 10 : speaking ? 4 + 8 * Math.abs(Math.sin(frame * .65)) : 3;
   const arm = Math.sin(frame / 19) * 7 - (speaking ? (direction.staged ? 12 : 16) : 0);
   const point = direction.point || 0;
   const handX = 284 + point * 53, handY = 332 - point * 79;
@@ -25,6 +26,8 @@ window.presenterArtwork = function presenterArtwork(design, frame = 0, speaking 
   const eyes = [126,229].map(x => '<ellipse cx="' + x + '" cy="189" rx="' + (animal ? 14 : 9) + '" ry="' + 17 * blink +
     '" fill="' + (animal ? '#fff7e7' : ink) + '" stroke="none"/>' + (animal ? '<ellipse cx="' + (x + 3 + point * 4) + '" cy="190" rx="6" ry="' +
     8 * blink + '" fill="' + ink + '" stroke="none"/>' : '')).join('');
+  const brows = reacting ? '<path d="M108 153q15-13 33-4m72 0q17-9 33 4" fill="none" stroke="' +
+    (animal ? '#fff7e7' : ink) + '" stroke-width="6" stroke-linecap="round"/>' : '';
   const accessory = design.accessory === 'glasses'
     ? '<g fill="none" stroke="#fff9e9" stroke-width="5"><rect x="101" y="172" width="49" height="33" rx="11"/><rect x="205" y="172" width="49" height="33" rx="11"/><path d="M150 183q27-9 55 0"/></g>'
     : design.accessory === 'headphones'
@@ -37,7 +40,7 @@ window.presenterArtwork = function presenterArtwork(design, frame = 0, speaking 
     '"/><path transform="rotate(' + arm + ' 249 298)" d="M238 285q48 3 62 35 6 22-25 21l-47-21Z" fill="' + ink +
     '"/><path d="M114 349l-23 41h62l13-31m39 0 11 31h58l-22-42" fill="' + ink +
     '"/><path d="M109 274Q176 248 243 275l18 72q-10 42-82 40-68-2-88-39Z" fill="' + outfit +
-    '"/><path d="M141 294q39 32 77 0m-58 17v29m41-29v29" fill="none" opacity=".42"/>' + gesture + head + eyes + accessory +
+    '"/><path d="M141 294q39 32 77 0m-58 17v29m41-29v29" fill="none" opacity=".42"/>' + gesture + head + eyes + brows + accessory +
     '<ellipse cx="179" cy="' + (animal ? 253 : 221) + '" rx="13" ry="' + open + '" fill="' + ink + '" stroke="none"/></g>';
 };
 
@@ -54,14 +57,21 @@ function renderPresenter(t) {
   const cfg = TL.presenter, sc = TL.scenes[sceneIndex(t)];
   if (!cfg || !sc.presenter) return '';
   const frame = Math.floor(t * 30), local = t - sc.from;
-  const speaking = (sc.presenterSpeech || []).some(([a,b]) => a <= t && t <= b);
+  const action = sc.presenterAction;
+  const reacting = action === 'react';
+  const speaking = !reacting && (sc.presenterSpeech || []).some(([a,b]) => a <= t && t <= b);
   const stage = presenterStage(sc);
   const previous = TL.scenes[sc.index - 1];
   const next = TL.scenes[sc.index + 1];
   const progress = (t - sc.from) / (sc.to - sc.from);
   const endCard = sc.index === TL.scenes.length - 1 && TL.finish?.cta && TL.finish.text && progress > .59;
   const pointAt = Math.min(.60, (sc.to - sc.from) * .105) + .17;
-  const point = stage && !endCard ? Math.max(0, Math.sin(Math.PI * Math.min(1, Math.max(0, (local - pointAt) / .86)))) : 0;
+  const clampUnit = n => Math.max(0, Math.min(1, n));
+  const autoPoint = stage && !endCard && !['explain', 'point', 'react'].includes(action);
+  const automaticGesture = autoPoint ? Math.sin(Math.PI * clampUnit((local - pointAt) / .86)) : 0;
+  const point = action === 'point' ? Math.min(clampUnit((progress - .10) * 8), clampUnit((.94 - progress) * 9)) : automaticGesture;
+  const reaction = reacting ? Math.sin(Math.PI * clampUnit((progress - .14) * 2.85)) : 0;
+  const exit = next?.presenterAction === 'off' ? 1 - clampUnit((sc.to - t) / .24) : 0;
   let width, x, y, opacity, platform = '';
   if (stage) {
     ({ width, x } = stage);
@@ -81,16 +91,20 @@ function renderPresenter(t) {
     y = H * .78 - width * 1.16 + 4 * Math.sin(t * 3);
     opacity = previous?.presenter ? 1 : Math.min(1, Math.max(0, local * 7));
   }
+  opacity = Math.min(opacity, 1 - exit);
+  x += width * (exit * .08 - point * .055);
+  y -= width * reaction * .04;
   let figure;
   if (cfg.design) {
     const scale = width / 360;
-    const mirrored = stage ? ' translate(360 0) scale(-1 1)' : '';
+    const mirrored = stage || action === 'point' ? ' translate(360 0) scale(-1 1)' : '';
+    const nod = reacting ? ' rotate(' + (-4 - reaction * 5) + ' 180 385)' : '';
     figure = '<g transform="translate(' + x + ' ' + y + ') scale(' + scale + ')' + mirrored + '">' +
-      window.presenterArtwork(cfg.design, frame, speaking, { staged: Boolean(stage), point }) + '</g>';
+      window.presenterArtwork(cfg.design, frame, speaking, { staged: Boolean(stage), point, reacting }) + '</g>';
   } else {
     const pose = cfg.images[speaking && cfg.images.length > 1 ? 1 : 0];
     const height = width * (stage ? 1.09 : 1.16);
-    figure = '<image href="' + esc(pose) + '" x="' + x + '" y="' + (stage ? stage.floor - height : y) + '" width="' + width +
+    figure = '<image href="' + esc(pose) + '" x="' + x + '" y="' + (stage ? stage.floor - height - width * reaction * .04 : y) + '" width="' + width +
       '" height="' + height + '" preserveAspectRatio="xMidYMax meet"/>';
   }
   return '<g data-presenter="' + (stage ? 'scene' : 'corner') + '" opacity="' + opacity + '">' + platform + figure + '</g>';
