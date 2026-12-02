@@ -401,3 +401,22 @@ Object.assign(I18N.en, {"production.card": "On-screen text", "production.card.ti
 
 I18N.ru['production.removeAudio'] = 'Убрать запись';
 I18N.en['production.removeAudio'] = 'Remove recording';
+
+Object.assign(I18N.ru, {
+  'compare.title': 'Сравнить варианты', 'compare.help': 'Один и тот же момент сцены в трёх вариантах монтажа. Текст и тайминг общие.',
+  'compare.scene': 'Сцена', 'compare.sceneN': 'Сцена {n}', 'compare.time': 'Кадр на отметке {time}',
+  'compare.loading': 'Готовлю три кадра…', 'compare.applying': 'Применяю вариант…', 'compare.panda': 'Панда в начале и финале',
+  'compare.use': 'Применить вариант', 'compare.useNamed': 'Применить стиль «{look}»', 'compare.refresh': 'Обновить кадры', 'compare.saveFirst': 'Сохрани правки раскадровки перед сравнением.',
+  'err.compare_unavailable': 'Для сравнения нужна готовая раскадровка встроенного движка.',
+  'err.compare_scene': 'Выбери сцену и вариант раскадровки.', 'err.compare_busy': 'Другая сцена ещё сравнивается. Повтори через несколько секунд.',
+  'err.compare_stale': 'Раскадровка изменилась. Обнови кадры сравнения.'
+});
+Object.assign(I18N.en, {
+  'compare.title': 'Compare variants', 'compare.help': 'The same moment and script in three editing styles.',
+  'compare.scene': 'Scene', 'compare.sceneN': 'Scene {n}', 'compare.time': 'Frame at {time}',
+  'compare.loading': 'Preparing three frames…', 'compare.applying': 'Applying variant…', 'compare.panda': 'Panda in the first and last scenes',
+  'compare.use': 'Apply variant', 'compare.useNamed': 'Apply {look}', 'compare.refresh': 'Refresh frames', 'compare.saveFirst': 'Save the storyboard edits before comparing.',
+  'err.compare_unavailable': 'Comparison requires a ready storyboard from the built-in renderer.',
+  'err.compare_scene': 'Choose a storyboard scene and variant.', 'err.compare_busy': 'Another scene is being compared. Try again in a few seconds.',
+  'err.compare_stale': 'The storyboard changed. Refresh the comparison frames.'
+});

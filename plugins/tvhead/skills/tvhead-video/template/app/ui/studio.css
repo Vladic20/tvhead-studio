@@ -166,3 +166,26 @@ dialog.presenter-dialog { width: min(660px, calc(100vw - 24px)); max-height: 88v
 
 .production audio { width: 100%; }
 .libcard .img > svg { display: block; width: auto; height: 100%; margin-inline: auto; }
+
+#compareEntry { margin: 14px 0; }
+dialog.compare-dialog { width: min(1120px, calc(100vw - 24px)); max-height: 90vh; overflow-y: auto; padding: clamp(14px, 2.4vw, 26px); }
+.compare-header, .compare-controls { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.compare-header h2 { margin: 0; }
+.compare-header p { color: var(--muted); margin: 6px 0 0; }
+.compare-header .compare-close { font-size: 21px; padding: 4px 12px; }
+.compare-controls { align-items: end; flex-wrap: wrap; margin: 16px 0; }
+.compare-controls label { display: grid; flex: 1 1 300px; max-width: 620px; gap: 5px; font-size: 13px; font-weight: 650; min-width: 0; }
+.compare-frames { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.compare-frames[aria-busy=true] { min-height: 160px; }
+.compare-card { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: #fff; }
+.compare-image { position: relative; overflow: hidden; background: #1c2335; aspect-ratio: 16 / 9; }
+.compare-image img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
+.portrait-previews .compare-image { aspect-ratio: auto; height: clamp(190px, 49vh, 500px); }
+.compare-card-label { display: flex; flex-direction: column; align-items: start; padding: 12px; flex: 1; }
+.compare-card-label h3 { font: 700 15px/1.3 "Segoe UI", system-ui; margin: 0; }
+.compare-card-label p { color: var(--muted); font-size: 12px; margin: 4px 0 10px; }
+.compare-card-label .btn { margin-top: auto; }
+@media (max-width: 650px) {
+  .compare-frames { grid-template-columns: minmax(0,1fr); }
+  .portrait-previews .compare-image { height: min(390px,58vh); }
+}

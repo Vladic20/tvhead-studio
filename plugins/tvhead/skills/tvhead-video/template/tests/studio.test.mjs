@@ -6,6 +6,7 @@ import path from 'node:path';
 import { buildPrompt, codexArgs, effectiveModel, ensureAgentsFile, validCodexModel } from '../lib/handoff.js';
 import { LOOKS, resolveLook, resolveTheme, buildTimeline, estimateClip } from '../lib/story.mjs';
 import { normalizeProduction, presenterInScene, sceneCard } from '../lib/production.mjs';
+import { previewTimeline, VARIANTS } from '../app/compare.mjs';
 import { DEFAULT_VOICES } from '../lib/voice.mjs';
 
 test('Codex uses the model selected on a job and accepts both GPT-6.2 variants', () => {
@@ -83,4 +84,32 @@ test('a recording plays once and aligns scene boundaries with the supplied recor
   assert.equal(tl.scenes[1].from,1.6);
   assert.equal(tl.subs[1].from,1.6);
   assert.equal(tl.voice.length,1);
+});
+
+test('comparison reuses the script, caption cues and each scene boundary across all three frames', () => {
+  const snapshot = {
+    lang: 'ru', brief: { production: { finish: { accent: '#a22377' } } },
+    story: { title: { ru: 'Монтаж' }, scenes: [
+      { say: { ru: 'Первое действие' }, card: { title: { ru: 'Начало' } } },
+      { say: { ru: 'Второе действие' } }, { say: { ru: 'Итог' } },
+    ] },
+    timeline: { format: '9:16', world: { w: 720, h: 1280 }, duration: 7, captions: true,
+      voice: [{ file: 'locally-uploaded.wav' }], scripts: ['episode-art.js'],
+      subs: [{ from: .3, to: 1, words: [['Первое', .3]] }],
+      scenes: [{ from: 0, to: 2.5 }, { from: 2.5, to: 4.25 }, { from: 4.25, to: 7 }] },
+  };
+  const variations = VARIANTS.map(variant => previewTimeline(snapshot,variant));
+  assert.equal(variations.length,3);
+  assert.deepEqual(variations.map(tl => tl.scenes.map(s => s.presenter)), [
+    [false,false,false], [true,false,true], [false,false,false],
+  ]);
+  for (const tl of variations) {
+    assert.equal(tl.duration,7);
+    assert.deepEqual(tl.scenes.map(s => [s.from,s.to]), [[0,2.5],[2.5,4.25],[4.25,7]]);
+    assert.deepEqual(tl.scenes.map(s => s.card.title), ['Начало','Второе действие','Итог']);
+    assert.equal(tl.subs, snapshot.timeline.subs);
+    assert.equal(tl.voice, undefined);
+    assert.deepEqual(tl.scripts, []);
+    assert.equal(tl.finish.accent,'#a22377');
+  }
 });

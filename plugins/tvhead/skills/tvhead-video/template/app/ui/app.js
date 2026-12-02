@@ -234,6 +234,7 @@ async function refreshDetail(force) {
   if (j.brief?.plan || j.brief?.references?.length) html += briefPlanHtml(j.brief);
   if (j.brief && (j.brief.libraryItems?.length || j.brief.castIdeas || j.brief.worldIdeas)) html += briefCastHtml(j.brief);
   if (j.storyboard?.cast && ['storyboard', 'rendering', 'done', 'revise', 'error'].includes(j.status)) html += castHtml(j.storyboard);
+  if (j.status === 'storyboard' && j.storyboard && !j.storyboard.motion) html += '<div id="compareEntry"></div>';
   if (j.storyboard && ['storyboard', 'rendering', 'done', 'revise', 'error'].includes(j.status)) html += boardHtml(j);
   if (j.status === 'storyboard') html += `<div class="actions">
       <button class="btn primary big" style="width:auto" id="goRender">${h(t('render.go'))}</button>

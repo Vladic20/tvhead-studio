@@ -11,6 +11,7 @@ import path from 'node:path';
 import { STUDIO, EPISODES, APP_STATE, getJob, saveJob, setStatus, listJobs, createJob, claudeWatching, jobDir, readJson, writeJson } from './jobs.mjs';
 import { THEMES, LOOKS, localize, storyLanguages, resolveFormat } from '../lib/story.mjs';
 import { MUSIC_PRESETS } from '../lib/music.mjs';
+import { compareScene, chooseComparison } from './compare.mjs';
 import { prepareProduction } from './production.mjs';
 import { PRESENTER_TYPES, PRESENTER_PALETTES, sceneCard } from '../lib/production.mjs';
 import { defaultVoice, provider } from '../lib/voice.mjs';
@@ -319,6 +320,16 @@ const server = http.createServer(async (req, res) => {
       const [, id, action] = m, job = getJob(id);
       if (!job) return send(res, 404, { error: 'No such job', code: 'job_not_found' });
       if (M === 'GET' && !action) return send(res, 200, { ...job, storyboard: job.brief?.family === 'motion' ? motionBoard(id) : storyboard(id, ['en', 'ru'].includes(url.searchParams.get('ui')) ? url.searchParams.get('ui') : null), running: running.has(id) });
+      if (M === 'POST' && action === 'compare') {
+        const input = await body(req);
+        return send(res, 200, await compareScene(id, input.scene ?? 0, running));
+      }
+      if (M === 'POST' && action === 'choosevariant') {
+        const input = await body(req);
+        const updated = chooseComparison(id, input, running);
+        restill(id);
+        return send(res, 200, updated);
+      }
       if (M === 'POST' && action === 'approve') {
         if (job.status !== 'storyboard' && job.status !== 'rendering') return send(res, 409, { error: 'Storyboard is not ready to render', code: 'busy' });
         return send(res, 200, job.brief?.family === 'motion' ? startMotionRender(id, running) : startRender(id));

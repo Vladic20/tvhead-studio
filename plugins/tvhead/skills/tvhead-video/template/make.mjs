@@ -54,7 +54,10 @@ const briefFile = path.join(epDir, 'brief.json');
 const brief = existsSync(briefFile) ? JSON.parse(readFileSync(briefFile, 'utf8')) : {};
 const production = brief.production || storyRaw.production;
 const narrationMode = production?.narration?.mode || 'fish';
-if (brief.look && LOOKS[brief.look]?.template) storyRaw.look = brief.look;
+if (brief.look && LOOKS[brief.look]?.template) {
+  storyRaw.look = brief.look;
+  if (brief.production?.useTemplateTheme) storyRaw.theme = LOOKS[brief.look].theme;
+}
 if (brief.production && brief.languages?.length) storyRaw.languages = brief.languages;
 if (brief.production && brief.format) storyRaw.format = brief.format;
 if (brief.production && typeof brief.captions === 'boolean') storyRaw.captions = brief.captions;
@@ -134,8 +137,13 @@ for (const lang of (STILLS && !DIRECTOR ? langs.slice(0, 1) : langs)) {
   catch (e) { fail(`voice: ${e.message}`); }
 
   // 2) timeline
-  const TL = buildTimeline(story, V.clips, { lang, assetBase, format: FMT.id, recording: V.recording, presenter, presenterScenes, presenterMuted: narrationMode === "silent",
-    cards: LOOKS[story.look]?.template && story.scenes.map(s => sceneCard(s, story.title)),
+  // Editing templates own their layers. Keep the script and cues while dropping incompatible scene art.
+  const template = LOOKS[story.look]?.template;
+  const renderStory = template ? {
+    ...story, scripts: [], scenes: story.scenes.map(({ ae, props, cast, change, ...scene }) => scene),
+  } : story;
+  const TL = buildTimeline(renderStory, V.clips, { lang, assetBase, format: FMT.id, recording: V.recording, presenter, presenterScenes, presenterMuted: narrationMode === "silent",
+    cards: template && story.scenes.map(s => sceneCard(s, story.title)),
     finish: production?.finish || { cta: false, accent: '', text: '' } });
   // After Effects animations (Lottie JSON): inline every referenced file — the page runs from file:// and can't fetch them
   for (const sc of TL.scenes) for (const it of sc.items) if (it.type === 'lottie' && it.src && !(TL.lottie && TL.lottie[it.src])) {

@@ -17,6 +17,7 @@ For Codex, ChatGPT, Cursor or any other agent: start with [`AGENTS.md`](AGENTS.m
 
 - Pick GPT‑6.2 Sol or Astra per brief in Codex CLI, or export the brief to Codex Desktop or Claude Code.
 - Choose one of five editing templates (One Dot, Paper & Marker, Word Structure, Street Poster and Exploded 3D), or use a built-in look such as Risograph Print or Signal Room. Templates support 16:9 and 9:16, editable scene text, accent colors and an optional end card.
+- Compare three editing treatments from an existing storyboard with the same script and scene timing, then apply one to the project.
 - Choose a presenter independently from narration. Use Panda, Raccoon or TV-head, upload image poses, or save a design from the built-in creator. Narration can use Fish Audio, an uploaded recording with approximate captions, or no spoken audio. The standalone Remotion presets use their own presenter and narration workflow.
 
 Set up the local app with Node.js 22, Chrome and ffmpeg:
