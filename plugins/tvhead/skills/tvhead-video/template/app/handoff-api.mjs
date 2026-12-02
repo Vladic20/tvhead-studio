@@ -6,7 +6,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { STUDIO, getJob, saveJob, setStatus, jobDir, readJson, writeJson } from './jobs.mjs';
+import { STUDIO, getJob, setStatus, jobDir, setJobEngine } from './jobs.mjs';
 import { HAS_CODEX_CLI, TARGETS, codexStatus, validCodexModel, buildPrompt, exportPackage, startCodexCli, openInCodexDesktop, openFolder } from '../lib/handoff.js';
 
 const HAS_CLAUDE_CLI = !spawnSync(process.platform === 'win32' ? 'where' : 'which', ['claude'], { windowsHide: true }).status;
@@ -18,13 +18,6 @@ function need(jobId, target, targets = TARGETS) {
   const job = getJob(jobId);
   if (!job || !existsSync(path.join(jobDir(jobId), 'brief.json'))) throw bad('No such job', 'job_not_found');
   return job;
-}
-function setEngine(id, engine, codexModel) {
-  const file = path.join(jobDir(id), 'brief.json'), brief = readJson(file) || {};
-  brief.engine = engine;
-  if (codexModel) brief.codexModel = codexModel;
-  writeJson(file, brief);
-  const job = getJob(id); job.brief = { ...(job.brief || {}), engine, ...(codexModel ? { codexModel } : {}) }; delete job.notice; saveJob(job);
 }
 const lastFeedback = job => ['revise', 'error'].includes(job.status) ? job.feedback?.at(-1)?.text : undefined;
 
@@ -48,10 +41,10 @@ export async function route({ res, url, p, M, send, body, running, onReady }) {
     if (b.target === 'codex') {
       if (!HAS_CODEX_CLI) throw bad('Codex CLI is not installed: export the brief and open it in Codex Desktop instead', 'no_codex');
       if (b.codexModel && !validCodexModel(b.codexModel)) throw bad('Unknown Codex model', 'bad_model');
-      setEngine(id, 'codex', b.codexModel);
+      setJobEngine(id, 'codex', b.codexModel);
       startCodexCli(id, lastFeedback(job), { running, onReady });
     } else {   // the headless Claude CLI run stays in app/server.mjs; here the job is only given to the chat session (bridge wait)
-      setEngine(id, 'session');
+      setJobEngine(id, 'session');
       if (job.status === 'error') setStatus(id, existsSync(path.join(jobDir(id), 'story.json')) ? 'storyboard' : 'brief', 'Передано Claude в чате', { error: null });
     }
     return send(res, 200, { ...getJob(id), running: running.has(id) }), true;

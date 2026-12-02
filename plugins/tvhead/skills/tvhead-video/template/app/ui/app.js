@@ -220,6 +220,7 @@ async function refreshDetail(force) {
   if (state.editing && j.status === 'storyboard') return;   // preserve edits during overlapping detail refreshes
   lastSig = sig;
   const d = $('#detail'), step = STEP_OF[j.status];
+  const revising = Boolean(j.feedback?.length) && j.history?.at(-1)?.status !== 'brief';
   let html = `<div class="dhead"><div><h2>${h(j.brief?.topic || j.id)}</h2>
       <div class="meta">${h(j.id)} · ${h((j.brief?.languages || []).join(' + ').toUpperCase())} · ${h(j.storyboard?.format || j.brief?.format || '16:9')} · ~${h(j.brief?.duration || '?')} ${h(t('sec'))} · ${h(t('meta.look'))}: ${h(I18N.en['look.' + (j.brief?.look || 'doodle')] ? t('look.' + (j.brief?.look || 'doodle')) : j.brief?.look)} ${j.brief?.family === 'motion' ? '' : ` · ${h(t('meta.style'))}: ${h(I18N.en['theme.' + j.brief?.theme] ? t('theme.' + j.brief.theme) : j.brief?.theme || 'paper')}`}${j.brief?.refs?.length ? ` · ${h(t('meta.refs'))}: ${j.brief.refs.length}` : ''}</div></div>
       <span class="chip ${h(j.status)}">${h(statusText(j.status))}</span></div>
@@ -227,7 +228,7 @@ async function refreshDetail(force) {
 
   if (j.status === 'brief' || j.status === 'revise' || j.status === 'storyboarding') {
     const listening = state.status?.claude.watching, codex = j.brief?.engine === 'codex', cli = j.brief?.engine === 'cli' || codex;
-    const text = t(codex ? (j.status === 'storyboarding' ? 'wait.codex' : 'wait.codex.ack') : j.status === 'storyboarding' ? 'wait.storyboarding' : listening || cli ? (j.status === 'revise' ? 'wait.revise' : 'wait.ack') : 'wait.idle');
+    const text = t(codex ? (revising ? 'wait.codex.revise' : j.status === 'storyboarding' ? 'wait.codex' : 'wait.codex.ack') : j.status === 'storyboarding' ? 'wait.storyboarding' : listening || cli ? (j.status === 'revise' ? 'wait.revise' : 'wait.ack') : 'wait.idle');
     const last = j.history?.length ? j.history[j.history.length - 1] : null;
     html += `<div class="wait">${tvSvg()}<div><b>${h(text)}</b>${last ? `<div class="meta">${h(I18N.en['hist.' + last.status] ? t('hist.' + last.status) : last.msg)}</div>` : ''}</div></div>`;
     if (j.notice === 'cli_login' && j.status === 'brief') html += `<div class="notice">${t('cli.login')}</div>`;
@@ -244,7 +245,7 @@ async function refreshDetail(force) {
   if (j.status === 'storyboard') html += `<div class="actions">
       <button class="btn primary big" style="width:auto" id="goRender">${h(t('render.go'))}</button>
 
-      <div class="fb"><textarea id="fbText" rows="2" placeholder="${h(t('fb.ph'))}"></textarea>
+      <div class="fb"><textarea id="fbText" rows="2" aria-label="${h(t('fb.label'))}" placeholder="${h(t('fb.ph'))}"></textarea>
       <button class="btn" id="sendFb">${h(t('fb.send'))}</button></div></div>`;
   if (j.status === 'rendering') html += renderProgress(j);
   if (j.status === 'done' || (j.outputs && Object.keys(j.outputs).length)) html += videosHtml(j);
@@ -266,7 +267,7 @@ async function refreshDetail(force) {
   $('#goRender')?.addEventListener('click', event => projectAction(event.currentTarget, 'approve'));
   $('#sendFb')?.addEventListener('click', event => {
     const text = $('#fbText').value.trim();
-    if (text) projectAction(event.currentTarget, 'feedback', { text }); else $('#fbText').focus();
+    if (text) projectAction(event.currentTarget, 'feedback', { text, target: 'codex' }); else $('#fbText').focus();
   });
   $('#retry')?.addEventListener('click', event => projectAction(event.currentTarget, 'retry'));
   const markSceneEdit = () => {

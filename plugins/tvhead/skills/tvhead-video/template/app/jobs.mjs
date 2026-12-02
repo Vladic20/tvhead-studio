@@ -38,6 +38,14 @@ export function setStatus(id, status, msg = '', extra = {}) {
   job.history = [...(job.history || []), { t: new Date().toISOString(), status, msg }].slice(-40);
   return saveJob(job);
 }
+export function setJobEngine(id, engine, codexModel) {
+  const file = path.join(jobDir(id), 'brief.json'), brief = readJson(file) || {};
+  brief.engine = engine;
+  if (codexModel) brief.codexModel = codexModel;
+  writeJson(file, brief);
+  const job = getJob(id); job.brief = { ...(job.brief || {}), engine, ...(codexModel ? { codexModel } : {}) }; delete job.notice; saveJob(job);
+}
+
 export function listJobs() {
   if (!existsSync(EPISODES)) return [];
   return readdirSync(EPISODES).filter(d => !d.startsWith('_') && existsSync(path.join(EPISODES, d, 'job.json')))

@@ -8,7 +8,7 @@ import http from 'node:http';
 import { spawn, spawnSync } from 'node:child_process';
 import { createReadStream, existsSync, statSync, readFileSync, writeFileSync, mkdirSync, rmSync, unlinkSync, copyFileSync, createWriteStream } from 'node:fs';
 import path from 'node:path';
-import { STUDIO, EPISODES, APP_STATE, getJob, saveJob, setStatus, listJobs, createJob, claudeWatching, jobDir, readJson, writeJson } from './jobs.mjs';
+import { STUDIO, EPISODES, APP_STATE, getJob, saveJob, setStatus, setJobEngine, listJobs, createJob, claudeWatching, jobDir, readJson, writeJson } from './jobs.mjs';
 import { THEMES, LOOKS, localize, storyLanguages, resolveFormat } from '../lib/story.mjs';
 import { MUSIC_PRESETS } from '../lib/music.mjs';
 import { compareScene, chooseComparison } from './compare.mjs';
@@ -344,9 +344,14 @@ const server = http.createServer(async (req, res) => {
         const b = await body(req), text = String(b.text || '').trim();
         if (getJob(id)?.status !== 'storyboard' || running.has(id)) return send(res, 409, { error: 'Storyboard is not ready for revisions', code: 'busy' });
         if (!text) return send(res, 400, { error: 'The notes are empty', code: 'empty_feedback' });
+        if (b.target !== undefined && b.target !== 'codex') return send(res, 400, { error: 'Unknown revision target', code: 'bad_target' });
+        if (b.target === 'codex' && !HAS_CODEX_CLI) return send(res, 503, { error: 'Codex CLI is unavailable', code: 'no_codex' });
         job.feedback = [...(job.feedback || []), { t: new Date().toISOString(), text }]; saveJob(job);
         setStatus(id, 'revise', job.brief?.uiLang === 'ru' ? 'Правки отправлены' : 'Revision sent');
-        if (job.brief?.engine === 'cli' || job.brief?.engine === 'codex') startClaudeCli(id, text);
+        if (b.target === 'codex') {
+          setJobEngine(id, 'codex');
+          startCodexCli(id, text, { running, onReady: autoRenderWhenReady });
+        } else if (job.brief?.engine === 'cli' || job.brief?.engine === 'codex') startClaudeCli(id, text);
         return send(res, 200, getJob(id));
       }
       if (M === 'POST' && action === 'narration') {   // inline narration edits from the storyboard: { scenes: [{ i, say: { en, ru } }] }
