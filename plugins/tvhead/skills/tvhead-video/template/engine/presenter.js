@@ -1,0 +1,52 @@
+// Shared by the render page and the presenter picker.
+window.presenterArtwork = function presenterArtwork(design, frame = 0, speaking = false) {
+  const { outfit, face, ink } = design.colors;
+  const blink = frame % 91 >= 85 ? .13 : 1;
+  const open = speaking ? 4 + 8 * Math.abs(Math.sin(frame * .65)) : 3;
+  const arm = Math.sin(frame / 19) * 7 - (speaking ? 16 : 0);
+  const animal = design.type !== 'tv';
+  const ears = design.type === 'raccoon'
+    ? '<path d="M66 144 51 84q-4-25 16-21l67 43m96 0 64-43q20-6 15 20l-14 65" fill="' + ink + '"/>'
+    : '<circle cx="81" cy="111" r="42" fill="' + ink + '"/><circle cx="279" cy="111" r="42" fill="' + ink + '"/>';
+  const mask = design.type === 'raccoon'
+    ? '<path d="M58 159Q120 129 177 180Q239 129 302 159l-10 45q-40 26-115-5-80 31-112 3Z" fill="' + ink + '"/>'
+    : '<ellipse cx="115" cy="192" rx="43" ry="49" fill="' + ink + '" stroke="none"/><ellipse cx="240" cy="192" rx="43" ry="49" fill="' + ink + '" stroke="none"/>';
+  const head = animal ? ears +
+    '<path d="M52 167Q69 98 177 100Q283 99 307 171Q328 269 210 292Q87 306 56 244Q41 217 52 167Z" fill="' + face + '"/>' + mask +
+    '<path d="M158 224q22-13 44 0q-10 21-22 20q-12-1-22-20Z" fill="' + ink + '"/>'
+    : '<path d="M139 111 116 69m99 42 27-44" fill="none" stroke-linecap="round"/><rect x="55" y="106" width="250" height="180" rx="36" fill="' + ink +
+    '"/><rect x="72" y="123" width="216" height="144" rx="25" fill="' + face + '"/>';
+  const eyes = [126,229].map(x => '<ellipse cx="' + x + '" cy="189" rx="' + (animal ? 14 : 9) + '" ry="' + 17 * blink +
+    '" fill="' + (animal ? '#fff7e7' : ink) + '" stroke="none"/>' + (animal ? '<ellipse cx="' + (x+3) + '" cy="190" rx="6" ry="' +
+    8 * blink + '" fill="' + ink + '" stroke="none"/>' : '')).join('');
+  const accessory = design.accessory === 'glasses'
+    ? '<g fill="none" stroke="#fff9e9" stroke-width="5"><rect x="101" y="172" width="49" height="33" rx="11"/><rect x="205" y="172" width="49" height="33" rx="11"/><path d="M150 183q27-9 55 0"/></g>'
+    : design.accessory === 'headphones'
+      ? '<path d="M64 188C45 56 313 54 297 188" fill="none" stroke="' + ink + '" stroke-width="13"/><rect x="50" y="177" width="27" height="47" rx="10" fill="' + outfit + '"/><rect x="283" y="177" width="27" height="47" rx="10" fill="' + outfit + '"/>'
+      : design.accessory === 'cap'
+        ? '<path d="M103 120q10-53 77-54 66 0 84 54H103Z" fill="' + outfit + '"/><path d="M165 117h117q-10 22-111 13Z" fill="' + outfit + '"/>'
+        : '';
+  return '<g stroke="' + ink + '" stroke-width="8" stroke-linejoin="round"><ellipse cx="180" cy="396" rx="108" ry="12" opacity=".22" fill="' + ink +
+    '" stroke="none"/><path d="M109 286q-47 10-53 53 24 31 66-3m113-51q50 14 55 54-22 35-62-4" fill="' + ink +
+    '"/><path transform="rotate(' + arm + ' 249 298)" d="M238 285q48 3 62 35 6 22-25 21l-47-21Z" fill="' + ink +
+    '"/><path d="M114 349l-23 41h62l13-31m39 0 11 31h58l-22-42" fill="' + ink +
+    '"/><path d="M109 274Q176 248 243 275l18 72q-10 42-82 40-68-2-88-39Z" fill="' + outfit +
+    '"/><path d="M141 294q39 32 77 0m-58 17v29m41-29v29" fill="none" opacity=".42"/>' + head + eyes + accessory +
+    '<ellipse cx="179" cy="' + (animal ? 253 : 221) + '" rx="13" ry="' + open + '" fill="' + ink + '" stroke="none"/></g>';
+};
+
+function renderPresenter(t) {
+  const cfg = TL.presenter, sc = TL.scenes[sceneIndex(t)];
+  if (!cfg || !sc.presenter) return '';
+  const frame = Math.floor(t * 30), local = t - sc.from;
+  const speaking = (sc.presenterSpeech || []).some(([a,b]) => a <= t && t <= b);
+  const width = Math.min(W * (PORTRAIT ? .30 : .21), H * .34);
+  const x = W - width - (PORTRAIT ? .09 : .065) * W;
+  const y = H * .78 - width * 1.16 + 4 * Math.sin(t * 3);
+  const opacity = TL.scenes[sc.index - 1]?.presenter ? 1 : Math.min(1, Math.max(0, local * 7));
+  if (cfg.design) return '<g opacity="' + opacity + '" transform="translate(' + x + ' ' + y + ') scale(' + width / 360 + ')">' +
+    window.presenterArtwork(cfg.design, frame, speaking) + '</g>';
+  const pose = cfg.images[speaking && cfg.images.length > 1 ? 1 : 0];
+  return '<image href="' + esc(pose) + '" opacity="' + opacity + '" x="' + x + '" y="' + y + '" width="' + width +
+    '" height="' + width * 1.16 + '" preserveAspectRatio="xMidYMax meet"/>';
+}

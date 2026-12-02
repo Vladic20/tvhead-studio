@@ -46,6 +46,10 @@
   /* 9:16: captions wrap and sit above the bottom ~18% that Shorts/Reels/TikTok cover with their own UI */
   .portrait .cap { bottom: 238px; width: max-content; max-width: 600px; white-space: normal; text-align: center; font-size: 46px; line-height: 1.08;
                   padding: 2px 16px 8px; border-radius: 14px; background: color-mix(in srgb, var(--paper-light) 80%, transparent); }
+  .template .cap { font: 700 31px/1.12 Arial, sans-serif; text-shadow: none; background: #0b1424ed; color: #d3d9e7;
+    border-radius: 9px; padding: 8px 13px; letter-spacing: 0; }
+  .template .cap .on { color: #fff; }
+  .template.portrait .cap { bottom: 230px; max-width: 550px; font-size: 30px; }
 </style></head>
 <body>
 <div id="defs"></div>
@@ -63,7 +67,7 @@
   // ?tl=<path to build/<lang>/timeline.js relative to this file>.
   // Load order: timeline → gsap (for custom scenes) → core → character → props → scene → episode scripts (TL.scripts).
   const TLQ = new URLSearchParams(location.search).get('tl') || '../episodes/demo/build/en/timeline.js';
-  [TLQ, '../node_modules/gsap/dist/gsap.min.js', '../node_modules/lottie-web/build/player/lottie_svg.min.js', 'core.js', 'character.js', 'looks.js', 'props.js', 'mgprops.js', 'sets.js', 'scene.js', 'cartoon.js', 'styles.js', 'styles/desk3d.js', 'styles/noir.js', 'styles/dota.js', 'styles/blocks.js', 'styles/pixel.js', 'styles/comic.js', 'styles/stickman.js', 'styles/underground.js', 'styles/marker.js', 'lottie.js', 'ae.js'].forEach(s => document.write(`<script src="${s}"><\/script>`));
+  [TLQ, '../node_modules/gsap/dist/gsap.min.js', '../node_modules/lottie-web/build/player/lottie_svg.min.js', 'core.js', 'character.js', 'looks.js', 'props.js', 'mgprops.js', 'sets.js', 'presenter.js', 'templates.js', 'scene.js', 'cartoon.js', 'styles.js', 'styles/desk3d.js', 'styles/noir.js', 'styles/dota.js', 'styles/blocks.js', 'styles/pixel.js', 'styles/comic.js', 'styles/stickman.js', 'styles/underground.js', 'styles/marker.js', 'lottie.js', 'ae.js'].forEach(s => document.write(`<script src="${s}"><\/script>`));
 </script>
 <script>
   // custom props written per episode (story.json "scripts": ["art/intro.js"]); make.mjs rewrites paths relative to this file
@@ -87,6 +91,7 @@
     const st = document.getElementById('stage');
     st.style.width = W + 'px'; st.style.height = H + 'px';
     if (PORTRAIT) st.classList.add('portrait');
+    if (TL.template) st.classList.add('template');
     st.classList.add('look-' + (TL.look || 'doodle'));
     if (TL.look === 'cartoon') st.classList.add('cartoon');
   })();

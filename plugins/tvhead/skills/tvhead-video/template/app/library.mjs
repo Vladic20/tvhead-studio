@@ -4,6 +4,7 @@
 // When a brief picks items, their images are copied into episodes/<job>/refs/library/ and a snapshot goes into brief.libraryItems.
 import { existsSync, mkdirSync, writeFileSync, copyFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
+import { presenterDesign } from '../lib/production.mjs';
 import { STUDIO, jobDir, readJson, writeJson } from './jobs.mjs';
 
 export const LIB_DIR = path.join(STUDIO, 'library');
@@ -13,7 +14,7 @@ export const KINDS = ['character', 'world', 'style', 'idea'];
 export function listLibrary() { return readJson(LIB_FILE, { items: [] }).items || []; }
 function save(items) { mkdirSync(LIB_DIR, { recursive: true }); writeJson(LIB_FILE, { items }); }
 
-export function addLibraryItem({ kind, title, notes, images = [] }) {
+export function addLibraryItem({ kind, title, notes, images = [], presenter }) {
   if (!KINDS.includes(kind)) throw new Error(`kind must be one of ${KINDS.join(', ')}`);
   if (!String(title || '').trim() && !String(notes || '').trim() && !images.length) throw Object.assign(new Error('Add a name, a description or an image'), { code: 'card_empty' });
   const id = `${kind}-${Date.now().toString(36)}${Math.floor(Math.random() * 1e4).toString(36)}`;
@@ -27,7 +28,8 @@ export function addLibraryItem({ kind, title, notes, images = [] }) {
     writeFileSync(path.join(STUDIO, rel), buf);
     return rel;
   });
-  const item = { id, kind, title: String(title || '').trim().slice(0, 120), notes: String(notes || '').trim().slice(0, 3000), images: files, createdAt: new Date().toISOString() };
+  const design = kind === 'character' && presenterDesign(presenter);
+  const item = { id, kind, ...(design ? { presenter: design } : {}), title: String(title || '').trim().slice(0, 120), notes: String(notes || '').trim().slice(0, 3000), images: files, createdAt: new Date().toISOString() };
   save([item, ...listLibrary()]);
   return item;
 }
@@ -52,7 +54,23 @@ export function attachToJob(jobId, ids = []) {
     const it = all.find(x => x.id === id); if (!it) continue;
     const dst = path.join(jobDir(jobId), 'refs', 'library'); mkdirSync(dst, { recursive: true });
     const images = it.images.filter(f => existsSync(path.join(STUDIO, f))).map(f => { const name = path.basename(f); copyFileSync(path.join(STUDIO, f), path.join(dst, name)); return `refs/library/${name}`; });
-    out.push({ id: it.id, kind: it.kind, title: it.title, notes: it.notes, images });
+    out.push({ id: it.id, kind: it.kind, title: it.title, notes: it.notes, ...(it.presenter ? { presenter: it.presenter } : {}), images });
   }
   return out;
+}
+
+// built-in cards (app/seed/seed.json): our own heroes, places, styles and ideas — added once, then they are ordinary cards
+export function seedLibrary() {
+  const flag = path.join(LIB_DIR, '.seeded-v1'), seed = readJson(path.join(STUDIO, 'app', 'seed', 'seed.json'));
+  if (!seed || existsSync(flag)) return 0;
+  mkdirSync(path.join(LIB_DIR, 'img'), { recursive: true });
+  const have = new Set(listLibrary().map(it => it.seed).filter(Boolean)), add = [];
+  for (const s of seed.items) {
+    if (have.has(s.key)) continue;
+    const src = path.join(STUDIO, 'app', 'seed', s.img), rel = `library/img/seed-${s.key}.jpg`;
+    if (existsSync(src)) copyFileSync(src, path.join(STUDIO, rel));
+    add.push({ id: `${s.kind}-seed-${s.key}`, kind: s.kind, title: s.title, notes: s.notes, images: existsSync(src) ? [rel] : [], seed: s.key, builtin: true, createdAt: new Date().toISOString() });
+  }
+  save([...listLibrary(), ...add]); writeFileSync(flag, new Date().toISOString());
+  return add.length;
 }

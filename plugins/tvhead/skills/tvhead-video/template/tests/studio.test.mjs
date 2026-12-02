@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { buildPrompt, codexArgs, effectiveModel, ensureAgentsFile, validCodexModel } from '../lib/handoff.js';
+import { LOOKS, resolveLook, resolveTheme, buildTimeline, estimateClip } from '../lib/story.mjs';
+import { normalizeProduction, presenterInScene, sceneCard } from '../lib/production.mjs';
+import { DEFAULT_VOICES } from '../lib/voice.mjs';
+
+test('Codex uses the model selected on a job and accepts both GPT-6.2 variants', () => {
+  for (const id of ['gpt-6.2-sol', 'gpt-6.2-astra']) {
+    assert.equal(validCodexModel(id), true);
+    const args = codexArgs({ codexModel: id });
+    assert.equal(args[args.indexOf('--model') + 1], id);
+    assert.equal(args.at(-1), '-');
+  }
+  assert.equal(validCodexModel('missing-model'), false);
+  assert.equal(effectiveModel({ codexModel: 'missing-model' }), effectiveModel());
+});
+
+test('export preserves local AGENTS instructions and still provisions them in a new studio', t => {
+  const studio = mkdtempSync(path.join(tmpdir(), 'tvhead-agents-'));
+  t.after(() => rmSync(studio, { recursive: true, force: true }));
+  const file = ensureAgentsFile(studio);
+  assert.match(readFileSync(file, 'utf8'), /storyboard/);
+  writeFileSync(file, 'Local studio instructions');
+  ensureAgentsFile(studio);
+  assert.equal(readFileSync(file, 'utf8'), 'Local studio instructions');
+});
+
+test('a standard Codex brief preserves the chosen style and voices', () => {
+  const brief = { look: 'signal', format: '9:16', languages: ['ru'], voices: { ru: 'custom-fish-voice' } };
+  const prompt = buildPrompt('codex', { id: 'preview-job', brief });
+  assert.match(prompt, /"look": "signal"/);
+  assert.match(prompt, /"voice": {"ru":"custom-fish-voice"}/);
+  assert.match(prompt, /1080×1920/);
+  assert.match(prompt, /look-signal/);
+  const hostPrompt = buildPrompt('codex', { id: 'preview-job', brief, hostPreview: true });
+  assert.match(hostPrompt, /Studio host will validate the story/);
+  assert.doesNotMatch(hostPrompt, /Look at the contact sheet/);
+});
+
+test('the new looks have distinct palettes and an example that reads through the normal story entry point', () => {
+  for (const look of ['editorial', 'signal']) {
+    const example = JSON.parse(readFileSync(new URL('../episodes/look-' + look + '/story.json', import.meta.url), 'utf8'));
+    assert.equal(resolveLook(example.look), look);
+    assert.equal(LOOKS[look].theme, look);
+    assert.notEqual(resolveTheme(null, look).paper, resolveTheme(null, 'doodle').paper);
+    assert.ok(example.scenes.length);
+  }
+  assert.equal(DEFAULT_VOICES.ru, '48ec28a45588422b977a86460c11977f');
+});
+
+test('presenter placement respects first/last scenes and explicit scene numbers', () => {
+  const { presenter } = normalizeProduction({ presenter: { source: 'builtin', placement: 'selected',
+    scenes: '1, 3 3 no 0', design: {type:'raccoon',palette:2,accessory:'glasses'} } });
+  assert.deepEqual(presenter.scenes,[1,3]);
+  assert.deepEqual([0,1,2,3].map(i=>presenterInScene(presenter,i,4)),[true,false,true,false]);
+  assert.deepEqual([0,1,2,3].map(i=>presenterInScene({...presenter,placement:'bookends'},i,4)),[true,false,false,true]);
+  assert.equal(presenter.design.accessory,'glasses');
+});
+
+test('silent narration preserves card timing and captions without a voice track or mouth cues', () => {
+  const story = { look: 'word-stack', captions:true, scenes: [{say:'One step at a time.'}] };
+  const ctx = {lang:'en', assetBase:'', format:'9:16', cards:story.scenes.map(s=>sceneCard(s,'Topic')),
+    presenterScenes:[true], presenterMuted:true};
+  const tl = buildTimeline(story,[{...estimateClip(story.scenes[0].say),silent:true}],ctx);
+  assert.equal(tl.template,'stack');
+  assert.equal(tl.scenes[0].card.title,'One step at a time.');
+  assert.equal(tl.scenes[0].presenter,true);
+  assert.deepEqual(tl.scenes[0].presenterSpeech,[]);
+  assert.deepEqual(tl.voice,[]);
+  assert.ok(tl.subs.length>0);
+});
+
+test('a recording plays once and aligns scene boundaries with the supplied recording timeline', () => {
+  const tl = buildTimeline({scenes:[{say:'First'},{say:'Second'}]},
+    [{to:1.6,dur:1.6,words:[['First',.3]],speech:[[.3,1.4]],silent:true},
+      {to:3.3,dur:1.7,words:[['Second',0]],speech:[[0,1.4]],silent:true}],
+    {lang:'en',assetBase:'',recording:{file:'voice.wav',start:.3,dur:2.35}});
+  assert.equal(tl.duration,3.3);
+  assert.equal(tl.scenes[1].from,1.6);
+  assert.equal(tl.subs[1].from,1.6);
+  assert.equal(tl.voice.length,1);
+});

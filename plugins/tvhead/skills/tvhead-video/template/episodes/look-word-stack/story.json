@@ -1,0 +1,142 @@
+{
+  "title": {
+    "ru": "Из чего состоит задача",
+    "en": "Build a clear brief"
+  },
+  "look": "word-stack",
+  "languages": [
+    "ru",
+    "en"
+  ],
+  "format": "16:9",
+  "captions": false,
+  "transition": "cut",
+  "arc": "payoff",
+  "outro": 0.55,
+  "production": {
+    "narration": {
+      "mode": "silent"
+    },
+    "presenter": {
+      "source": "none"
+    }
+  },
+  "scenes": [
+    {
+      "note": {
+        "ru": "Одно действие на сцену",
+        "en": "One action per scene"
+      },
+      "say": {
+        "ru": "Одно действие на сцену",
+        "en": "One action per scene"
+      },
+      "layout": "title",
+      "card": {
+        "title": {
+          "ru": "Сначала — цель",
+          "en": "Start with the goal"
+        },
+        "detail": {
+          "ru": "Одно действие на сцену",
+          "en": "One action per scene"
+        },
+        "items": [
+          {
+            "ru": "Назови задачу",
+            "en": "Name the task"
+          },
+          {
+            "ru": "Уточни результат",
+            "en": "Describe the outcome"
+          }
+        ]
+      }
+    },
+    {
+      "note": {
+        "ru": "Материал, из которого строим",
+        "en": "What the next step builds on"
+      },
+      "say": {
+        "ru": "Материал, из которого строим",
+        "en": "What the next step builds on"
+      },
+      "layout": "title",
+      "card": {
+        "title": {
+          "ru": "Данные",
+          "en": "Give context"
+        },
+        "detail": {
+          "ru": "Материал, из которого строим",
+          "en": "What the next step builds on"
+        },
+        "items": [
+          {
+            "ru": "Добавь исходные данные",
+            "en": "Provide the inputs"
+          }
+        ]
+      }
+    },
+    {
+      "note": {
+        "ru": "Покажи границы задачи",
+        "en": "Show what fits in the frame"
+      },
+      "say": {
+        "ru": "Покажи границы задачи",
+        "en": "Show what fits in the frame"
+      },
+      "layout": "title",
+      "card": {
+        "title": {
+          "ru": "Ограничения",
+          "en": "Show the limits"
+        },
+        "detail": {
+          "ru": "Покажи границы задачи",
+          "en": "Show what fits in the frame"
+        },
+        "items": [
+          {
+            "ru": "Оставь главное",
+            "en": "Keep what matters"
+          },
+          {
+            "ru": "Обозначь границы",
+            "en": "Mark the limits"
+          }
+        ]
+      }
+    },
+    {
+      "note": {
+        "ru": "Проверь, что получилось",
+        "en": "Check the result"
+      },
+      "say": {
+        "ru": "Проверь, что получилось",
+        "en": "Check the result"
+      },
+      "layout": "title",
+      "card": {
+        "title": {
+          "ru": "Готово, если…",
+          "en": "Done when…"
+        },
+        "detail": {
+          "ru": "Проверь, что получилось",
+          "en": "Check the result"
+        },
+        "items": [
+          {
+            "ru": "Укажи критерий",
+            "en": "Pick a check"
+          }
+        ]
+      }
+    }
+  ]
+}

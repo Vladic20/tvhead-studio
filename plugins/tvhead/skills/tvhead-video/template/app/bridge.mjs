@@ -9,18 +9,22 @@
 //                                              (or straight to render when the brief has autoRender)
 //   node app/bridge.mjs render <id>            start the final render (through the app if it runs, else directly)
 //   node app/bridge.mjs fail <id> "message"    report a problem to the user
+//   node app/bridge.mjs motion-ready <id> <project>   motion-studio job: copy out/stills/sheet.jpg + timeline into the job,
+//                                              hand the storyboard to the user (or render right away with autoRender)
+import './env.mjs';
 import { spawnSync, spawn } from 'node:child_process';
 import { existsSync, writeFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { STUDIO, HEARTBEAT, getJob, setStatus, listJobs, appState, claudeWatching, jobDir, readJson } from './jobs.mjs';
 import { storyLanguages } from '../lib/story.mjs';
+import { MOTION_STYLES, MEDIA_ROOT, skillDir, bootstrapMotion, motionReady } from './motion.mjs';
 
 const [cmd, id, ...rest] = process.argv.slice(2);
 const out = o => console.log(JSON.stringify(o, null, 2));
 const die = (m, code = 1) => { console.error(`✗ ${m}`); process.exit(code); };
 const need = () => { if (!id) die(`usage: bridge.mjs ${cmd} <id>`); const j = getJob(id); if (!j) die(`no job "${id}"`); return j; };
 const beat = () => writeFileSync(HEARTBEAT, String(Date.now()));
-const pending = () => listJobs().filter(j => j.status === 'brief' || j.status === 'revise').reverse();   // oldest first
+const pending = () => listJobs().filter(j => (!j.brief?.engine || j.brief.engine === 'session') && ['brief', 'revise'].includes(j.status)).reverse();   // oldest first
 
 function details(j) {
   const dir = jobDir(j.id);
@@ -33,6 +37,9 @@ function details(j) {
         library: (b.libraryItems || []).map(it => ({ ...it, images: it.images.map(f => path.join(dir, f)) })),
         how: 'design story "characters" and scene "set"/"weather" from these (references/cast-and-world.md); invent what is missing by the meaning of the topic' };
     })(),
+    motion: MOTION_STYLES[j.brief?.look] ? { style: MOTION_STYLES[j.brief.look].style, skills: MOTION_STYLES[j.brief.look].skills, project: path.join(MEDIA_ROOT, j.id),
+      skillDir: skillDir('motion-studio'),
+      how: `motion-studio job: claim → node app/bridge.mjs motion-init ${j.id} → script, voice, asr, music, scenes, stills → write ${path.join(dir, 'motion.json')} {title, scenes:[{id, note}]} → node app/bridge.mjs motion-ready ${j.id} "${path.join(MEDIA_ROOT, j.id)}". Do not render: the app renders after approval.` } : null,
     story: existsSync(path.join(dir, 'story.json')) ? path.join(dir, 'story.json') : null,
     next: j.status === 'revise' ? `apply the latest feedback to story.json, then: node app/bridge.mjs storyboard ${j.id}` : `node app/bridge.mjs claim ${j.id}  → write ${path.join(dir, 'story.json')} → node app/bridge.mjs storyboard ${j.id}` };
 }
@@ -62,13 +69,18 @@ switch (cmd) {
     }
   }
   case 'show': out(details(need())); break;
-  case 'claim': { const j = need(); setStatus(j.id, 'storyboarding', 'Claude пишет раскадровку'); beat(); console.log(`claimed ${j.id} → write ${path.join(jobDir(j.id), 'story.json')}`); break; }
+  case 'motion-init': {
+    const j = need();
+    try { console.log(bootstrapMotion(j.id, j.brief?.look)); } catch (error) { die(error.message); }
+    break;
+  }
+  case 'claim': { const j = need(); setStatus(j.id, 'storyboarding', j.brief?.uiLang === 'ru' ? 'Пишу раскадровку' : 'Writing storyboard'); if (!j.brief?.engine || j.brief.engine === 'session') beat(); console.log(`claimed ${j.id} → write ${path.join(jobDir(j.id), 'story.json')}`); break; }
   case 'storyboard': {
     const j = need(), file = path.join(jobDir(j.id), 'story.json');
     const story = readJson(file); if (!story) die(`${file} missing or not valid JSON`);
     const brief = readJson(path.join(jobDir(j.id), 'brief.json')) || {};
     if (brief.format && !story.format) { story.format = brief.format; writeFileSync(file, JSON.stringify(story, null, 2)); console.log(`story.format ← brief (${brief.format})`); }
-    const lang = storyLanguages(story)[0];
+    const lang = (brief.production && brief.languages?.[0]) || storyLanguages(story)[0];
     setStatus(j.id, 'storyboarding', 'Рисую кадры раскадровки');
     const r = spawnSync(process.execPath, [path.join(STUDIO, 'make.mjs'), j.id, '--stills', 'auto', '--lang', lang], { cwd: STUDIO, encoding: 'utf8' });
     process.stdout.write(r.stdout); process.stderr.write(r.stderr);
@@ -79,12 +91,13 @@ switch (cmd) {
       const c = spawnSync(process.execPath, [path.join(STUDIO, 'make.mjs'), j.id, '--cast', '--offline'], { cwd: STUDIO, encoding: 'utf8' });
       console.log(c.status === 0 ? `cast sheet: ${path.join(jobDir(j.id), 'build', 'cast', 'sheet.png')} (Read it too)` : `(cast sheet failed: ${(c.stderr || c.stdout).trim().split('\n').pop()})`);
     }
+    if (getJob(id)?.error === 'cancelled') die('Job cancelled');
+    setStatus(id, 'storyboard', 'Раскадровка готова — проверь и нажми «Рендерить»', { error: null });
     if (j.brief?.autoRender) {
       const viaApp = await api(`/api/jobs/${j.id}/approve`, 'POST');
       if (!viaApp) { setStatus(j.id, 'rendering', 'Рендер запущен'); spawn(process.execPath, [path.join(STUDIO, 'make.mjs'), j.id], { cwd: STUDIO, detached: true, stdio: 'ignore' }).unref(); }
-      console.log(`storyboard ready, autoRender → rendering. sheet: ${sheet}`);
+      console.log(`Storyboard ready. Automatic render starts when Studio releases the authoring job. Sheet: ${sheet}`);
     } else {
-      setStatus(j.id, 'storyboard', 'Раскадровка готова — проверь и нажми «Рендерить»');
       console.log(`storyboard ready for review in the app. Look at the sheet yourself first: ${sheet}`);
     }
     if (warnings.length) console.log('warnings:\n  ' + warnings.join('\n  '));
@@ -94,12 +107,26 @@ switch (cmd) {
     const j = need();
     const viaApp = await api(`/api/jobs/${j.id}/approve`, 'POST');
     if (viaApp) { console.log(`rendering in the app: ${appState().url}`); break; }
+    if (j.brief?.family === 'motion') die('motion jobs render through the app: start it (node app/server.mjs --open) and press Render');
     setStatus(j.id, 'rendering', 'Рендер запущен из Claude');
     const r = spawnSync(process.execPath, [path.join(STUDIO, 'make.mjs'), j.id], { cwd: STUDIO, stdio: 'inherit' });
     setStatus(j.id, r.status === 0 ? 'done' : 'error', r.status === 0 ? 'Видео готово' : 'Рендер упал');
     break;
   }
+  case 'motion-ready': {
+    const j = need();
+    let m; try { m = motionReady(j.id, rest[0]); } catch (e) { setStatus(j.id, 'error', 'Раскадровка не собралась', { error: e.message }); die(e.message); }
+    if (getJob(id)?.error === 'cancelled') die('Job cancelled');
+    setStatus(id, 'storyboard', 'Раскадровка готова — проверь и нажми «Рендерить»', { error: null });
+    if (j.brief?.autoRender) {
+      const viaApp = await api(`/api/jobs/${j.id}/approve`, 'POST');
+      console.log(viaApp?.status === 'rendering' ? 'storyboard ready, autoRender → rendering in the app' : 'storyboard ready; start the app to render (autoRender needs the app)');
+    } else {
+      console.log(`storyboard ready for review in the app: ${m.scenes.length} scenes, ${m.duration} s, project ${m.project}`);
+    }
+    break;
+  }
   case 'fail': { const j = need(); setStatus(j.id, 'error', rest.join(' ') || 'Ошибка', { error: rest.join(' ') }); break; }
   default: console.log(readFileSync0());
 }
-function readFileSync0() { return `usage: node app/bridge.mjs status | wait [--timeout s] | show <id> | claim <id> | storyboard <id> | render <id> | fail <id> "msg"`; }
+function readFileSync0() { return `usage: node app/bridge.mjs status | wait [--timeout s] | show <id> | claim <id> | storyboard <id> | motion-init <id> | motion-ready <id> <project> | render <id> | fail <id> "msg"`; }

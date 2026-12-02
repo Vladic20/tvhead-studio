@@ -13,9 +13,14 @@ for f in engine lib tools fonts lottie app make.mjs voices.mjs package.json pack
   if [ "$f" = app ]; then mkdir -p "$STUDIO/app"; for a in "$TPL/app/"*; do n=$(basename "$a"); [ "$n" = thumbs ] && continue; rm -rf "$STUDIO/app/$n"; cp -R "$a" "$STUDIO/app/$n"; done; continue; fi
   rm -rf "$STUDIO/$f"; cp -R "$TPL/$f" "$STUDIO/$f"
 done
+[ ! -d "$TPL/tests" ] || { mkdir -p "$STUDIO/tests"; cp -R "$TPL/tests/." "$STUDIO/tests/"; }
+# Keep the locally editable agent guide and ship the references even without a plugin loader.
+[ -f "$STUDIO/AGENTS.md" ] || cp "$TPL/lib/handoff-templates/AGENTS.md" "$STUDIO/AGENTS.md"
+mkdir -p "$STUDIO/docs/references"
+for doc in "$HERE"/../references/*.md; do cp "$doc" "$STUDIO/docs/references/"; done
 # films: source files only, never remove a film's renders, voices or downloaded models
 [ -d "$TPL/films" ] && { mkdir -p "$STUDIO/films"; cp -R "$TPL/films/." "$STUDIO/films/"; }
-for ex in demo promo look-lottie look-ae3d look-desk3d look-noir look-dota look-blocks look-pixel look-comic look-stick look-beanie look-prehistoric look-cozy look-history look-underground look-marker; do [ -d "$STUDIO/episodes/$ex" ] || cp -R "$TPL/episodes/$ex" "$STUDIO/episodes/$ex"; done
+for ex in demo promo look-lottie look-ae3d look-desk3d look-noir look-dota look-blocks look-pixel look-comic look-stick look-beanie look-prehistoric look-cozy look-history look-underground look-marker look-editorial look-signal look-one-dot look-paper-marker look-word-stack look-street-poster look-exploded-layers; do [ -d "$STUDIO/episodes/$ex" ] || cp -R "$TPL/episodes/$ex" "$STUDIO/episodes/$ex"; done
 command -v node >/dev/null || { echo "!! need Node.js >= 18" >&2; exit 1; }
 command -v ffmpeg >/dev/null || echo "!! need ffmpeg in PATH (Windows: winget install Gyan.FFmpeg · macOS: brew install ffmpeg · Linux: apt install ffmpeg)" >&2
 (cd "$STUDIO" && npm install --silent --no-audit --no-fund)   # fast no-op when up to date; picks up new deps after updates

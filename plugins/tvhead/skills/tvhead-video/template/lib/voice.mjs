@@ -15,7 +15,7 @@ import { spokenWords, normWord, syllables, estimateClip } from './story.mjs';
 // default narrators per language (fish.audio/m/<id>). Override per story ("voice": "<id>" or { "en": "<id>", "ru": "<id>" }) or in .env.
 export const DEFAULT_VOICES = {
   en: 'bf322df2096a46f18c579d0baa36f41d',   // "Adrian" — deep, slow, measured storyteller
-  ru: '868377a7b08f4c0d9acf8c9f059571aa',   // "Молодой Аналитик" — calm, clear male narrator
+  ru: '48ec28a45588422b977a86460c11977f',   // «Энергичный Рассказчик»
 };
 export const DEFAULT_VOICE = DEFAULT_VOICES.en;
 export const defaultVoice = lang => process.env[`TVHEAD_VOICE_${lang.toUpperCase()}`] || (lang === 'en' && process.env.TVHEAD_VOICE) || DEFAULT_VOICES[lang] || DEFAULT_VOICE;
@@ -135,6 +135,25 @@ function alignWords(words, stt, speech) {
   }
   for (let k = 1; k < n; k++) if (t[k] < t[k - 1]) t[k] = t[k - 1];
   return words.map((w, k) => [w, r3(t[k])]);
+}
+
+// A recording stays a single audio stem. Speech windows estimate scene/word cues
+// locally, so the script must match the recording for useful subtitles.
+export function recordedVoice(lines, file) {
+  const script = lines.map(line => spokenWords(line.text));
+  const { fileDur, speech } = analyse(file);
+  const words = spreadWords(script.flat(), speech);
+  const offsets = [0];
+  for (const line of script) offsets.push(offsets.at(-1) + line.length);
+  const intro = .3;
+  const clips = script.map((line, i) => {
+    const from = i === 0 ? 0 : (words[offsets[i]]?.[1] ?? fileDur) + intro;
+    const to = i === script.length - 1 ? fileDur + intro + .65 : (words[offsets[i + 1]]?.[1] ?? fileDur) + intro;
+    return { from, to, dur: Math.max(0, to - from), silent: true,
+      words: words.slice(offsets[i], offsets[i + 1]).map(([word, time]) => [word, r3(time + intro - from)]),
+      speech: speech.map(([a, b]) => [Math.max(0, a + intro - from), Math.min(to - from, b + intro - from)]).filter(([a,b]) => a < b) };
+  });
+  return { clips, generated: 0, estimated: 0, recording: { file, start: intro, dur: fileDur } };
 }
 
 // lines: [{ text }] (text may contain [direction] tags). Returns clips aligned with lines.

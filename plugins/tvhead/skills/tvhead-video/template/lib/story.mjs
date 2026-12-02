@@ -91,6 +91,8 @@ export const THEMES = {
   history:   { label: 'Historical painterly', paper: '#efe1c0', paperLight: '#f8eed6', paperDark: '#c9a873', ink: '#141414', bezel: '#7a4a24', screen: '#fbf3e1', fill: '#ffffff', accent: '#b8322a', accent2: '#d4a33a', dark: '#100c08', halo: '#141414', muted: '#8a7a5a', texture: .03 },
   underground: { label: 'Underground sim (flat cutaway)', paper: '#2c2945', paperLight: '#3a3558', paperDark: '#14121e', ink: '#1b1820', bezel: '#3a3a3a', screen: '#f4f1ea', fill: '#f3f1ec', accent: '#ffd23f', dark: '#0d0b12', halo: '#1b1820', muted: '#8b8378', texture: .03 },
   marker:    { label: 'Marker sketch (white sheet)', paper: '#fbfaf6', paperLight: '#fdfcf9', paperDark: '#f1efe8', ink: '#1f2024', bezel: '#585858', screen: '#ffffff', fill: '#ffffff', accent: '#e5322d', dark: '#2c3134', halo: '#dde5ee', muted: '#8a8f98', texture: .03 },
+  editorial: { label: 'Editorial print', paper: '#f0d7b1', paperLight: '#fff2d6', paperDark: '#d8a57e', ink: '#292036', bezel: '#7c3167', screen: '#fff2d6', fill: '#fff7e7', accent: '#a22943', accent2: '#426c61', dark: '#302039', halo: '#e8b795', muted: '#765460', texture: .13 },
+  signal: { label: 'Signal room', paper: '#0a2432', paperLight: '#13384a', paperDark: '#06141e', ink: '#e2fbf6', bezel: '#1e6278', screen: '#071a29', fill: '#113447', accent: '#7df5c1', accent2: '#ffc478', dark: '#040d17', halo: '#194258', muted: '#99b9c9', texture: .04 },
   mint:      { label: 'Mint notebook', paper: '#cfe3d8', paperLight: '#e0efe7', paperDark: '#9fbcad', ink: '#14231c', bezel: '#4f6a5d', screen: '#eef6f1', fill: '#f3faf6', accent: '#e4572e', dark: '#15261e', halo: '#a9c6b7', muted: '#6c8478' },
 };
 export function resolveTheme(th, look) {
@@ -115,6 +117,13 @@ export const LOOKS = {
   cozy:    { label: 'Stickman — cozy storytelling', theme: 'cozy', captions: true, music: 'lofi' },
   history: { label: 'Stickman — historical cartoon (Edo, Egypt, Rome)', theme: 'history', captions: true, music: 'koto' },
   underground: { label: 'Underground engineering sim — cutaway, HUD counter, upgrades', theme: 'underground', captions: true, music: 'upbeat' },
+  editorial: { label: 'Editorial print — risograph texture and offset ink', theme: 'editorial', captions: true, music: 'lofi', category: 'graphic' },
+  signal: { label: 'Signal room — radar sweep and dark instrument grids', theme: 'signal', captions: true, music: 'synthwave', category: 'graphic' },
+  'one-dot': { label: 'One Dot — Minimal graphic with a moving accent dot', theme: 'paper', captions: true, music: 'lofi', category: 'template', template: 'minimal' },
+  'paper-marker': { label: 'Paper & Marker — Marker strokes, checklist and paper cards', theme: 'marker', captions: true, music: 'lofi', category: 'template', template: 'paper' },
+  'word-stack': { label: 'Word Structure — Type assembles into a stacked structure', theme: 'chalk', captions: true, music: 'lofi', category: 'template', template: 'stack' },
+  'street-poster': { label: 'Street Poster — Kinetic type with neon poster overlays', theme: 'night', captions: true, music: 'synthwave', category: 'template', template: 'street' },
+  'exploded-layers': { label: 'Exploded 3D — Isometric layers with animated callouts', theme: 'signal', captions: true, music: 'synthwave', category: 'template', template: 'layers' },
   marker:  { label: 'Marker sketch — a hand draws problem → fix with numbers', theme: 'marker', captions: true, music: 'upbeat' },
 };
 export function resolveLook(v) {
@@ -355,7 +364,7 @@ export function buildTimeline(story0, clips, ctx = { lang: 'en', assetBase: '' }
     for (const k of ['cast', 'props', 'change']) if (Array.isArray(s[k])) o[k] = s[k].map(c => adaptRaw(c, g));
     return o;
   }) };
-  const pace = story.pace ?? 1, scenes = [], subs = [], talk = [], voice = [];
+  const pace = story.pace ?? 1, scenes = [], subs = [], talk = [], voice = ctx.recording ? [ctx.recording] : [];
   const capWords = g.port ? 5 : 6, capChars = g.port ? 28 : 38;
   let cursor = 0;
   story.scenes.forEach((raw, i) => {
@@ -364,12 +373,13 @@ export function buildTimeline(story0, clips, ctx = { lang: 'en', assetBase: '' }
     const transition = resolveTransition(raw, story, i, keep, g);
     const lead = i === 0 ? .55 : (raw.lead ?? Math.max(.12, transition.dIn * .6));
     const from = r3(cursor);
-    const vStart = r3(from + lead);
+    const vStart = r3(from + (ctx.recording ? 0 : lead));
     const speechEnd = clip ? clip.dur : 0;
     const nextTr = story.scenes[i + 1] ? resolveTransition(story.scenes[i + 1], story, i + 1, !!story.scenes[i + 1].keep, g) : null;
     const gap = Math.max((raw.pause ?? story.pause ?? .38) * pace, nextTr ? nextTr.dOut + .08 : 0);   // exit motion happens after the line ends
     let to = r3(Math.max(from + (raw.minDur ?? 1.4), clip ? vStart + speechEnd + gap : from + (raw.dur ?? 2.2)) + (raw.hold ?? 0));
-    if (i === story.scenes.length - 1) to = r3(to + (story.outro ?? 1.4));
+    if (ctx.recording) to = r3(Math.max(from + .034, clip.to));
+    else if (i === story.scenes.length - 1) to = r3(to + (story.outro ?? 1.4));
     const words = clip ? clip.words.map(([w, t]) => [w, r3(vStart + t)]) : [];
     const sc = { index: i, from, to, say: raw.say, words, lang: ctx.lang };
     if (clip && !clip.silent) voice.push({ scene: i, start: r3(vStart - (clip.lead || 0)), file: clip.file || null, dur: clip.dur });
@@ -410,7 +420,8 @@ export function buildTimeline(story0, clips, ctx = { lang: 'en', assetBase: '' }
     const prevSc = keep ? scenes[scenes.length - 1] : null;
     // "ae": an After Effects 3D plate is the background of this scene (lib/ae.mjs); the drawn set and ground step aside
     const ae = raw.ae ? (typeof raw.ae === 'string' ? { recipe: raw.ae } : raw.ae) : null;
-    scenes.push({ from, to, cam: resolveCam(raw.cam, g), cam3d: raw.cam3d ?? null, ae, transition, ground: raw.ground ?? (ae ? false : prevSc?.ground ?? (raw.layout === 'pile' || raw.layout === 'title' ? false : true)),
+    scenes.push({ index: i, from, to, ...(ctx.cards ? { card: ctx.cards[i] } : {}),
+      ...(ctx.presenterScenes?.[i] ? { presenter: true, presenterSpeech: ctx.presenterMuted ? [] : clip?.speech?.map(([a, b]) => [vStart + a, vStart + b]) || [] } : {}), cam: resolveCam(raw.cam, g), cam3d: raw.cam3d ?? null, ae, transition, ground: raw.ground ?? (ae ? false : prevSc?.ground ?? (raw.layout === 'pile' || raw.layout === 'title' ? false : true)),
       particles: raw.particles ?? (ae ? 0 : prevSc?.particles ?? story.particles ?? 1), dark: raw.dark ?? prevSc?.dark ?? false,
       set: normSet(raw.set !== undefined ? raw.set : ae ? null : prevSc ? prevSc.set : story.set), weather: normSet(raw.weather !== undefined ? raw.weather : prevSc ? prevSc.weather : story.weather), items });
     // captions: phrases of ≤ 6 words / ≤ 38 chars (9:16: ≤ 5 / ≤ 28), broken after punctuation
@@ -426,7 +437,7 @@ export function buildTimeline(story0, clips, ctx = { lang: 'en', assetBase: '' }
   });
   for (let k = 0; k < subs.length - 1; k++) subs[k].to = r3(Math.min(subs[k].to, subs[k + 1].from));
   const scripts = (story.scripts || []).map(s => ctx.assetBase + String(s).replace(/\\/g, '/'));
-  return { lang: ctx.lang, format: F.id, world: { w: F.w, h: F.h, ground: F.ground }, duration: r3(cursor), look, pixel: story.pixel || 8, captions: !!(story.captions ?? LOOKS[look].captions), theme: resolveTheme(story.theme, look), scripts, scenes, subs, talk, voice };
+  return { lang: ctx.lang, format: F.id, world: { w: F.w, h: F.h, ground: F.ground }, duration: r3(cursor), look, ...(ctx.cards ? { template: LOOKS[look].template, finish: ctx.finish } : {}), ...(ctx.presenter ? { presenter: ctx.presenter } : {}), pixel: story.pixel || 8, captions: !!(story.captions ?? LOOKS[look].captions), theme: resolveTheme(story.theme, look), scripts, scenes, subs, talk, voice };
 }
 
 // SubRip file from caption phrases

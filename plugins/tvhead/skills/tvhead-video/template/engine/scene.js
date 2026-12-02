@@ -171,6 +171,30 @@ function layersAt(t) {
   return layers;
 }
 
+// Printed halftones and moving instrumentation sit behind scene props and captions.
+function lookBackdrop(t) {
+  if (TL.look === 'editorial') {
+    const shift = Math.min(W, H) * (.02 + .01 * Math.sin(t * 1.4));
+    return [
+      '<defs><pattern id="print-dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.8" fill="' + ACCENT + '"/></pattern></defs>',
+      '<path d="M0 0 H' + (W * .34 + shift) + ' L0 ' + (H * .53) + 'Z" fill="url(#print-dots)" opacity=".37"/>',
+      '<path d="M' + W + ' ' + (H * .47) + ' V' + H + ' H' + W * .66 + 'Z" fill="url(#print-dots)" opacity=".37"/>',
+      '<path d="M0 ' + H * .12 + ' L' + W * .16 + ' 0 M' + W * .84 + ' ' + H + ' L' + W + ' ' + H * .88 + '" stroke="' + ACCENT + '" stroke-width="8" opacity=".3"/>',
+    ].join('');
+  }
+  if (TL.look !== 'signal') return '';
+  const r = Math.min(W, H) * .46;
+  const angle = t * 24 % 360;
+  return [
+    '<defs><pattern id="signal-grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="' + ACCENT + '" stroke-opacity=".16"/></pattern></defs>',
+    '<rect width="' + W + '" height="' + H + '" fill="url(#signal-grid)"/>',
+    '<g transform="translate(' + CX + ' ' + H * .48 + ')" stroke="' + ACCENT + '">',
+    [.34, .68, 1].map(scale => '<circle r="' + r * scale + '" fill="none" opacity=".25" stroke-dasharray="3 7"/>').join(''),
+    '<path transform="rotate(' + angle + ')" d="M0 0 L' + r + ' 0 A' + r + ' ' + r + ' 0 0 0 ' + r * .866 + ' ' + -r * .5 + ' Z" fill="' + ACCENT + '" opacity=".12"/>',
+    '</g>',
+  ].join('');
+}
+
 function layerSvg(L, t, idx) {
   const sc = L.sc, [cx, cy, z] = camAt(sc, t);
   const items = [...sc.items].sort((a, b) => (a.z ?? 0) - (b.z ?? 0)).map(it => itemSvg(it, t)).join('');
@@ -196,8 +220,8 @@ function pageShadow([vx, vy]) {   // soft shadow on the leading edge of a slidin
 
 function frameSvg(t) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-    ${layersAt(t).map((L, i) => layerSvg(L, t, i)).join('')}
-    ${filmDamage(t)}
+    ${templateFrame(t) ?? (lookBackdrop(t) + layersAt(t).map((L, i) => layerSvg(L, t, i)).join('') + filmDamage(t))}
+    ${renderPresenter(t)}
   </svg>`;
 }
 

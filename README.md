@@ -1,6 +1,6 @@
 # tvhead studio: from a topic to a finished motion video
 
-A [Claude Code](https://claude.com/claude-code) skill and a local app. Type a topic and get a **finished mp4**, horizontal **1920×1080** or vertical **1080×1920** (Shorts, Reels, TikTok), narrated in **English, Russian or both**, with free generated background music. Two looks:
+A local video studio with Codex and Claude Code handoff. Type a topic and get a **finished mp4**, horizontal **1920×1080** or vertical **1080×1920** (Shorts, Reels, TikTok), narrated in **English, Russian or both**, with free generated background music. Two of the original looks:
 
 - **Doodle**: hand-drawn and black-and-white. TV-headed stick figures on grey paper, floating pencil doodles, boiling lines and film grain.
 - **Cartoon**: a warm night-garage cartoon. Thick outlines, colour, live laptop screens (a Claude chat, the app itself, a terminal), name badges, karaoke captions and a lo-fi beat.
@@ -12,6 +12,21 @@ A [Claude Code](https://claude.com/claude-code) skill and a local app. Type a to
 The promo video above was made with the skill itself: `episodes/promo/story.json` → `node make.mjs promo`.
 
 For Codex, ChatGPT, Cursor or any other agent: start with [`AGENTS.md`](AGENTS.md).
+
+## Studio 3.0
+
+- Pick GPT‑6.2 Sol or Astra per brief in Codex CLI, or export the brief to Codex Desktop or Claude Code.
+- Choose one of five editing templates (One Dot, Paper & Marker, Word Structure, Street Poster and Exploded 3D), or use a built-in look such as Risograph Print or Signal Room. Templates support 16:9 and 9:16, editable scene text, accent colors and an optional end card.
+- Choose a presenter independently from narration. Use Panda, Raccoon or TV-head, upload image poses, or save a design from the built-in creator. Narration can use Fish Audio, an uploaded recording with approximate captions, or no spoken audio. The standalone Remotion presets use their own presenter and narration workflow.
+
+Set up the local app with Node.js 22, Chrome and ffmpeg:
+
+```bash
+bash plugins/tvhead/skills/tvhead-video/scripts/bootstrap.sh
+cd ~/tvhead-studio
+npm test
+npm run app
+```
 
 ## Five skills in one plugin
 

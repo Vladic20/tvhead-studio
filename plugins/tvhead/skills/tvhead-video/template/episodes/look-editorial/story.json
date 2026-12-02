@@ -1,0 +1,41 @@
+{
+  "title": {
+    "en": "The paper trail",
+    "ru": "След на бумаге"
+  },
+  "look": "editorial",
+  "languages": [
+    "ru",
+    "en"
+  ],
+  "transition": "cut",
+  "scenes": [
+    {
+      "note": {
+        "en": "A TV-head appears beneath the title.",
+        "ru": "Телеголовый герой появляется под заголовком."
+      },
+      "say": {
+        "en": "The story starts with a detail that looks easy to miss.",
+        "ru": "Эта история начинается с детали, которую легко пропустить."
+      },
+      "layout": "solo",
+      "ground": false,
+      "particles": 0.2,
+      "props": [
+        {
+          "id": "heading",
+          "type": "text",
+          "text": {
+            "en": "The paper trail",
+            "ru": "След на бумаге"
+          },
+          "x": 640,
+          "y": 146,
+          "size": 65,
+          "at": 0
+        }
+      ]
+    }
+  ]
+}

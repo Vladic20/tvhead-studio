@@ -1,0 +1,41 @@
+{
+  "title": {
+    "en": "Find the signal",
+    "ru": "Найти сигнал"
+  },
+  "look": "signal",
+  "languages": [
+    "ru",
+    "en"
+  ],
+  "transition": "cut",
+  "scenes": [
+    {
+      "note": {
+        "en": "A TV-head appears beneath the title.",
+        "ru": "Телеголовый герой появляется под заголовком."
+      },
+      "say": {
+        "en": "The signal is quiet, so we trace where it appears and repeats.",
+        "ru": "Сигнал едва заметен, пока мы не увидим, где он повторяется."
+      },
+      "layout": "solo",
+      "ground": false,
+      "particles": 0.2,
+      "props": [
+        {
+          "id": "heading",
+          "type": "text",
+          "text": {
+            "en": "Find the signal",
+            "ru": "Найти сигнал"
+          },
+          "x": 640,
+          "y": 146,
+          "size": 65,
+          "at": 0
+        }
+      ]
+    }
+  ]
+}

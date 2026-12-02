@@ -1,0 +1,130 @@
+/* The Plan tab (ui/plan.js): a four-step wizard in the doodle style. Everything is scoped to #planView or prefixed .plan- */
+#planView .plan-wrap { max-width: 1180px; margin: 0 auto; width: 100%; display: grid; gap: 16px; min-width: 0; }
+#planView .plan-head h2 { margin-bottom: 4px; }
+#planView .plan-lead { max-width: 70ch; margin: 0 0 12px; color: var(--ink-2); }
+#planView .steps { margin: 0; }
+#planView .steps li { display: contents; }
+#planView button.step { cursor: pointer; font-size: 18px; color: var(--ink); }
+#planView button.step.done { color: #fff; }
+#planView button.step[disabled] { cursor: default; }
+#planView h4 { font: 20px Hand, system-ui, sans-serif; margin: 0 0 8px; }
+#planView .plan-card { min-width: 0; }
+#planView .plan-card > h3 { margin-bottom: 4px; }
+#planView textarea, #planView input[type=text], #planView select { font-size: 15px; }
+#planView input[type=number] { width: 68px; font: inherit; padding: 5px 6px; border: 2px solid var(--ink); border-radius: 8px; background: #fff; color: var(--ink); }
+#planView #planIdea { font-size: 17px; }
+
+#planView .plan-examples { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: -6px 0 16px; }
+#planView button.chip { cursor: pointer; text-align: left; white-space: normal; line-height: 1.3; padding: 3px 11px 4px; color: var(--ink); }
+#planView button.chip:hover { background: var(--paper-2); }
+#planView button.chip[aria-pressed=true] { background: var(--ink); color: #fff; }
+#planView .plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 20px; }
+#planView .plan-grid.two { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+#planView .seg button[disabled] { opacity: .4; cursor: default; }
+
+#planView .plan-looks { display: flex; gap: 8px; overflow-x: auto; padding: 3px 3px 10px; scrollbar-width: thin; }
+#planView .plan-look { flex: 0 0 104px; display: grid; gap: 3px; align-content: start; padding: 4px 4px 6px; border: 2px solid var(--ink); border-radius: 10px; background: #fff; cursor: pointer; color: var(--ink); text-align: left; font: 13px/1.2 system-ui, sans-serif; }
+#planView .plan-look img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; display: block; background: var(--paper); }
+#planView .plan-look span { padding: 0 2px; overflow-wrap: anywhere; }
+#planView .plan-look.auto { align-content: center; text-align: center; border-style: dashed; }
+#planView .plan-look.auto b { font: 22px Hand, system-ui, sans-serif; }
+#planView .plan-look[aria-checked=true] { background: var(--ink); color: #fff; box-shadow: 0 0 0 3px var(--accent); border-style: solid; }
+
+#planView .plan-refs { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
+#planView .plan-refs li { display: grid; grid-template-columns: minmax(0, auto) minmax(140px, 1fr); gap: 8px; align-items: center; }
+#planView .plan-refs .chip, #planView .plan-pack { max-width: 100%; overflow-wrap: anywhere; }
+#planView .plan-x { border: 0; background: none; cursor: pointer; font-size: 18px; line-height: 1; padding: 0 2px; }
+#planView .plan-small { font-size: 17px; padding: 3px 12px 4px; box-shadow: 2px 2px 0 var(--ink); }
+#planView .plan-actions { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; margin-top: 14px; }
+#planView .plan-actions .btn { white-space: normal; }
+#planView .plan-actions .check { margin: 0; }
+#planView .plan-err { border-color: #b3261e; }
+#planView .plan-msg { color: var(--ok); margin: 8px 0 0; }
+#planView .notice small { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+#planView .wait h3 { margin: 0 0 2px; }
+#planView .wait p { margin: 0; overflow-wrap: anywhere; }
+
+#planView .plan-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+#planView .plan-top h3 { margin-bottom: 4px; }
+#planView .plan-rounds { background: #fff; }
+#planView .plan-rounds button { padding: 4px 12px 5px; }
+#planView .plan-angles { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; align-items: start; margin: 8px 0 16px; }
+#planView .plan-angle { background: var(--card); border: var(--line) solid var(--ink); border-radius: var(--r); box-shadow: var(--shadow); padding: 16px; display: grid; gap: 10px; min-width: 0; }
+#planView .plan-angle.rec { background: #fff; box-shadow: 4px 4px 0 var(--accent); }
+#planView .plan-angle header { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+#planView .plan-angle h3 { margin: 0; overflow-wrap: anywhere; }
+#planView .plan-angle p { margin: 0; }
+#planView .plan-rec { background: var(--accent); color: #fff; flex: none; }
+#planView .plan-hook { border-left: 4px solid var(--accent); padding: 2px 0 2px 10px; display: grid; gap: 2px; }
+#planView .plan-hook b { font: 16px Hand, system-ui, sans-serif; color: var(--muted); }
+#planView q { font-weight: 600; quotes: "«" "»"; }
+#planView small { font-size: 13px; color: var(--muted); }
+#planView .plan-score { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+#planView .plan-dots { display: inline-flex; align-items: center; gap: 3px; }
+#planView .plan-dots small { margin-right: 3px; }
+#planView .plan-dots i { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--ink); background: #fff; }
+#planView .plan-dots i.on { background: var(--ink); }
+#planView details > summary { cursor: pointer; font-weight: 600; }
+#planView .plan-outline { margin: 8px 0; padding-left: 22px; display: grid; gap: 8px; }
+#planView .plan-outline li > div { margin-top: 2px; }
+#planView .plan-outline q, #planView .plan-outline small { display: block; }
+#planView .chip.beat { font-size: 14px; background: var(--paper-2); }
+#planView .plan-side { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: start; margin-bottom: 12px; }
+#planView .plan-side .card { padding: 14px 16px; box-shadow: 3px 3px 0 var(--ink); }
+#planView .plan-side ul, #planView .plan-warn ul, #planView .plan-changes, #planView .plan-brief ul { margin: 0; padding-left: 20px; }
+#planView .plan-side li, #planView .plan-warn li, #planView .plan-changes li { margin: 4px 0; }
+#planView .plan-hooks { display: flex; flex-wrap: wrap; gap: 8px; }
+
+#planView .plan-box { border: 2px dashed var(--ink); border-radius: 10px; background: #fff; padding: 12px 14px; margin: 16px 0; min-width: 0; }
+#planView fieldset.plan-box legend { font: 20px Hand, system-ui, sans-serif; padding: 0 6px; }
+#planView .plan-box .field:last-child { margin-bottom: 0; }
+#planView .plan-box .meta { margin: 8px 0 6px; }
+#planView .plan-warn li.ai { color: var(--ink-2); list-style-type: circle; }
+#planView .plan-timing { position: relative; display: flex; height: 34px; border: 2px solid var(--ink); border-radius: 8px; background: #fff; overflow: hidden; }
+#planView .plan-timing i { display: grid; place-items: center; min-width: 0; border-right: 2px solid var(--ink); font-style: normal; overflow: hidden; }
+#planView .plan-timing i b { font: 15px Hand, system-ui, sans-serif; }
+#planView .pace-fast { background: color-mix(in srgb, var(--accent) 62%, #fff); }
+#planView .pace-steady { background: var(--paper-2); }
+#planView .pace-pause { background: #fff; background-image: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--ink) 16%, #fff) 5px 7px); }
+#planView .plan-timing .mark { position: absolute; top: 0; bottom: 0; width: 0; border-left: 3px dashed var(--ink); transform: translateX(-2px); }
+#planView .plan-legend { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; margin-left: 10px; }
+#planView .plan-legend span { display: inline-flex; align-items: center; gap: 5px; }
+#planView .plan-legend i { width: 14px; height: 14px; border: 2px solid var(--ink); border-radius: 4px; display: inline-block; }
+#planView .plan-scenes { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 12px; }
+#planView .plan-scene { border: 2px solid var(--ink); border-radius: 10px; background: #fff; padding: 10px 12px; min-width: 0; }
+#planView .plan-scene-head { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-bottom: 8px; }
+#planView .plan-scene-head .num { background: var(--ink); color: #fff; font: 17px/1 Hand, system-ui, sans-serif; padding: 4px 9px 5px; border-radius: 6px; }
+#planView .plan-scene-head select { width: auto; padding: 5px 8px; }
+#planView .plan-sec { display: inline-flex; align-items: center; gap: 4px; }
+#planView .plan-pace { flex: 0 1 250px; }
+#planView .plan-pace button { font-size: 15px; padding: 4px 6px 5px; }
+#planView .plan-move { margin-left: auto; display: inline-flex; gap: 4px; }
+#planView .plan-ico { width: 32px; height: 32px; border: 2px solid var(--ink); border-radius: 8px; background: #fff; cursor: pointer; font-size: 16px; line-height: 1; padding: 0; }
+#planView .plan-ico[disabled] { opacity: .35; cursor: default; }
+#planView .plan-scene-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 12px; }
+#planView .plan-scene-body .field { margin-bottom: 6px; }
+#planView .plan-scene-body .field > span { font-weight: 400; font-size: 13px; color: var(--muted); margin-bottom: 3px; }
+
+#planView .plan-brief { margin: 12px 0; display: grid; gap: 10px; }
+#planView .plan-brief > div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 4px 14px; border-bottom: 1px dashed var(--muted); padding-bottom: 10px; }
+#planView .plan-brief dt { font-weight: 600; }
+#planView .plan-brief dd { margin: 0; max-width: 80ch; overflow-wrap: anywhere; }
+#planView .plan-brief select { width: auto; max-width: 100%; padding: 5px 8px; }
+#planView .plan-notes pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.5 ui-monospace, Consolas, monospace; background: #fff; border: 2px solid var(--ink); border-radius: 8px; padding: 10px 12px; max-height: 320px; overflow: auto; }
+#planView .plan-export p { margin: 6px 0; overflow-wrap: anywhere; }
+
+#planView .plan-list ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+#planView .plan-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+#planView .plan-open { text-align: left; border: 2px solid var(--ink); border-radius: 10px; background: #fff; padding: 7px 12px; cursor: pointer; display: grid; gap: 3px; min-width: 0; font: inherit; color: var(--ink); }
+#planView .plan-open .t { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#planView .plan-list li.cur .plan-open { box-shadow: 3px 3px 0 var(--ink); }
+#planView .plan-list .link { align-self: center; }
+
+@media (max-width: 560px) {
+  #planView .card, #planView .plan-angle { padding: 14px; }
+  #planView .plan-refs li, #planView .plan-brief > div { grid-template-columns: 1fr; }
+  #planView .plan-move { margin-left: 0; }
+  #planView .plan-pace { flex-basis: 100%; }
+  #planView .plan-legend { margin-left: 0; display: flex; margin-top: 4px; }
+  #planView .plan-angles { grid-template-columns: 1fr; }
+}

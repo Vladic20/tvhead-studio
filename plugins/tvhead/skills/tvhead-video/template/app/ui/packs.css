@@ -1,0 +1,81 @@
+/* Style packs tab (ui/packs.js): editor card on the left, pack cards on the right; one column under 960px. */
+#packsView .packs-cols { display: grid; grid-template-columns: minmax(320px, 440px) minmax(0, 1fr); gap: 24px; align-items: start; }
+#packsView .packs-main { min-width: 0; }
+#packsView .packs-head { display: flex; gap: 16px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; }
+#packsView .packs-head h2 { margin-bottom: 8px; }
+#packsView .packs-lead { margin: 0; max-width: 70ch; color: var(--ink-2); }
+#packsView .packs-tools { display: flex; gap: 8px; flex-wrap: wrap; }
+#packsView .btn { white-space: normal; text-align: center; text-decoration: none; color: var(--ink); display: inline-block; line-height: 1.2; }
+#packsView .btn.primary { color: #fff; }
+#packsView .formmsg { margin: 8px 0; }
+
+/* grid of packs */
+#packsView .packs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; align-items: start; }
+#packsView .packs-grid > .empty, #packsView .packs-grid > .meta { grid-column: 1 / -1; }
+#packsView .packs-grid .empty p { max-width: 70ch; }
+#packsView .packs-card { background: var(--card); border: var(--line) solid var(--ink); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+#packsView .packs-cover { position: relative; flex: none; aspect-ratio: 16 / 9; overflow: hidden; background: var(--paper); border-bottom: var(--line) solid var(--ink); }
+#packsView .packs-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+#packsView .packs-noimg { width: 100%; height: 100%; display: grid; place-items: center; font: 56px Hand, system-ui; color: var(--muted); }
+#packsView .packs-mark { position: absolute; top: 8px; left: 8px; background: var(--ink); color: #fff; font: 13px system-ui; padding: 2px 8px; border-radius: 6px; }
+#packsView .packs-body { padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+#packsView .packs-body h3 { margin: 0; font-size: 24px; line-height: 1.15; overflow-wrap: anywhere; }
+#packsView .packs-desc { margin: 0; color: var(--ink-2); font-size: 14px; overflow-wrap: anywhere; }
+#packsView .packs-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+#packsView .packs-cast { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 10px; }
+#packsView .packs-cast li { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); max-width: 100%; min-width: 0; }
+#packsView .packs-cast li > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#packsView .packs-cast img, #packsView .packs-av { flex: none; width: 26px; height: 26px; border-radius: 50%; object-fit: cover; border: 2px solid var(--ink); display: grid; place-items: center; font: 14px Hand, system-ui; background: var(--paper); }
+#packsView .packs-k-character .packs-av { background: #ffe0d6; } #packsView .packs-k-world .packs-av { background: #dbe8ff; }
+#packsView .packs-k-style .packs-av { background: #fff3c4; } #packsView .packs-k-idea .packs-av { background: #d5f2df; }
+#packsView .packs-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 8px; }
+#packsView .packs-actions .btn { font-size: 17px; padding: 4px 10px 5px; }
+#packsView .packs-actions .btn.primary { font-size: 20px; padding: 4px 16px 5px; }
+#packsView .packs-danger:hover { background: #ffd6d6; }
+
+/* editor */
+#packsView .packs-editor { min-width: 0; }
+#packsView .packs-edhead { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+#packsView .packs-toggle { display: none; margin-bottom: 14px; }
+#packsView .packs-lookbox { max-height: 336px; overflow: auto; border: 2px solid var(--ink); border-radius: 10px; background: rgba(255, 255, 255, .55); padding: 0 8px 8px; }
+#packsView .packs-looks { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+#packsView .packs-looks .look { padding: 4px 4px 6px; border-width: 2px; border-radius: 10px; min-width: 0; }
+#packsView .packs-looks .look b { font-size: 16px; line-height: 1.15; padding: 0 2px; overflow-wrap: anywhere; }
+#packsView .packs-looks .look .badge { top: 8px; right: 8px; }
+#packsView .lookgroup { font-size: 16px; margin: 8px 2px 6px; }
+#packsView .seg button[disabled] { opacity: .45; cursor: not-allowed; }
+#packsView .packs-vrow { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 8px; align-items: center; margin-bottom: 8px; }
+#packsView .packs-vrow b { font: 20px Hand, system-ui; font-weight: 400; }
+#packsView .packs-kind { margin-bottom: 8px; }
+#packsView .packs-kind small { display: block; color: var(--muted); font-size: 13px; margin-bottom: 4px; }
+#packsView .packs-kind .libpick { margin-bottom: 0; }
+#packsView .pick span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+#packsView .pick img, #packsView .pick .noimg { flex: none; }
+#packsView .packs-refs { display: flex; flex-wrap: wrap; gap: 6px; }
+#packsView .packs-ref { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
+#packsView .packs-ref > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#packsView .packs-ref button { border: 0; background: none; cursor: pointer; font: 18px/1 system-ui; padding: 0 2px; min-width: 24px; min-height: 24px; }
+#packsView .packs-edbtns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+#packsView .check { margin-bottom: 16px; }
+
+@media (max-width: 960px) {
+  #packsView .packs-cols { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  #packsView .packs-toggle { display: inline-block; }
+  #packsView .packs-edhead h2 { margin-bottom: 8px; }
+  #packsView .packs-editor.packs-closed form { display: none; }
+  #packsView .packs-editor.packs-closed .packs-toggle { margin-bottom: 0; }
+}
+@media (max-width: 420px) {
+  #packsView .packs-editor { padding: 16px 12px; }
+  #packsView .packs-grid { grid-template-columns: minmax(0, 1fr); }
+  #packsView .packs-tools .btn { flex: 1 1 100%; }
+}
+
+/* "Save as pack" inside the Studio job detail */
+.packs-fromjob { margin-top: 16px; padding-top: 12px; border-top: 2px dashed var(--ink); display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; }
+.packs-fromjob .formmsg { margin: 0; min-height: 0; }
+.packs-fjform { flex: 1 1 100%; max-width: 640px; }
+.packs-fjform label { display: block; font-weight: 600; margin-bottom: 6px; }
+.packs-fjrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.packs-fjrow input { flex: 1 1 200px; min-width: 0; width: auto; }
+.packs-fjform .formmsg { margin-top: 6px; }

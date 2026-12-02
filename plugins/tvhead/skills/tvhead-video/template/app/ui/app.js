@@ -7,6 +7,9 @@ const api = async (p, o = {}) => {
   if (!r.ok) throw new Error(j.code && I18N.en['err.' + j.code] ? t('err.' + j.code) : j.error || r.statusText);
   return j;
 };
+// 3.0 feature modules (ui/plan.js, refs.js, clipper.js, packs.js, handoff.js) plug in here: TVH.view(name, { show }) for a tab, TVH.on / TVH.emit for events
+const TVH = { views: {}, subs: {}, view(name, v) { this.views[name] = v; }, on(ev, fn) { (this.subs[ev] ||= []).push(fn); }, emit(ev, data) { (this.subs[ev] || []).forEach(fn => { try { fn(data); } catch (e) { console.error(ev, e); } }); } };
+window.TVH = TVH;
 const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem('tvh:' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('tvh:' + k, JSON.stringify(v)); } catch {} } };
 
 const STEPS = ['brief', 'storyboarding', 'storyboard', 'rendering', 'done'];
@@ -24,6 +27,7 @@ function setUI(l) {
   applyI18n();
   setLang(state.lang); setFormat(state.format); loadLooks(); $('#durLabel').textContent = `${$('#briefForm').duration.value} ${t('sec')}`;
   loadThemes(); buildVoices(); loadLibrary(); loadCatalog(); refreshStatus(); refreshJobs(); refreshDetail(true);
+  TVH.emit('ui:lang', l);
 }
 document.querySelectorAll('#uiLang button').forEach(b => b.addEventListener('click', () => setUI(b.dataset.ui)));
 
@@ -33,12 +37,20 @@ async function refreshStatus() {
     const s = await api('/api/status'); state.status = s; state.defaults = s.defaults || {};
     const pc = $('#pillClaude'), pt = $('#pillTts');
     pc.className = 'pill ' + (s.claude.watching ? 'on' : 'off');
-    pc.textContent = t(s.claude.watching ? 'pill.claude.on' : 'pill.claude.off');
+    pc.textContent = t(s.claude.watching ? 'pill.claude.on' : s.claude.cli && s.claude.cliLogin === true ? 'pill.claude.cli' : s.claude.cli && s.claude.cliLogin === false ? 'pill.claude.login' : 'pill.claude.off');
+    if (!s.claude.watching && s.claude.cli && s.claude.cliLogin === true) pc.className = 'pill on';
+    pc.title = s.claude.cli && s.claude.cliLogin === false ? t('pill.claude.login.t') : t('pill.claude.title');
     pt.className = 'pill ' + (s.tts ? 'on' : 'warn');
     pt.textContent = s.tts ? t('pill.tts.on', { p: s.tts === 'openrouter' ? 'OpenRouter' : 'Fish' }) : t('pill.tts.none');
     pt.title = s.tts ? '' : t('pill.tts.title');
-    $('#cliOpt').hidden = !s.claude.cli;
-    if (!state.voicesBuilt) buildVoices();
+    if (s.codex?.cli && s.codex.login !== false) {
+      pc.className = 'pill on'; pc.textContent = t('codex.ready'); pc.title = s.codex.version || '';
+    }
+    const review = (s.counts?.storyboard || 0) + (s.counts?.error || 0);
+    $('#reviewCount').textContent = review || '';
+    syncQuickEngine();
+    if (JSON.stringify(state.defaults.voices) !== state.voiceDefaultsShown && !$('#voices').contains(document.activeElement)) buildVoices();
+    TVH.emit('status', s);
   } catch { $('#pillClaude').textContent = t('pill.server'); $('#pillClaude').className = 'pill off'; }
 }
 
@@ -46,7 +58,7 @@ async function refreshStatus() {
 function setLang(l) {
   state.lang = ['en', 'ru', 'both'].includes(l) ? l : 'en'; LS.set('lang', state.lang);
   document.querySelectorAll('.seg [data-lang]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.lang === state.lang)));
-  $('#langHint').textContent = t('lang.' + state.lang); buildVoices();
+  $('#langHint').textContent = t('lang.' + state.lang); buildVoices(); updateQuickProduction();
 }
 document.querySelectorAll('.seg [data-lang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
 function setFormat(f) {
@@ -60,15 +72,21 @@ let LOOKS = [], MUSICS = [];
 const lookOf = id => LOOKS.find(l => l.id === id) || LOOKS[0] || { id: 'doodle', theme: 'paper', music: null };
 async function loadLooks() {
   if (!LOOKS.length) { const d = await api('/api/looks').catch(() => ({ looks: [], music: [] })); LOOKS = d.looks; MUSICS = d.music; }
-  $('#looks').innerHTML = LOOKS.map(l => `<button type="button" class="look" role="radio" data-look="${h(l.id)}" aria-checked="${l.id === state.look}"><img src="/ui/look-${h(l.id)}.jpg" alt="" loading="lazy">
-    <b>${h(I18N.en['look.' + l.id] ? t('look.' + l.id) : l.label)}</b><small>${h(I18N.en['look.' + l.id + '.d'] ? t('look.' + l.id + '.d') : '')}</small></button>`).join('');
-  $('#looks').querySelectorAll('[data-look]').forEach(b => b.addEventListener('click', () => setLook(b.dataset.look)));
   $('#musicSel').innerHTML = ['auto', ...MUSICS, 'none'].map(m => `<option value="${h(m)}">${h(t('music.' + m))}</option>`).join('');
   setLook(state.look, true); setMusic(state.music);
 }
+const isMotion = id => lookOf(id).family === 'motion';
 function setLook(l, quiet) {
   state.look = LOOKS.some(x => x.id === l) ? l : 'doodle'; LS.set('look', state.look);
-  document.querySelectorAll('#looks [data-look]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.look === state.look)));
+  renderQuickLook();
+  const motion = isMotion(state.look);
+  $('#styleField').hidden = motion;
+  document.querySelector('.seg [data-lang="both"]').disabled = motion;
+  document.querySelector('.seg [data-format="16:9"]').disabled = motion;
+  if (motion) { setFormat('9:16'); if (state.lang === 'both') setLang(UI === 'ru' ? 'ru' : 'en'); }
+  if (!state.captionsTouched) $('#briefForm').captions.checked = lookOf(state.look).category === 'template';
+  $('#lookHint').textContent = motion ? t('look.motion.hint') : '';
+  updateQuickProduction();
   if (quiet) return;
   if (state.theme !== 'reference') state.theme = lookOf(state.look).theme || 'paper';
   LS.set('theme', state.theme); loadThemes(); setMusic(state.music);
@@ -83,7 +101,7 @@ $('#musicSel').addEventListener('change', e => setMusic(e.target.value));
 const langs = () => state.lang === 'both' ? ['en', 'ru'] : [state.lang];
 
 function buildVoices() {
-  state.voicesBuilt = true;
+  state.voiceDefaultsShown = JSON.stringify(state.defaults.voices);
   const box = $('#voices'), saved = LS.get('voices', {});
   box.innerHTML = langs().map(l => `<div class="vrow"><b>${l.toUpperCase()}</b>
     <input data-vlang="${l}" placeholder="${h(t('voice.default', { v: state.defaults.voices?.[l] || '' }))}" value="${h(saved[l] || '')}" aria-label="${h(t('voice.aria', { l }))}">
@@ -131,17 +149,19 @@ dur.addEventListener('input', () => $('#durLabel').textContent = `${dur.value} $
 function msg(text, err) { const m = $('#formMsg'); m.textContent = text; m.className = 'formmsg' + (err ? ' err' : ''); }
 form.addEventListener('submit', async e => {
   e.preventDefault();
+  if (productionDraft('quick').pending.size) return msg(t('production.reading'), true);
   const voices = {}; document.querySelectorAll('[data-vlang]').forEach(i => { if (i.value.trim()) voices[i.dataset.vlang] = i.value.trim(); });
   const body = { topic: form.topic.value, languages: langs(), format: state.format, duration: +dur.value, theme: state.theme, look: state.look, music: state.music, arc: form.arc.value, voices, notes: form.notes.value,
-    captions: form.captions.checked, autoRender: form.autoRender.checked, engine: form.engine.value, refs: state.refs,
-    castIdeas: form.castIdeas.value, worldIdeas: form.worldIdeas.value, invent: form.invent.checked, library: [...state.picked], uiLang: UI };
+    captions: form.captions.checked, autoRender: form.autoRender.checked, engine: form.engine.value, ...(form.engine.value === 'codex' ? { codexModel: LS.get('codexModel', '') } : {}), refs: state.refs,
+    production: productionPayload('quick', !isMotion(state.look), langs()), castIdeas: form.castIdeas.value, worldIdeas: form.worldIdeas.value, invent: form.invent.checked, library: [...state.picked], uiLang: UI };
   $('#sendBtn').disabled = true; msg(t('sending'));
   try {
     const job = await api('/api/jobs', { method: 'POST', body });
+    clearProductionRecordings('quick'); updateQuickProduction();
     state.selected = job.id; LS.set('job', job.id);
     form.topic.value = ''; form.notes.value = ''; form.castIdeas.value = ''; form.worldIdeas.value = ''; state.refs = []; drawRefs(); state.picked.clear(); drawPick();
-    msg(t(body.engine === 'cli' ? 'sent.cli' : state.status?.claude.watching ? 'sent.listening' : 'sent.waiting'));
-    await refreshJobs(); await refreshDetail(true);
+    msg(t(job.brief?.engine === 'codex' ? 'sent.codex' : job.brief?.engine === 'cli' ? 'sent.cli' : job.notice === 'cli_login' ? 'sent.login' : state.status?.claude.watching ? 'sent.listening' : 'sent.waiting'));
+    setView('studio'); await refreshJobs(); await refreshDetail(true); TVH.emit('jobs:changed', job);
   } catch (err) { msg(err.message, true); }
   $('#sendBtn').disabled = false;
 });
@@ -164,34 +184,54 @@ $('#vSearch').addEventListener('click', searchVoices);
 $('#vQuery').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); searchVoices(); } });
 
 // ─── jobs + detail ──────────────────────────────────────────────
+let jobs = [];
+let jobsHtml = '';
 async function refreshJobs() {
-  const list = await api('/api/jobs').catch(() => []);
-  if (!state.selected && list[0]) state.selected = list[0].id;
-  $('#jobs').innerHTML = list.map(j => `<button class="job" data-id="${h(j.id)}" aria-current="${j.id === state.selected}">
-      <span class="t">${h(j.topic || j.id)}</span><span class="chip ${h(j.status)}">${h(statusText(j.status))}</span> <small>${h((j.languages || []).join('+').toUpperCase())}</small></button>`).join('');
-  $('#jobs').querySelectorAll('.job').forEach(b => b.addEventListener('click', () => { state.selected = b.dataset.id; LS.set('job', state.selected); state.editing = false; refreshJobs(); refreshDetail(true); }));
+  try { jobs = await api('/api/jobs'); } catch { return; }
+  if (!jobs.some(job => job.id === state.selected)) state.selected = jobs[0]?.id ?? null;
+  drawJobs();
 }
+function drawJobs() {
+  const q = $('#projectSearch').value.trim().toLocaleLowerCase();
+  const priority = status => ['storyboard', 'error'].includes(status) ? 0 : status === 'done' ? 2 : 1;
+  const list = jobs.filter(j => (j.topic || j.id).toLocaleLowerCase().includes(q)).sort((a, b) => priority(a.status) - priority(b.status));
+  const html = list.length ? list.map(j => `<button class="job" data-id="${h(j.id)}" aria-current="${j.id === state.selected}">
+    <span class="t">${h(j.topic || j.id)}</span><span class="chip ${h(j.status)}">${h(statusText(j.status))}</span><small>${h((j.languages || []).join(' + ').toUpperCase())}</small></button>`).join('')
+    : `<p class="hint">${h(t(jobs.length ? 'project.noMatches' : 'project.empty'))}</p>`;
+  if (html !== jobsHtml) { $('#jobs').innerHTML = html; jobsHtml = html; }
+}
+$('#projectSearch').addEventListener('input', drawJobs);
+$('#jobs').addEventListener('click', event => {
+  const button = event.target.closest('.job'); if (!button) return;
+  state.selected = button.dataset.id; LS.set('job', state.selected); state.editing = false;
+  drawJobs(); refreshDetail(true);
+  $('#jobs').querySelector('[aria-current=true]')?.focus({ preventScroll: true });
+});
 
 let lastSig = '';
 async function refreshDetail(force) {
   if (!state.selected) return;
+  const selected = state.selected;
   let j; try { j = await api(`/api/jobs/${state.selected}?ui=${UI}`); } catch { return; }
-  const sig = JSON.stringify([UI, j.status, j.updatedAt, j.progress?.done, j.storyboard?.scenes?.map(s => s.thumb)]);
+  if (state.selected !== selected) return;
+  const sig = JSON.stringify([UI, j.id, j.status, j.updatedAt, j.progress?.done, j.storyboard?.scenes?.map(s => s.thumb)]);
   if (!force && sig === lastSig) return;
   if (state.editing && j.status === 'storyboard' && !force) return;   // don't wipe textareas while the user types
   lastSig = sig;
   const d = $('#detail'), step = STEP_OF[j.status];
   let html = `<div class="dhead"><div><h2>${h(j.brief?.topic || j.id)}</h2>
-      <div class="meta">${h(j.id)} · ${h((j.brief?.languages || []).join(' + ').toUpperCase())} · ${h(j.storyboard?.format || j.brief?.format || '16:9')} · ~${h(j.brief?.duration || '?')} ${h(t('sec'))} · ${h(t('meta.look'))}: ${h(I18N.en['look.' + (j.brief?.look || 'doodle')] ? t('look.' + (j.brief?.look || 'doodle')) : j.brief?.look)} · ${h(t('meta.style'))}: ${h(I18N.en['theme.' + j.brief?.theme] ? t('theme.' + j.brief.theme) : j.brief?.theme || 'paper')}${j.brief?.refs?.length ? ` · ${h(t('meta.refs'))}: ${j.brief.refs.length}` : ''}</div></div>
+      <div class="meta">${h(j.id)} · ${h((j.brief?.languages || []).join(' + ').toUpperCase())} · ${h(j.storyboard?.format || j.brief?.format || '16:9')} · ~${h(j.brief?.duration || '?')} ${h(t('sec'))} · ${h(t('meta.look'))}: ${h(I18N.en['look.' + (j.brief?.look || 'doodle')] ? t('look.' + (j.brief?.look || 'doodle')) : j.brief?.look)} ${j.brief?.family === 'motion' ? '' : ` · ${h(t('meta.style'))}: ${h(I18N.en['theme.' + j.brief?.theme] ? t('theme.' + j.brief.theme) : j.brief?.theme || 'paper')}`}${j.brief?.refs?.length ? ` · ${h(t('meta.refs'))}: ${j.brief.refs.length}` : ''}</div></div>
       <span class="chip ${h(j.status)}">${h(statusText(j.status))}</span></div>
     <ol class="steps">${STEPS.map((k, i) => `<li class="step ${i < step || j.status === 'done' ? 'done' : i === step ? 'now' : ''}">${h(t('step.' + k))}</li>`).join('')}</ol>`;
 
   if (j.status === 'brief' || j.status === 'revise' || j.status === 'storyboarding') {
-    const listening = state.status?.claude.watching, cli = j.brief?.engine === 'cli';
-    const text = t(j.status === 'storyboarding' ? 'wait.storyboarding' : listening || cli ? (j.status === 'revise' ? 'wait.revise' : 'wait.ack') : 'wait.idle');
+    const listening = state.status?.claude.watching, codex = j.brief?.engine === 'codex', cli = j.brief?.engine === 'cli' || codex;
+    const text = t(codex ? (j.status === 'storyboarding' ? 'wait.codex' : 'wait.codex.ack') : j.status === 'storyboarding' ? 'wait.storyboarding' : listening || cli ? (j.status === 'revise' ? 'wait.revise' : 'wait.ack') : 'wait.idle');
     const last = j.history?.length ? j.history[j.history.length - 1] : null;
     html += `<div class="wait">${tvSvg()}<div><b>${h(text)}</b>${last ? `<div class="meta">${h(I18N.en['hist.' + last.status] ? t('hist.' + last.status) : last.msg)}</div>` : ''}</div></div>`;
+    if (j.notice === 'cli_login' && j.status === 'brief') html += `<div class="notice">${t('cli.login')}</div>`;
   }
+  if (j.brief?.plan || j.brief?.references?.length) html += briefPlanHtml(j.brief);
   if (j.brief && (j.brief.libraryItems?.length || j.brief.castIdeas || j.brief.worldIdeas)) html += briefCastHtml(j.brief);
   if (j.storyboard?.cast && ['storyboard', 'rendering', 'done', 'revise', 'error'].includes(j.status)) html += castHtml(j.storyboard);
   if (j.storyboard && ['storyboard', 'rendering', 'done', 'revise', 'error'].includes(j.status)) html += boardHtml(j);
@@ -203,21 +243,49 @@ async function refreshDetail(force) {
   if (j.status === 'rendering') html += renderProgress(j);
   if (j.status === 'done' || (j.outputs && Object.keys(j.outputs).length)) html += videosHtml(j);
   if (j.status === 'error') html += `<p class="err"><b>${h(t('err.label'))}</b> ${h(j.error || '')}</p><button class="btn" id="retry">${h(t('retry'))}</button>`;
-  d.innerHTML = html;
+  d.innerHTML = html + '<p class="err" id="projectActionError" role="alert" hidden></p>';
+  TVH.emit('detail:render', { job: j, el: d });
 
-  $('#goRender')?.addEventListener('click', async () => { await api(`/api/jobs/${j.id}/approve`, { method: 'POST' }); state.editing = false; refreshDetail(true); refreshJobs(); });
-  $('#sendFb')?.addEventListener('click', async () => { const v = $('#fbText').value.trim(); if (!v) return; await api(`/api/jobs/${j.id}/feedback`, { method: 'POST', body: { text: v } }); state.editing = false; refreshDetail(true); refreshJobs(); });
-  $('#retry')?.addEventListener('click', async () => { await api(`/api/jobs/${j.id}/retry`, { method: 'POST' }); refreshDetail(true); });
-  d.querySelectorAll('textarea[data-scene]').forEach(el => el.addEventListener('input', () => { state.editing = true; $('#saveText').hidden = false; }));
+  const projectAction = async (button, action, body) => {
+    const status = $('#projectActionError');
+    button.disabled = true; status.hidden = true;
+    try {
+      await api('/api/jobs/' + j.id + '/' + action, { method: 'POST', body });
+      state.editing = false;
+      await refreshJobs(); await refreshDetail(true);
+    } catch (error) {
+      status.textContent = error.message; status.hidden = false;
+    } finally { button.disabled = false; }
+  };
+  $('#goRender')?.addEventListener('click', event => projectAction(event.currentTarget, 'approve'));
+  $('#sendFb')?.addEventListener('click', event => {
+    const text = $('#fbText').value.trim();
+    if (text) projectAction(event.currentTarget, 'feedback', { text }); else $('#fbText').focus();
+  });
+  $('#retry')?.addEventListener('click', event => projectAction(event.currentTarget, 'retry'));
+  d.querySelectorAll('[data-scene][data-lang]').forEach(el => el.addEventListener('input', () => { state.editing = true; $('#saveText').hidden = false; }));
   $('#fbText')?.addEventListener('input', () => state.editing = true);
-  $('#saveText')?.addEventListener('click', async () => {
+  $('#saveText')?.addEventListener('click', event => {
     const scenes = {};
-    d.querySelectorAll('textarea[data-scene]').forEach(el => { (scenes[el.dataset.scene] ||= { i: +el.dataset.scene, say: {} }).say[el.dataset.lang] = el.value; });
-    await api(`/api/jobs/${j.id}/narration`, { method: 'POST', body: { scenes: Object.values(scenes) } }); state.editing = false; refreshDetail(true);
+    d.querySelectorAll('[data-scene][data-lang]').forEach(el => {
+      const row = scenes[el.dataset.scene] ||= { i: +el.dataset.scene, say: {}, cards: {} };
+      const { lang, card } = el.dataset;
+      if (!card) row.say[lang] = el.value;
+      else (row.cards[lang] ||= {})[card] = card === 'items' ? el.value.split(/\r?\n/) : el.value;
+    });
+    projectAction(event.currentTarget, 'narration', { scenes: Object.values(scenes) });
   });
 }
 const fmt = s => s == null ? '' : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+function motionBoardHtml(j) {
+  const sb = j.storyboard;
+  return `<h3>${h(t('board.motion', { n: sb.scenes.length }))}${sb.duration ? ` · ${fmt(sb.duration)}` : ''}</h3>
+    ${sb.sheet ? `<a href="${h(sb.sheet)}" target="_blank" class="sheet"><img src="${h(sb.sheet)}" alt="${h(t('board.sheet'))}"></a>` : ''}
+    <ol class="mscenes">${sb.scenes.map(s => `<li><span class="num">${fmt(s.from)}</span><div>${s.note ? `<div class="note">${h(s.note)}</div>` : ''}${Object.values(s.say).map(v => `<div>${h(v)}</div>`).join('')}</div></li>`).join('')}</ol>
+    <p class="meta">${h(t('board.project'))}: ${h(sb.project || '')}</p>`;
+}
 function boardHtml(j) {
+  if (j.storyboard?.motion) return motionBoardHtml(j);
   const sb = j.storyboard, editable = j.status === 'storyboard';
   const dl = sb.director ? `<p class="director">🎬 <a href="${h(sb.director.proposal)}" target="_blank">${h(t('dir.proposal'))}</a> · <a href="${h(sb.director.prompts)}" target="_blank">${h(t('dir.prompts'))}</a>${sb.director.checks ? ` · <span title="${h(sb.director.checkText)}">⚠ ${sb.director.checks}</span>` : ''}</p>` : '';
   return `<h3>${h(t('board.h', { n: sb.scenes.length }))}${sb.duration ? ` · ${fmt(sb.duration)}` : ''}</h3>${dl}<div class="board${sb.format === '9:16' ? ' tall' : ''}">${sb.scenes.map(s => `
@@ -226,6 +294,11 @@ function boardHtml(j) {
         ${s.transition ? `<span class="chip tr" title="${h(t('tr.title'))}">${h(I18N.en['tr.' + s.transition] ? t('tr.' + s.transition) : s.transition)}</span>` : ''}</div>
       <div class="body">${s.note ? `<div class="note">${h(s.note)}</div>` : ''}
         ${sb.languages.map(l => editable ? `<label>${l.toUpperCase()}<textarea data-scene="${s.i}" data-lang="${l}" rows="2">${h(s.say[l])}</textarea></label>` : `<div><label>${l.toUpperCase()}</label><div>${h(s.say[l])}</div></div>`).join('')}
+        ${editable && s.cards ? `<details class="scene-card-edit"><summary>${h(t('production.card'))}</summary>
+          ${sb.languages.map(l => `<fieldset><legend>${l.toUpperCase()}</legend>${sb.cardFields.map(key => {
+            const value = s.cards[l][key];
+            return `<label>${h(t('production.card.' + key))}<textarea rows="${key === 'items' ? 3 : 1}" data-scene="${s.i}" data-lang="${l}" data-card="${key}">${h(Array.isArray(value) ? value.join('\n') : value)}</textarea></label>`;
+          }).join('')}</fieldset>`).join('')}</details>` : ''}
       </div></article>`).join('')}</div>`;
 }
 function renderProgress(j) {
@@ -241,17 +314,64 @@ function renderProgress(j) {
 function videosHtml(j) {
   const outs = Object.values(j.outputs || {});
   if (!outs.length) return '';
+  const src = o => o.url || `/files/${o.file}`;
   return `<h3>${h(t('videos.h'))}</h3><div class="videos">${outs.map(o => `<figure${o.height > o.width ? ' class="tall"' : ''}>
-    <video controls preload="metadata" src="/files/${h(o.file)}#t=1.5"></video>
+    <video controls preload="metadata" src="${h(src(o))}#t=1.5"></video>
     <figcaption><b>${h(o.lang.toUpperCase())}</b> <span class="meta">${o.width}×${o.height} · ${fmt(o.duration)} · ${o.mb} ${h(t('mb'))}${o.silentLines ? ' · ' + h(t('silent')) : ''}</span>
-      <span><a href="/files/${h(o.file)}" download>mp4</a> · <a href="/files/${h(o.file.replace(/\.mp4$/, '.srt'))}" download>srt</a></span></figcaption></figure>`).join('')}</div>`;
+      <span><a href="${h(src(o))}" download>mp4</a>${o.share ? ` · <a href="${h(o.share)}" download>${h(t('media.share'))}</a>` : ''}${o.file ? ` · <a href="/files/${h(o.file.replace(/\.mp4$/, '.srt'))}" download>srt</a>` : ''}</span></figcaption></figure>`).join('')}</div>${o0(outs)?.path ? `<p class="meta">${h(t('videos.saved'))}: ${h(o0(outs).path)}</p>` : ''}`;
 }
+const o0 = outs => outs[0];
+// ─── videos: every mp4 in the MOTION folder ───────────────────────
+const LIKE = [[/anime/, 'motion-anime'], [/tower/, 'motion-tower'], [/claude-set/, 'motion-set'], [/screen/, 'motion-screen'], [/claude-reel|fx-demo/, 'motion-reel'],
+  [/market-epochs|cat-indicator|norilsk|^ep\d|plecho|neiroset|goroskop|babushka|popugai|series|ai\//, 'motion-montage'], [/underground/, 'underground'], [/marker/, 'marker'], [/igrok/, 'pixel']];
+const likeOf = it => (LIKE.find(([re]) => re.test(`${it.group}/${it.name}`)) || [])[1] || null;
+async function loadMedia() {
+  const d = await api('/api/media').catch(() => ({ items: [], root: '' }));
+  state.media = d.items; $('#mediaRoot').textContent = d.root ? t('media.root', { p: d.root, n: d.items.length }) : '';
+  $('#mediaCount').textContent = d.items.length || ''; drawMedia();
+}
+function drawMedia() {
+  const q = ($('#mediaQ').value || '').toLowerCase(), mf = state.mediaFmt || 'all';
+  const list = (state.media || []).filter(it => (!q || `${it.group} ${it.name}`.toLowerCase().includes(q)) && (mf === 'all' || (mf === 'v') === !!it.vertical));
+  const groups = {}; list.forEach(it => (groups[it.group || '·'] ||= []).push(it));
+  $('#mediaGrid').innerHTML = list.length ? Object.entries(groups).map(([g, items]) => `<h3 class="mgroup">${h(g === '·' ? t('media.top') : g)} <small>${items.length}</small></h3>
+    <div class="mgrid">${items.map(it => `<button type="button" class="mcard${it.vertical ? ' tall' : ''}" data-mid="${h(it.id)}">
+      <img src="/media/${h(it.id)}/thumb" alt="" loading="lazy"><span class="dur">${fmt(it.dur)}</span>
+      <b>${h(it.name)}</b><small>${it.w}×${it.h} · ${it.mb} ${h(t('mb'))}${it.share ? ' · ' + h(t('media.share')) : ''}</small></button>`).join('')}</div>`).join('')
+    : `<div class="card empty"><p>${h(t('media.empty'))}</p></div>`;
+  $('#mediaGrid').querySelectorAll('[data-mid]').forEach(b => b.addEventListener('click', () => openPlay(state.media.find(x => x.id === b.dataset.mid))));
+}
+function openPlay(it) {
+  const dlg = $('#playDlg'), v = $('#playVid');
+  v.src = `/media/${it.id}`; v.className = it.vertical ? 'tall' : '';
+  $('#playName').textContent = it.name; $('#playMeta').textContent = `${it.group ? it.group + ' · ' : ''}${fmt(it.dur)} · ${it.w}×${it.h} · ${it.mb} ${t('mb')}`;
+  $('#playDl').href = `/media/${it.id}`; $('#playDl').setAttribute('download', it.name + '.mp4');
+  $('#playShare').hidden = !it.share; if (it.share) { $('#playShare').href = `/media/${it.share}`; $('#playShare').setAttribute('download', it.name + '_share.mp4'); }
+  const like = likeOf(it); $('#playLike').hidden = !like; $('#playLike').onclick = () => { dlg.close(); setView('quick'); setLook(like); $('#briefForm').topic.focus(); };
+  dlg.showModal(); v.play().catch(() => {});
+}
+$('#playClose').addEventListener('click', () => $('#playDlg').close());
+$('#playDlg').addEventListener('close', () => { const v = $('#playVid'); v.pause(); v.removeAttribute('src'); v.load(); });
+$('#mediaQ').addEventListener('input', drawMedia);
+document.querySelectorAll('#mediaFmt button').forEach(b => b.addEventListener('click', () => { state.mediaFmt = b.dataset.mf; document.querySelectorAll('#mediaFmt button').forEach(x => x.setAttribute('aria-checked', String(x === b))); drawMedia(); }));
+
 function tvSvg() {
   return `<svg class="tv" viewBox="0 0 64 58" aria-hidden="true"><path d="M24 12 18 2M40 12l6-10" stroke="#141414" stroke-width="4" stroke-linecap="round"/><rect x="4" y="12" width="56" height="44" rx="8" fill="#585858" stroke="#141414" stroke-width="4"/><rect class="scr" x="12" y="19" width="40" height="30" rx="5" fill="#e9ebeb" stroke="#141414" stroke-width="3"/><circle cx="25" cy="31" r="3" fill="#141414"/><circle cx="39" cy="31" r="3" fill="#141414"/></svg>`;
 }
 
 // ─── cast & world: what the user asked for, and what Claude designed ─────
 const kindText = k => I18N.en['kind.' + k] ? t('kind.' + k) : k;
+// the approved plan and motion references that travel with the brief (3.0). Plan text comes from an LLM: always escaped.
+function briefPlanHtml(b) {
+  const p = b.plan || {}, str = v => typeof v === 'string' ? v : v && typeof v === 'object' ? [v.line, v.title, v.summary, v.text].find(x => typeof x === 'string') || '' : '';
+  const scenes = Array.isArray(p.structure) ? p.structure : [], refs = Array.isArray(b.references) ? b.references : [];
+  return `<details class="castbrief planbrief"${b.plan ? ' open' : ''}><summary>${h(t('pb.summary'))}${scenes.length ? ` · ${h(t('pb.scenes', { n: scenes.length }))}` : ''}${refs.length ? ` · ${h(t('pb.refs', { n: refs.length }))}` : ''}</summary>
+    ${str(p.angle) ? `<p><b>${h(t('pb.angle'))}</b> ${h(str(p.angle))}${p.angle?.pitch ? ` <span class="meta">${h(p.angle.pitch)}</span>` : ''}</p>` : ''}
+    ${str(p.hook) ? `<p><b>${h(t('pb.hook'))}</b> ${h(str(p.hook))}${p.hook?.visual ? ` <span class="meta">${h(p.hook.visual)}</span>` : ''}</p>` : ''}
+    ${scenes.length ? `<ol class="planlist">${scenes.map(s => `<li>${s?.beat ? `<span class="chip">${h(s.beat)}</span> ` : ''}${h(str(s))}${s?.visual_metaphor ? `<div class="meta">${h(s.visual_metaphor)}</div>` : ''}</li>`).join('')}</ol>` : ''}
+    ${str(p.ending) ? `<p><b>${h(t('pb.ending'))}</b> ${h(str(p.ending))}</p>` : ''}
+    ${refs.length ? `<p><b>${h(t('pb.refs.h'))}</b> ${refs.map(r => `<a class="chip" href="${h(/^https:\/\//.test(r.url) ? r.url : '#')}" target="_blank" rel="noopener">${h(r.author ? '@' + String(r.author).replace(/^@/, '') : r.title || r.id)}</a>`).join(' ')}</p>` : ''}</details>`;
+}
 function briefCastHtml(b) {
   const items = b.libraryItems || [];
   return `<details class="castbrief"><summary>${h(t('cb.summary'))}${items.length ? ` · ${h(t('cb.cards', { n: items.length }))}` : ''}</summary>
@@ -271,17 +391,31 @@ function castHtml(sb) {
 
 // ─── views: studio / library ─────────────────────────────────────
 function setView(v) {
+  if (!['plan', 'quick', 'studio', 'media', 'refs', 'packs', 'library', 'clipper'].includes(v)) v = 'plan';
   LS.set('view', v);
-  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.view === v ? 'page' : 'false'));
-  $('#studioView').hidden = v !== 'studio'; $('#libView').hidden = v !== 'library';
+  const create = v === 'plan' || v === 'quick', projects = v === 'studio' || v === 'media';
+  const library = ['refs', 'packs', 'library'].includes(v);
+  const nav = create ? 'plan' : projects ? 'studio' : library ? 'refs' : 'clipper';
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.view === nav ? 'page' : 'false'));
+  document.querySelectorAll('.subnav button').forEach(b => b.setAttribute('aria-current', b.dataset.subview === v ? 'page' : 'false'));
+  $('#createNav').hidden = !create; $('#projectsNav').hidden = !projects; $('#libraryNav').hidden = !library;
+  $('#studioView').classList.toggle('quick-view', v === 'quick');
+  state.view = v;
+  document.querySelectorAll('main[data-view]').forEach(m => m.hidden = m.dataset.view !== (v === 'quick' ? 'studio' : v));
+  TVH.views[v]?.show?.();
   if (v === 'library') loadLibrary();
+  if (v === 'media') loadMedia();
+  if (v === 'studio') refreshJobs().then(() => refreshDetail());
 }
-document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+document.querySelectorAll('.tabs button, [data-subview]').forEach(b => b.addEventListener('click', () => {
+  setView(b.dataset.subview || b.dataset.view);
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}));
 
 function libCardHtml(it, actions = true) {
-  const img = it.images?.[0];
+  const img = it.images?.[0], illustration = it.presenter && presenterPreview(it.presenter);
   return `<article class="libcard ${h(it.kind)}">
-    <div class="img">${img ? `<img src="/files/${h(img)}" alt="" loading="lazy">` : `<div class="noimg">${h((it.title || '?').slice(0, 1))}</div>`}${it.images?.length > 1 ? `<span class="more">+${it.images.length - 1}</span>` : ''}</div>
+    <div class="img">${img ? `<img src="/files/${h(img)}" alt="" loading="lazy">` : illustration || `<div class="noimg">${h((it.title || '?').slice(0, 1))}</div>`}${it.images?.length > 1 ? `<span class="more">+${it.images.length - 1}</span>` : ''}</div>
     <div class="body"><span class="chip">${h(kindText(it.kind))}</span> <b>${h(it.title || t('lib.untitled'))}</b>${it.notes ? `<p>${h(it.notes)}</p>` : ''}
       ${actions ? `<button type="button" class="link" data-del="${h(it.id)}">${h(t('lib.del'))}</button>` : ''}</div></article>`;
 }
@@ -331,6 +465,37 @@ async function loadCatalog() {
   const P = await api(`/api/parts?lang=${UI}`).catch(() => null); if (!P) return; state.parts = P;
   $('#catalog').innerHTML = Object.entries(P).map(([k, v]) => `<div class="catrow"><b>${h(t('cat.' + k))}</b> ${Object.values(v).map(x => `<span class="chip">${h(x)}</span>`).join(' ')}</div>`).join('');
 }
+function updateQuickProduction() {
+  attachProduction('quick', $('#quickProduction'), { supported: !isMotion(state.look), languages: langs(),
+    template: lookOf(state.look).category === 'template', externalVoices: true });
+}
+TVH.on('production:library', () => loadLibrary());
+function renderQuickLook() {
+  if (LOOKS.length) $('#looks').innerHTML = lookPicker(LOOKS, state.look, t('brief.look'));
+}
+$('#looks').addEventListener('click', event => {
+  const trigger = event.target.closest('[data-catalog]');
+  if (trigger) openLookCatalog({ looks: LOOKS, selected: state.look, trigger, onChoose: setLook });
+});
+let quickModelSignature = '';
+function syncQuickEngine() {
+  const s = state.status, form = $('#briefForm');
+  if (!s) return;
+  $('#cliOpt').hidden = !s.claude?.cli; $('#codexOpt').hidden = !s.codex?.cli;
+  const saved = LS.get('quickEngine', '');
+  const value = saved === 'codex' && s.codex?.cli || saved === 'cli' && s.claude?.cli || saved === 'session' ? saved : defaultEngine(s);
+  form.engine.value = value;
+  const signature = JSON.stringify([UI, value, s.codex]);
+  if (signature !== quickModelSignature) {
+    quickModelSignature = signature;
+    $('#quickModel').innerHTML = value === 'codex' ? codexModelField(s.codex, LS.get('codexModel', ''), 'quickCodexModel') : '';
+  }
+}
+$('#briefForm').addEventListener('change', event => {
+  if (event.target.name === 'captions') state.captionsTouched = true;
+  if (event.target.name === 'engine') { LS.set('quickEngine', event.target.value); syncQuickEngine(); }
+  if (event.target.id === 'quickCodexModel') LS.set('codexModel', event.target.value);
+});
 $('#quitBtn').addEventListener('click', async () => {
   if (!confirm(t('quit.confirm'))) return;
   await api('/api/shutdown', { method: 'POST' }).catch(() => {});
@@ -339,7 +504,8 @@ $('#quitBtn').addEventListener('click', async () => {
 
 // ─── boot ───────────────────────────────────────────────────────
 setUI(UI);
-setView(LS.get('view', 'studio'));
+window.addEventListener('DOMContentLoaded', () => setView(LS.get('view', 'plan')));   // after the feature scripts have registered their views
+api('/api/media').then(d => { $('#mediaCount').textContent = d.items.length || ''; }).catch(() => {});
 refreshJobs().then(() => refreshDetail(true));
 setInterval(refreshStatus, 4000);
 setInterval(refreshJobs, 3000);

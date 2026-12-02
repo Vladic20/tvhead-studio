@@ -43,7 +43,7 @@ export function listJobs() {
   return readdirSync(EPISODES).filter(d => !d.startsWith('_') && existsSync(path.join(EPISODES, d, 'job.json')))
     .map(d => getJob(d)).filter(Boolean).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
 }
-export function createJob(brief, refs = []) {
+export function createJob(brief, refs = [], saveMedia) {
   const id = slugify(brief.topic);
   const dir = jobDir(id); mkdirSync(path.join(dir, 'refs'), { recursive: true });
   const names = [];
@@ -54,6 +54,7 @@ export function createJob(brief, refs = []) {
     if (buf.length > 25 * 1048576) throw new Error(`${name}: file over 25 MB`);
     writeFileSync(path.join(dir, 'refs', name), buf); names.push(`refs/${name}`);
   }
+  saveMedia?.(id);
   const b = { ...brief, refs: names, createdAt: new Date().toISOString() };
   writeJson(path.join(dir, 'brief.json'), b);
   const job = { id, status: 'brief', createdAt: b.createdAt, brief: b, history: [{ t: b.createdAt, status: 'brief', msg: 'Бриф отправлен' }] };

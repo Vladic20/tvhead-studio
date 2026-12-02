@@ -220,3 +220,16 @@ A hand with a felt-tip marker draws the explanation on a gridded white sheet (ex
 - **Push into a detail**: `"cam": { "focus": [x, y], "zoom": 1.5 }` on the thing being talked about.
 - **Silent beat**: a scene with no `say`, `"dur": 1.5` — lets a strong image land.
 - Keep characters inside x 180–1100 and text above y 200 so nothing touches the frame edge.
+
+## Editorial print and Signal room
+
+- **editorial** uses the editorial palette, offset ink and printed halftones. Use two or three flat silhouettes, large text and a single emphasis mark. Works well for timelines, explainers and annotated diagrams.
+- **signal** uses the signal palette, a radar sweep and a dark instrument grid. Use high-contrast shapes, restrained plots and one highlighted reading. Numbers and chart values must come from the brief.
+
+Both looks support 16:9 and 9:16. Their backgrounds appear automatically behind props and characters. Complete examples are in episodes/look-editorial and episodes/look-signal.
+
+## Editing templates and presenter settings
+
+The integrated editing templates are one-dot, paper-marker, word-stack, street-poster and exploded-layers. Each scene can use a card with title (2–5 words), kicker (short label), detail and items (up to four short lines). Use localized values for dialogue and on-screen words. The template owns the visual layout. Use say for timing, narration and captions. The Studio can use Fish Audio, a local recording, or no spoken audio.
+
+The Studio stores presenter type, scene placement, recording paths and end-card settings in brief.production and applies them during rendering. Keep the lower-right area clear where the presenter appears. For an uploaded recording, keep say aligned with the approved script and verify approximate timing in the storyboard. Existing Remotion presets use their own rendering pipeline.

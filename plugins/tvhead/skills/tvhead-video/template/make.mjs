@@ -16,11 +16,12 @@ import { fileURLToPath } from 'node:url';
 import { cpus } from 'node:os';
 import path from 'node:path';
 import './lib/net.mjs';
-import { buildTimeline, toSrt, localize, storyLanguages, resolveFormat, LANGS } from './lib/story.mjs';
-import { buildVoice, defaultVoice, defaultModel, provider } from './lib/voice.mjs';
+import { buildTimeline, toSrt, localize, storyLanguages, resolveFormat, estimateClip, LANGS } from './lib/story.mjs';
+import { buildVoice, recordedVoice, defaultVoice, defaultModel, provider } from './lib/voice.mjs';
 import { voiceStem, bedStem, muxFinal } from './lib/audio.mjs';
 import { findAE, aeClip } from './lib/ae.mjs';
 import { writeDirector } from './lib/director.mjs';
+import { PRESENTER_PALETTES, presenterDesign, presenterInScene, sceneCard } from './lib/production.mjs';
 import { LOOKS, resolveLook } from './lib/story.mjs';
 import { renderStills, renderVideo } from './lib/frames.mjs';
 
@@ -49,6 +50,14 @@ for (const tool of ['ffmpeg', 'ffprobe']) if (spawnSync(tool, ['-version']).erro
 
 let storyRaw;
 try { storyRaw = JSON.parse(readFileSync(storyFile, 'utf8')); } catch (e) { fail(`story.json is not valid JSON: ${e.message}`); }
+const briefFile = path.join(epDir, 'brief.json');
+const brief = existsSync(briefFile) ? JSON.parse(readFileSync(briefFile, 'utf8')) : {};
+const production = brief.production || storyRaw.production;
+const narrationMode = production?.narration?.mode || 'fish';
+if (brief.look && LOOKS[brief.look]?.template) storyRaw.look = brief.look;
+if (brief.production && brief.languages?.length) storyRaw.languages = brief.languages;
+if (brief.production && brief.format) storyRaw.format = brief.format;
+if (brief.production && typeof brief.captions === 'boolean') storyRaw.captions = brief.captions;
 const all = storyLanguages(storyRaw), want = opt('--lang', 'all');
 const langs = want === 'all' ? all : want.split(',').filter(l => LANGS.includes(l));
 if (!langs.length) fail(`--lang: one of ${LANGS.join(', ')} or all (story has: ${all.join(', ')})`);
@@ -56,11 +65,17 @@ let FMT, NATIVE;
 try { NATIVE = resolveFormat(storyRaw.format); FMT = opt('--format') ? resolveFormat(opt('--format')) : NATIVE; } catch (e) { fail(e.message); }
 const FSUF = FMT.id === NATIVE.id ? '' : '_' + FMT.id.replace(':', 'x');   // --format override → separate build dir and file names
 const DIRECTOR = flag('--director');   // only the director's proposal + AI-video prompt package (lib/director.mjs)
-const PREVIEW = flag('--preview'), STILLS = opt('--stills', null), OFFLINE = flag('--offline') || (!!STILLS && !provider());
+const PREVIEW = flag('--preview'), STILLS = opt('--stills', null), OFFLINE = flag('--offline') || STILLS !== null;
 const JOBS = +opt('--jobs', Math.max(1, Math.min(6, cpus().length - 2)));
 const T0 = Date.now(), el = () => `${((Date.now() - T0) / 1000).toFixed(1)}s`;
 const assetBase = path.relative(path.join(root, 'engine'), epDir).split(path.sep).join('/') + '/';
 const results = [], TLs = {}, voiceIds = {};
+const selectedPresenter = production?.presenter;
+const design = presenterDesign(selectedPresenter?.design);
+const presenter = selectedPresenter?.source === 'none' ? null : design
+  ? { design: { ...design, colors: PRESENTER_PALETTES[design.palette] } }
+  : selectedPresenter?.images?.length ? { images: selectedPresenter.images.map(file => assetBase + file) } : null;
+const presenterScenes = storyRaw.scenes.map((_, index) => presenterInScene(selectedPresenter, index, storyRaw.scenes.length));
 
 // ─── --cast: model sheet of the story's characters + one frame per environment (for the app's "Cast & world" panel) ──
 if (flag('--cast')) {
@@ -98,18 +113,30 @@ for (const lang of (STILLS && !DIRECTOR ? langs.slice(0, 1) : langs)) {
   const buildDir = path.join(epDir, 'build', lang + FSUF); mkdirSync(buildDir, { recursive: true });
 
   // 1) narration
-  const voice = (typeof storyRaw.voice === 'object' ? storyRaw.voice?.[lang] : (lang === 'en' || all.length === 1 ? storyRaw.voice : null)) || defaultVoice(lang);
+  const voice = (brief.production && brief.voices?.[lang]) || (typeof storyRaw.voice === 'object' ? storyRaw.voice?.[lang] : (lang === 'en' || all.length === 1 ? storyRaw.voice : null)) || defaultVoice(lang);
   const model = story.model || defaultModel();
   const style = story.style ? `[${String(story.style).replace(/^\[|\]$/g, '')}] ` : '';
   const lines = story.scenes.map(s => ({ text: s.say ? (s.say.trim().startsWith('[') || !style ? s.say.trim() : style + s.say.trim()) : '' }));
-  console.log(`▸ ${ep} [${lang}] ${FMT.id}: ${story.scenes.length} scenes · voice ${voice} · ${model} · ${OFFLINE ? 'offline' : provider() || 'no TTS key'}`);
+  console.log(`▸ ${ep} [${lang}] ${FMT.id}: ${story.scenes.length} scenes · ${narrationMode === 'fish' ? 'voice ' + voice + ' · ' + model + ' · ' + (OFFLINE ? 'offline' : provider() || 'no TTS key') : narrationMode}`);
   emit({ stage: 'voice', lang });
   let V;
-  try { V = await buildVoice({ lines, voice, model, cacheDir: path.join(epDir, 'voice'), offline: OFFLINE, lang }); }
+  try {
+    if (narrationMode === 'recorded') {
+      const file = production.narration.recordings?.[lang]?.file;
+      if (!file) throw new Error('No recording for ' + lang.toUpperCase());
+      V = recordedVoice(lines, path.join(epDir, file));
+    } else if (narrationMode === 'silent') {
+      V = { clips: lines.map(line => line.text ? { ...estimateClip(line.text, lang), silent: true } : null), estimated: 0, generated: 0 };
+    } else {
+      V = await buildVoice({ lines, voice, model, cacheDir: path.join(epDir, 'voice'), offline: OFFLINE, lang });
+    }
+  }
   catch (e) { fail(`voice: ${e.message}`); }
 
   // 2) timeline
-  const TL = buildTimeline(story, V.clips, { lang, assetBase, format: FMT.id });
+  const TL = buildTimeline(story, V.clips, { lang, assetBase, format: FMT.id, recording: V.recording, presenter, presenterScenes, presenterMuted: narrationMode === "silent",
+    cards: LOOKS[story.look]?.template && story.scenes.map(s => sceneCard(s, story.title)),
+    finish: production?.finish || { cta: false, accent: '', text: '' } });
   // After Effects animations (Lottie JSON): inline every referenced file — the page runs from file:// and can't fetch them
   for (const sc of TL.scenes) for (const it of sc.items) if (it.type === 'lottie' && it.src && !(TL.lottie && TL.lottie[it.src])) {
     const file = it.src.startsWith('pack:') ? path.join(root, 'lottie', it.src.slice(5) + '.json') : path.join(epDir, it.src);
@@ -183,7 +210,7 @@ for (const lang of (STILLS && !DIRECTOR ? langs.slice(0, 1) : langs)) {
   const probe = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration:stream=codec_type,width,height', '-of', 'json', out], { encoding: 'utf8' });
   const info = JSON.parse(probe.stdout || '{}'), vs = (info.streams || []).find(s => s.codec_type === 'video');
   const res = { lang, format: TL.format, file: path.relative(root, out).split(path.sep).join('/'), width: vs?.width, height: vs?.height, duration: +(+info.format?.duration || 0).toFixed(2),
-    mb: +(statSync(out).size / 1048576).toFixed(1), silentLines: V.estimated, newLines: V.generated, voice };
+    mb: +(statSync(out).size / 1048576).toFixed(1), silentLines: V.estimated, newLines: V.generated, voice: narrationMode === "fish" ? voice : null, narrationMode };
   results.push(res);
   console.log(`✓ ${out}\n  ${res.width}×${res.height} · ${res.duration}s · ${res.mb} MB · ` +
     `${V.estimated ? `⚠ ${V.estimated} line(s) silent (no TTS key)` : `voice: ${V.generated} new line(s), rest from cache`} · ${el()}`);
