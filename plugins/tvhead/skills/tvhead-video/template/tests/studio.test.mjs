@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { buildPrompt, codexArgs, effectiveModel, ensureAgentsFile, validCodexModel } from '../lib/handoff.js';
 import { LOOKS, resolveLook, resolveTheme, buildTimeline, estimateClip } from '../lib/story.mjs';
-import { normalizeProduction, presenterInScene, sceneCard } from '../lib/production.mjs';
+import { normalizeInput } from '../lib/ideation.js';
+import { normalizeProduction, presenterInScene, sceneCard, templateReview } from '../lib/production.mjs';
 import { previewTimeline, VARIANTS } from '../app/compare.mjs';
 import { DEFAULT_VOICES } from '../lib/voice.mjs';
 
@@ -51,6 +52,14 @@ test('the new looks have distinct palettes and an example that reads through the
     assert.ok(example.scenes.length);
   }
   assert.equal(DEFAULT_VOICES.ru, '48ec28a45588422b977a86460c11977f');
+});
+
+test('each editing template example supplies visuals for both languages', () => {
+  for (const [look, settings] of Object.entries(LOOKS)) {
+    if (!settings.template) continue;
+    const example = JSON.parse(readFileSync(new URL('../episodes/look-' + look + '/story.json', import.meta.url), 'utf8'));
+    assert.deepEqual(templateReview(example), [], look);
+  }
 });
 
 test('presenter placement respects first/last scenes and explicit scene numbers', () => {
@@ -112,4 +121,26 @@ test('comparison reuses the script, caption cues and each scene boundary across 
     assert.deepEqual(tl.scripts, []);
     assert.equal(tl.finish.accent,'#a22377');
   }
+});
+
+
+test('template review flags missing and repetitive visuals while preserving localized evidence', () => {
+  const look = 'exploded-layers';
+  const metric = { type: 'metric', value: '50%', label: { en: 'quota left', ru: 'лимита осталось' } };
+  const flow = { type: 'flow', lines: ['Source', 'Post', 'Video'], branch: true };
+  const code = { type: 'code', lines: ['name: vladic-writer'] };
+  const story = { look, languages: ['en', 'ru'], scenes: Array.from({ length: 6 }, () => ({ card: { visual: metric } })) };
+  story.scenes[0].card.visual = null;
+  assert.deepEqual(templateReview(story).map(issue => [issue.code, issue.lang]), [
+    ['missing', 'en'], ['variety', 'en'], ['missing', 'ru'], ['variety', 'ru'],
+  ]);
+  story.scenes[0].card.visual = flow;
+  story.scenes[1].card.visual = code;
+  assert.deepEqual(templateReview(story), []);
+  assert.equal(sceneCard(story.scenes[0]).visual.branch, true);
+});
+
+test('plan normalization keeps long source examples and final instructions', () => {
+  const idea = 'A real source example.\n'.repeat(140) + 'End with the measured result.';
+  assert.equal(normalizeInput({ idea }).idea, idea);
 });

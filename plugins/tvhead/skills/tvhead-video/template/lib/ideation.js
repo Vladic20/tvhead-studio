@@ -117,7 +117,7 @@ export function normalizeInput(raw = {}) {
   const langs = [...new Set((Array.isArray(r.languages) ? r.languages : [r.languages]).filter(l => l === 'ru' || l === 'en'))];
   const look = slug(r.look, 'auto');
   const out = {
-    idea: String(typeof r.idea === 'string' ? r.idea : typeof r.topic === 'string' ? r.topic : '').trim().slice(0, 2000),
+    idea: String(typeof r.idea === 'string' ? r.idea : typeof r.topic === 'string' ? r.topic : '').trim().slice(0, 12000),
     format: r.format === '9:16' ? '9:16' : '16:9', duration: Math.round(num(r.duration, 15, 300, 60)),
     languages: langs.length ? langs : [r.uiLang === 'ru' ? 'ru' : 'en'],
     look: look === 'auto' || !looks.length || looks.some(l => l.id === look) ? look : 'auto',

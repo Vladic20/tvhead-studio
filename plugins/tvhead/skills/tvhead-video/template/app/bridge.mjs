@@ -17,6 +17,7 @@ import { existsSync, writeFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { STUDIO, HEARTBEAT, getJob, setStatus, listJobs, appState, claudeWatching, jobDir, readJson } from './jobs.mjs';
 import { storyLanguages } from '../lib/story.mjs';
+import { templateReview } from '../lib/production.mjs';
 import { MOTION_STYLES, MEDIA_ROOT, skillDir, bootstrapMotion, motionReady } from './motion.mjs';
 
 const [cmd, id, ...rest] = process.argv.slice(2);
@@ -93,7 +94,9 @@ switch (cmd) {
     }
     if (getJob(id)?.error === 'cancelled') die('Job cancelled');
     setStatus(id, 'storyboard', 'Раскадровка готова — проверь и нажми «Рендерить»', { error: null });
-    if (j.brief?.autoRender) {
+    const review = templateReview(story, brief);
+    if (review.length) console.log('Visual checks require review: ' + JSON.stringify(review));
+    if (j.brief?.autoRender && !review.length) {
       const viaApp = await api(`/api/jobs/${j.id}/approve`, 'POST');
       if (!viaApp) { setStatus(j.id, 'rendering', 'Рендер запущен'); spawn(process.execPath, [path.join(STUDIO, 'make.mjs'), j.id], { cwd: STUDIO, detached: true, stdio: 'ignore' }).unref(); }
       console.log(`Storyboard ready. Automatic render starts when Studio releases the authoring job. Sheet: ${sheet}`);

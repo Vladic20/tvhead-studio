@@ -17,7 +17,8 @@ const STEP_OF = { brief: 0, revise: 1, storyboarding: 1, storyboard: 2, renderin
 const statusText = s => I18N.en['status.' + s] ? t('status.' + s) : s;
 
 // narration language defaults to the interface language on first use
-const state = { lang: LS.get('lang', UI), format: LS.get('format', '16:9'), theme: LS.get('theme', 'paper'), look: LS.get('look', 'doodle'), music: LS.get('music', 'auto'), refs: [], selected: LS.get('job', null), status: null, defaults: {}, editing: false,
+const linkedJob = new URLSearchParams(location.search).get('job');
+const state = { lang: LS.get('lang', UI), format: LS.get('format', '16:9'), theme: LS.get('theme', 'paper'), look: LS.get('look', 'doodle'), music: LS.get('music', 'auto'), refs: [], selected: linkedJob || LS.get('job', null), status: null, defaults: {}, editing: false,
   library: [], picked: new Set(), libImgs: [], libKind: 'character', libFilter: 'all', parts: null };
 
 // ─── interface language ──────────────────────────────────────────
@@ -236,6 +237,10 @@ async function refreshDetail(force) {
   if (j.storyboard?.cast && ['storyboard', 'rendering', 'done', 'revise', 'error'].includes(j.status)) html += castHtml(j.storyboard);
   if (j.status === 'storyboard' && j.storyboard && !j.storyboard.motion) html += '<div id="compareEntry"></div>';
   if (j.storyboard && ['storyboard', 'rendering', 'done', 'revise', 'error'].includes(j.status)) html += boardHtml(j);
+  if (j.status === 'storyboard' && j.storyboard?.review?.length) {
+    html += '<div class="err" role="status"><strong>' + h(t(j.brief?.autoRender ? 'review.paused' : 'review.visuals')) + '</strong><ul>' +
+      j.storyboard.review.map(issue => '<li>' + h(t('review.' + issue.code, { lang: issue.lang.toUpperCase(), scenes: issue.scenes?.join(', ') })) + '</li>').join('') + '</ul></div>';
+  }
   if (j.status === 'storyboard') html += `<div class="actions">
       <button class="btn primary big" style="width:auto" id="goRender">${h(t('render.go'))}</button>
       <button class="btn" id="saveText" hidden>${h(t('render.save'))}</button>
@@ -272,7 +277,13 @@ async function refreshDetail(force) {
       const row = scenes[el.dataset.scene] ||= { i: +el.dataset.scene, say: {}, cards: {} };
       const { lang, card } = el.dataset;
       if (!card) row.say[lang] = el.value;
-      else (row.cards[lang] ||= {})[card] = card === 'items' ? el.value.split(/\r?\n/) : el.value;
+      else {
+        const fields = row.cards[lang] ||= {};
+        if (card.startsWith('visual-')) {
+          const key = card.slice(7);
+          (fields.visual ||= {})[key] = key === 'lines' ? el.value.split(/\r?\n/) : el.value;
+        } else fields[card] = card === 'items' ? el.value.split(/\r?\n/) : el.value;
+      }
     });
     projectAction(event.currentTarget, 'narration', { scenes: Object.values(scenes) });
   });
@@ -296,11 +307,19 @@ function boardHtml(j) {
       <div class="body">${s.note ? `<div class="note">${h(s.note)}</div>` : ''}
         ${sb.languages.map(l => editable ? `<label>${l.toUpperCase()}<textarea data-scene="${s.i}" data-lang="${l}" rows="2">${h(s.say[l])}</textarea></label>` : `<div><label>${l.toUpperCase()}</label><div>${h(s.say[l])}</div></div>`).join('')}
         ${editable && s.cards ? `<details class="scene-card-edit"><summary>${h(t('production.card'))}</summary>
-          ${sb.languages.map(l => `<fieldset><legend>${l.toUpperCase()}</legend>${sb.cardFields.map(key => {
-            const value = s.cards[l][key];
-            return `<label>${h(t('production.card.' + key))}<textarea rows="${key === 'items' ? 3 : 1}" data-scene="${s.i}" data-lang="${l}" data-card="${key}">${h(Array.isArray(value) ? value.join('\n') : value)}</textarea></label>`;
-          }).join('')}</fieldset>`).join('')}</details>` : ''}
+          ${sb.languages.map(l => `<fieldset><legend>${l.toUpperCase()}</legend>${sceneCardFields(sb, s, l)}</fieldset>`).join('')}</details>` : ''}
       </div></article>`).join('')}</div>`;
+}
+function sceneCardFields(board, scene, lang) {
+  const card = scene.cards[lang];
+  const fields = card.visual
+    ? { title: card.title, kicker: card.kicker, ...Object.fromEntries(
+        Object.entries(card.visual).filter(([key]) => ['value', 'label', 'lines'].includes(key)).map(([key, value]) => ['visual-' + key, value])
+      ) }
+    : Object.fromEntries(board.cardFields.map(key => [key, card[key]]));
+  return Object.entries(fields).map(([key, value]) =>
+    `<label>${h(t('production.card.' + key))}<textarea rows="${Array.isArray(value) ? 3 : 1}" data-scene="${scene.i}" data-lang="${lang}" data-card="${key}">${h(Array.isArray(value) ? value.join('\n') : value)}</textarea></label>`
+  ).join('');
 }
 function renderProgress(j) {
   const p = j.progress || {}, ls = j.storyboard?.languages || j.brief?.languages || ['en'];
@@ -524,7 +543,7 @@ appearanceButton.addEventListener('click', () => {
 
 // ─── boot ───────────────────────────────────────────────────────
 setUI(UI);
-window.addEventListener('DOMContentLoaded', () => setView(LS.get('view', 'plan')));   // after the feature scripts have registered their views
+window.addEventListener('DOMContentLoaded', () => setView(linkedJob ? 'studio' : LS.get('view', 'plan')));   // after the feature scripts have registered their views
 api('/api/media').then(d => { $('#mediaCount').textContent = d.items.length || ''; }).catch(() => {});
 refreshJobs().then(() => refreshDetail(true));
 setInterval(refreshStatus, 4000);

@@ -31,7 +31,7 @@ export function readComparison(job) {
     throw bad('compare_unavailable', 'Create the storyboard frames before comparing.');
   }
   if (timeline.scenes?.length !== story.scenes.length) throw bad('compare_unavailable', 'Refresh the storyboard before comparing.');
-  const version = createHash('sha256').update(JSON.stringify([1, lang, story, timeline, brief.production])).digest('hex').slice(0, 20);
+  const version = createHash('sha256').update(JSON.stringify([2, lang, story, timeline, brief.production])).digest('hex').slice(0, 20);
   return { id: job.id, dir, brief, story, timeline, lang, version };
 }
 

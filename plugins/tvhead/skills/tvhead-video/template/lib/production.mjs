@@ -1,3 +1,5 @@
+import { LOOKS, localize, storyLanguages } from './story.mjs';
+
 export const PRESENTER_TYPES = ['panda', 'raccoon', 'tv'];
 export const PRESENTER_PLACEMENTS = ['bookends', 'selected', 'all'];
 export const PRESENTER_PALETTES = [
@@ -41,6 +43,37 @@ export function sceneCard(scene, fallback) {
   const card = scene.card || {};
   const short = (value, limit) => typeof value === 'string' ? value.trim().slice(0, limit) : '';
   return { title: short(card.title, 64) || short(scene.say, 64) || short(fallback, 64),
-    kicker: short(card.kicker, 28), detail: short(card.detail, 110),
+    kicker: short(card.kicker, 28), detail: short(card.detail, 110), visual: sceneVisual(card.visual),
     items: Array.isArray(card.items) ? card.items.map(text => short(text, 45)).filter(Boolean).slice(0, 4) : [] };
+}
+
+// Each visual carries the evidence to draw, independently of the selected look.
+export function sceneVisual(raw) {
+  const clean = (value, limit) => typeof value === 'string' ? value.trim().slice(0, limit) : '';
+  const type = raw?.type;
+  const value = clean(raw?.value, 20);
+  const label = clean(raw?.label, 70);
+  const lines = Array.isArray(raw?.lines) ? raw.lines.map(line => clean(line, 72)).filter(Boolean).slice(0, 4) : [];
+  if (type === 'metric' && value && label) return { type, value, label };
+  if (type === 'code' && lines.length) return { type, lines, label };
+  if (type === 'flow' && lines.length >= 2) return { type, lines, branch: raw.branch === true && lines.length === 3 };
+  if (type === 'compare' && lines.length === 2) return { type, lines };
+  if (type === 'statement' && value) return { type, value, label };
+  return null;
+}
+
+export function templateReview(story, brief = {}) {
+  const look = LOOKS[brief.look]?.template ? brief.look : story?.look;
+  if (!LOOKS[look]?.template) return [];
+  const scenes = story?.scenes ?? [];
+  const languages = brief.production && brief.languages?.length ? brief.languages : storyLanguages(story);
+  const review = [];
+  for (const lang of languages) {
+    const visuals = scenes.map(scene => sceneVisual(localize(scene.card?.visual, lang)));
+    const missing = visuals.flatMap((visual, i) => visual ? [] : [i + 1]);
+    if (missing.length) review.push({ code: 'missing', lang, scenes: missing });
+    const types = new Set(visuals.filter(Boolean).map(visual => visual.type));
+    if (scenes.length >= 6 && types.size < 3) review.push({ code: 'variety', lang });
+  }
+  return review;
 }

@@ -13,7 +13,7 @@ import { THEMES, LOOKS, localize, storyLanguages, resolveFormat } from '../lib/s
 import { MUSIC_PRESETS } from '../lib/music.mjs';
 import { compareScene, chooseComparison } from './compare.mjs';
 import { prepareProduction } from './production.mjs';
-import { PRESENTER_TYPES, PRESENTER_PALETTES, sceneCard } from '../lib/production.mjs';
+import { PRESENTER_TYPES, PRESENTER_PALETTES, sceneCard, sceneVisual, templateReview } from '../lib/production.mjs';
 import { defaultVoice, provider } from '../lib/voice.mjs';
 import { listLibrary, addLibraryItem, updateLibraryItem, deleteLibraryItem, attachToJob, seedLibrary } from './library.mjs';
 import { MOTION_STYLES, isMotionLook, MEDIA_ROOT, listMedia, mediaPath, mediaThumb, warmThumbs, motionBoard, startMotionRender, skillDir } from './motion.mjs';
@@ -80,6 +80,7 @@ function storyboard(id, ui) {   // ui: interface language for notes / names (fal
   const tl = (() => { try { const s = readFileSync(path.join(jobDir(id), 'build', first, 'timeline.js'), 'utf8'); return JSON.parse(s.split('window.TL = ')[1].replace(/;\s*$/, '')); } catch { return null; } })();
   return {
     title: localize(story.title, first) || id, languages: langs, format: (() => { try { return resolveFormat((brief.production && brief.format) || story.format).id; } catch { return '16:9'; } })(), theme: typeof story.theme === 'object' ? story.theme.preset || 'custom' : story.theme || LOOKS[story.look]?.theme || 'paper', look, ...(template ? { cardFields: ['title', 'kicker', ...(template === 'stack' ? [] : ['detail']), ...(['minimal', 'paper'].includes(template) ? ['items'] : [])] } : {}),
+    review: templateReview(story, brief),
     mood: story.mood || 'dark', duration: tl?.duration ?? null,
     director: (() => {   // Phase A proposal + AI-video prompts written by make.mjs (lib/director.mjs)
       const p = path.join(jobDir(id), 'build', 'proposal.md'); if (!existsSync(p)) return null;
@@ -135,7 +136,10 @@ function startRender(id) {
 function autoRenderWhenReady(id) {
   const job = getJob(id);
   if (!job?.brief?.autoRender || job.status !== 'storyboard' || running.has(id)) return;
-  return job.brief.family === 'motion' ? startMotionRender(id, running) : startRender(id);
+  if (job.brief.family === 'motion') return startMotionRender(id, running);
+  const story = readJson(path.join(jobDir(id), 'story.json'));
+  if (!story || templateReview(story, job.brief).length) return;
+  return startRender(id);
 }
 function restill(id, next = 'storyboard') {
   const story = readJson(path.join(jobDir(id), 'story.json')); if (!story) return;
@@ -156,7 +160,7 @@ function startClaudeCli(id, feedback) {
   const prompt = `Use the tvhead-video skill. You are processing a job from the tvhead studio app in ${STUDIO}.
 Job id: ${id}. ${feedback ? `The user sent storyboard feedback: "${feedback}". Revise episodes/${id}/story.json accordingly.` : `Read episodes/${id}/brief.json (and any images in episodes/${id}/refs/) and write episodes/${id}/story.json.`}
 ${productionAuthorNote(brief)}
-${brief.plan ? 'The brief has an approved "plan" (angle, hook, scene structure with visual metaphors, rhythm, ending) and may have "references" (motion references: keep the order of elements, rhythm and camera moves; text, colours and data stay ours): follow the plan scene by scene, do not re-invent the structure. ' : ''}Follow SKILL.md section "App jobs": claim with \`node app/bridge.mjs claim ${id}\`, design the cast and world (story "characters" + scene "set", see references/cast-and-world.md; use the brief's castIdeas / worldIdeas / libraryItems images, invent the rest by meaning), write the story (every scene gets a "note"; say as {"en","ru"} for each language in the brief; copy the brief's "format", "look" and "arc" (unless "auto") into story.json, and "music" unless it is "auto" ("none" → "music": false)), then run \`node app/bridge.mjs storyboard ${id}\` and look at the sheet it prints; fix obvious problems once. Do not render the final video — the app does that after the user approves.`;
+${brief.plan ? 'The brief has an approved "plan" (angle, hook, scene structure with visual metaphors, rhythm, ending) and may have "references" (motion references: keep the order of elements, rhythm and camera moves; text, colours and data stay ours): follow the plan scene by scene, do not re-invent the structure. ' : ''}Follow SKILL.md section "App jobs": claim with \`node app/bridge.mjs claim ${id}\`, for illustrated looks, design the cast and world (story "characters" + scene "set", see references/cast-and-world.md; use the brief's castIdeas / worldIdeas / libraryItems images, invent the rest by meaning), write the story (every scene gets a "note"; say as {"en","ru"} for each language in the brief; copy the brief's "format", "look" and "arc" (unless "auto") into story.json, and "music" unless it is "auto" ("none" → "music": false)), then run \`node app/bridge.mjs storyboard ${id}\` and look at the sheet it prints; fix obvious problems once. Do not render the final video — the app does that after the user approves.`;
   const log = createWriteStream(path.join(jobDir(id), 'claude.log'), { flags: 'a' });
   const p = spawn('claude', ['-p', '--permission-mode', 'acceptEdits', '--allowedTools', 'Read', 'Write', 'Edit', 'Glob', 'Grep', 'Bash(node:*)'],
     { cwd: STUDIO, shell: process.platform === 'win32', env: { ...process.env } });
@@ -298,7 +302,7 @@ const server = http.createServer(async (req, res) => {
       if (isMotionLook(b.look)) langs = langs.slice(0, 1);   // motion reels are voiced in one language
       langs = [...new Set(langs.length ? langs : ['en'])];
       const production = prepareProduction(b.production, langs, isMotionLook(look));
-      const brief = { ...(production ? { production: production.settings } : {}), topic: String(b.topic).trim().slice(0, 2000), languages: langs.length ? langs : ['en'], format: b.format === '9:16' || isMotionLook(b.look) ? '9:16' : '16:9', duration: Math.min(300, Math.max(15, +b.duration || 60)),
+      const brief = { ...(production ? { production: production.settings } : {}), topic: String(b.topic).trim().slice(0, 12000), languages: langs.length ? langs : ['en'], format: b.format === '9:16' || isMotionLook(b.look) ? '9:16' : '16:9', duration: Math.min(300, Math.max(15, +b.duration || 60)),
         theme: Object.hasOwn(THEMES, b.theme) || b.theme === 'reference' ? b.theme : LOOKS[look]?.theme || 'paper',
         voices: Object.fromEntries((langs.length ? langs : ['en']).map(lang => [lang, typeof b.voices?.[lang] === 'string' && b.voices[lang].trim() || defaultVoice(lang)])), notes: String(b.notes || '').slice(0, 4000),
         arc: ['heartbeat', 'payoff'].includes(b.arc) ? b.arc : 'auto', look, family: isMotionLook(b.look) ? 'motion' : 'tvhead', music: MUSIC_PRESETS[b.music] || b.music === 'none' ? b.music : 'auto',
@@ -353,9 +357,22 @@ const server = http.createServer(async (req, res) => {
           if (!scene) continue;
           if (e.say) scene.say = Object.fromEntries(langs.map(l => [l, typeof e.say[l] === 'string' ? e.say[l].slice(0, 1000) : localize(scene.say, l)]));
           if (e.cards && LOOKS[job.brief?.look || story.look]?.template) {
-            const cards = Object.fromEntries(langs.map(lang => [lang, sceneCard({ card: { ...localize(scene.card, lang), ...e.cards[lang] } }, '')]));
-            scene.card = Object.fromEntries(['title', 'detail', 'kicker', 'items'].map(key =>
-              [key, Object.fromEntries(langs.map(lang => [lang, cards[lang][key]]))]));
+            const cards = Object.fromEntries(langs.map(lang => {
+              const card = localize(scene.card, lang) || {};
+              return [lang, sceneCard({ card: { ...card, ...e.cards[lang] } }, '')];
+            }));
+            const visual = scene.card?.visual;
+            if (visual && langs.some(lang => e.cards[lang]?.visual)) {
+              scene.card.visual = Object.fromEntries(langs.map(lang => {
+                const current = sceneVisual(localize(visual, lang));
+                const edits = e.cards[lang]?.visual;
+                if (!current || !edits) return [lang, localize(visual, lang)];
+                const edited = { ...current, value: edits.value ?? current.value, label: edits.label ?? current.label, lines: edits.lines ?? current.lines };
+                return [lang, sceneVisual(edited) || current];
+              }));
+            }
+            scene.card = { ...scene.card, ...Object.fromEntries(['title', 'detail', 'kicker', 'items'].map(key =>
+              [key, Object.fromEntries(langs.map(lang => [lang, cards[lang][key]]))])) };
           }
         }
         writeJson(file, story); setStatus(id, 'storyboarding', 'Текст обновлён, перерисовываю кадры'); restill(id);

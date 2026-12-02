@@ -102,14 +102,22 @@ export function writeDirector({ story: raw, TLs, langs, outDir, format, voiceIds
     // checks: narration density (EN ≈ 20–25 words / 10 s) and visual events every 2–3 s
     const wc = words(loc(sc.say, first)), per10 = dur > 0 ? wc / dur * 10 : 0;
     if (wc && (per10 > 30 || per10 < 12)) checks.push(`Scene ${i + 1}: ${per10.toFixed(0)} words per 10 s (aim ~20–25 in English, a little less in Russian).`);
-    const ev = s.items.reduce((a, it) => a + 1 + (it.then || []).length, 0) + (i ? 1 : 0);
+    const visual = s.card?.visual;
+    const ev = visual ? 2 + (visual.lines?.length || Number(Boolean(visual.label))) :
+      s.items.reduce((a, it) => a + 1 + (it.then || []).length, 0) + (i ? 1 : 0);
     events.push(ev);
     if (dur > 4 && dur / Math.max(1, ev) > 3.5) checks.push(`Scene ${i + 1}: one visual event per ${(dur / Math.max(1, ev)).toFixed(1)} s — add a change, cue or camera move every 2–3 s.`);
   });
   if (arc === 'heartbeat' && !/\?\s*$/.test(loc(raw.scenes[n - 1].say, first).trim())) checks.push('Heartbeat arc: the last line is not a question — end on a punchline plus an open question for the comments.');
   md += `\n## Continuity\n\n` + raw.scenes.slice(1).map((sc, i) => { const a = raw.scenes[i], shared = (sc.cast || []).filter(c => (a.cast || []).some(b => b.id === c.id)).map(c => c.id);
     return `- ${i + 1} → ${i + 2}: ${TL.scenes[i + 1]?.transition?.type || 'cut'}${sc.keep ? ', same picture continues' : ''}${shared.length ? `; carries ${shared.join(', ')}` : ''}${(sc.set && a.set && JSON.stringify(sc.set) !== JSON.stringify(a.set)) ? '; new location' : ''}`; }).join('\n') + '\n';
-  const overlays = raw.scenes.flatMap((sc, i) => (sc.props || []).filter(p => ['text', 'words', 'headline', 'badge', 'stamp'].includes(p.type)).map(p => `- scene ${i + 1}: ${loc(p.text ?? p.title ?? p.name, first)}`)).filter(l => !/: $/.test(l));
+  const overlays = raw.scenes.flatMap((sc, i) => {
+    const card = TL.scenes[i].card;
+    const text = card ? [card.kicker, card.title, card.visual?.value, card.visual?.label,
+      ...(card.visual?.lines || []), ...(!card.visual ? [card.detail, ...card.items] : [])] :
+      (sc.props || []).filter(p => ['text', 'words', 'headline', 'badge', 'stamp'].includes(p.type)).map(p => loc(p.text ?? p.title ?? p.name, first));
+    return text.filter(Boolean).map(value => `- scene ${i + 1}: ${value}`);
+  });
   md += `\n## On-screen text (post-production overlays)\n\n${overlays.length ? overlays.join('\n') : '- none'}\n`;
   md += `\n## Checks\n\n${checks.length ? checks.map(c => `- ⚠ ${c}`).join('\n') : '- ✓ narration density, visual rhythm and ending look fine'}\n`;
   mkdirSync(outDir, { recursive: true });

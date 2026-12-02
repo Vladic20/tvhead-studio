@@ -232,4 +232,16 @@ Both looks support 16:9 and 9:16. Their backgrounds appear automatically behind 
 
 The integrated editing templates are one-dot, paper-marker, word-stack, street-poster and exploded-layers. Each scene can use a card with title (2–5 words), kicker (short label), detail and items (up to four short lines). Use localized values for dialogue and on-screen words. The template owns the visual layout. Use say for timing, narration and captions. The Studio can use Fish Audio, a local recording, or no spoken audio.
 
+Add a concrete visual to each template scene using \`card.visual\`:
+
+| Type | Payload | On screen |
+| --- | --- | --- |
+| \`metric\` | \`value\`, \`label\` | A sourced number and what it measures |
+| \`code\` | \`label\` (optional), \`lines\` (1–4) | A path, command, or short excerpt |
+| \`flow\` | \`lines\` (2–4), \`branch\` (optional) | A chain, or one input and two outputs when \`branch: true\` |
+| \`compare\` | \`lines\` (2) | Two short, concrete sides to compare |
+| \`statement\` | \`value\`, \`label\` (optional) | A short phrase and optional context |
+
+Example: \`"visual": {"type":"metric","value":"50%","label":{"en":"of my quota left","ru":"лимита у меня осталось"}}\`. For localized lines, use an array of localized strings (or an object per language with an array). Templates draw these fields. They skip raw scene props and camera directions. If every scene has a visual and a board of six or more scenes uses at least three types, the structural check allows automatic rendering. Otherwise Studio leaves the storyboard open for manual review.
+
 The Studio stores presenter type, scene placement, recording paths and end-card settings in brief.production and applies them during rendering. Keep the lower-right area clear where the presenter appears. For an uploaded recording, keep say aligned with the approved script and verify approximate timing in the storyboard. Existing Remotion presets use their own rendering pipeline.

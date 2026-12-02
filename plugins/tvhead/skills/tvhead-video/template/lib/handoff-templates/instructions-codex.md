@@ -33,7 +33,7 @@ tvhead studio is a local Node app in `{{studio}}`. A video is a `story.json`: a 
 ## story.json rules
 
 - Top level: `"title"` as `{ "en": "...", "ru": "..." }`, then copy from the brief: {{copyFields}}. {{themeNote}}
-- Cast and world first: 2–4 named `characters` and 2–4 scene `set`s that come from the meaning of the topic and from the brief's `castIdeas`, `worldIdeas` and `libraryItems` (`cast-and-world.md`). Not the bare default figure on an empty page, unless the plan asks for it.
+- Illustrated looks only: design the cast and world first. 2–4 named `characters` and 2–4 scene `set`s that come from the meaning of the topic and from the brief's `castIdeas`, `worldIdeas` and `libraryItems` (`cast-and-world.md`). Not the bare default figure on an empty page, unless the plan asks for it.
 - Every scene has `say` as `{{sayShape}}`: written natively in each language, not translated word for word. 6–22 words per scene; about {{words}} words in total per language for {{duration}} s (about 2.5 words per second).
 - Every scene has `note` as `{ "en": "...", "ru": "..." }`: one line describing the picture. The app shows it on the storyboard card.
 - Never write durations. Plan seconds are targets: hit them with the length of the line. Items appear on a spoken word (`"on"`) or at a fraction of the scene (`"at"`); in a multilingual story give `at`, or `on` per language.

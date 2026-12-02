@@ -41,7 +41,7 @@ Object.assign(I18N.ru, {
   'plan.b.topic': 'Тема', 'plan.b.angle': 'Подход', 'plan.b.format': 'Формат и длина', 'plan.b.lang': 'Озвучка', 'plan.b.look': 'Вид', 'plan.b.look.aria': 'Вид ролика', 'plan.b.arc': 'Дуга', 'plan.b.ending': 'Концовка',
   'plan.b.scenes': 'Сцены', 'plan.b.refs': 'Референсы', 'plan.b.pack': 'Пакет', 'plan.b.notes': 'Текст для автора раскадровки', 'plan.b.model': 'План помогла собрать модель {m}, заходов: {n}', 'plan.b.manual': 'План написан вручную',
   'plan.who': 'Кто готовит раскадровку', 'plan.eng.cli': 'Claude Code (приложение запустит само)', 'plan.eng.session': 'Вручную через чат или экспорт', 'plan.eng.codex': 'Codex CLI (приложение запустит само)',
-  'plan.autorender': 'Рендерить сразу, без проверки раскадровки', 'plan.send': 'Отправить в работу', 'plan.sending': 'Отправляю…',
+  'plan.autorender': 'Рендерить автоматически после проверки', 'plan.send': 'Отправить в работу', 'plan.sending': 'Отправляю…',
   'plan.sent': 'Отправлено: задание «{id}».', 'plan.sent.open': 'Открыть в студии', 'plan.again': 'Отправить ещё раз',
   'plan.export.h': 'Или забери пакет файлов', 'plan.export.hint': 'Папка с брифом, планом и подсказкой для агента: открой её в Claude Code или Codex Desktop.',
   'plan.export.claude': 'Экспорт для Claude', 'plan.export.codex': 'Экспорт для Codex Desktop', 'plan.exporting': 'Собираю папку…', 'plan.export.na': 'Экспорт пока недоступен в этой сборке. Отправь задание кнопкой выше.',
@@ -97,7 +97,7 @@ Object.assign(I18N.en, {
   'plan.b.topic': 'Topic', 'plan.b.angle': 'Angle', 'plan.b.format': 'Format and length', 'plan.b.lang': 'Narration', 'plan.b.look': 'Look', 'plan.b.look.aria': 'Video look', 'plan.b.arc': 'Arc', 'plan.b.ending': 'Ending',
   'plan.b.scenes': 'Scenes', 'plan.b.refs': 'References', 'plan.b.pack': 'Pack', 'plan.b.notes': 'Text for the storyboard author', 'plan.b.model': 'The plan was drafted with {m}, rounds: {n}', 'plan.b.manual': 'The plan was written by hand',
   'plan.who': 'Storyboard author', 'plan.eng.cli': 'Claude Code (the app runs it)', 'plan.eng.session': 'Manually via chat or export', 'plan.eng.codex': 'Codex CLI (the app runs it)',
-  'plan.autorender': 'Render right away, skip the storyboard review', 'plan.send': 'Send to production', 'plan.sending': 'Sending…',
+  'plan.autorender': 'Render automatically after checks', 'plan.send': 'Send to production', 'plan.sending': 'Sending…',
   'plan.sent': 'Sent: job “{id}”.', 'plan.sent.open': 'Open in the studio', 'plan.again': 'Send once more',
   'plan.export.h': 'Or take a folder of files', 'plan.export.hint': 'A folder with the brief, the plan and a prompt for the agent: open it in Claude Code or Codex Desktop.',
   'plan.export.claude': 'Export for Claude', 'plan.export.codex': 'Export for Codex Desktop', 'plan.exporting': 'Building the folder…', 'plan.export.na': 'Export is not available in this build yet. Send the job with the button above.',
@@ -236,7 +236,7 @@ function busyHtml() {
 function ideaHtml() {
   const d = P.draft, motion = isMotionLook(d.look), key = P.key !== false;
   return `<section class="card plan-card">
-    <label class="field"><span>${h(t('plan.idea'))}</span><textarea id="planIdea" data-d="idea" rows="4" maxlength="2000" placeholder="${h(t('plan.idea.ph'))}">${h(d.idea)}</textarea></label>
+    <label class="field"><span>${h(t('plan.idea'))}</span><textarea id="planIdea" data-d="idea" rows="6" maxlength="12000" placeholder="${h(t('plan.idea.ph'))}">${h(d.idea)}</textarea></label>
     <div class="plan-examples" id="planEx"${d.idea.trim() ? ' hidden' : ''}><span class="meta">${h(t('plan.ex.h'))}</span> ${[1, 2, 3].map(n => `<button type="button" class="chip" data-act="ex" data-i="${n}">${h(t('plan.ex' + n))}</button>`).join(' ')}</div>
     <div class="plan-grid">
       <div class="field"><span>${h(t('plan.format'))}</span>${seg('fmt', motion ? '9:16' : d.format, [['16:9', '▭ 16:9', motion], ['9:16', '▯ 9:16']], t('plan.format'))}</div>
@@ -666,7 +666,7 @@ TVH.on('pack:apply', pack => {
 TVH.on('plan:idea', x => {
   if (!x || typeof x !== 'object') return;
   saveAngle(true);
-  newPlan({ idea: String(x.idea || '').slice(0, 2000), ...(x.look ? { look: String(x.look) } : {}), ...(x.format === '9:16' || x.format === '16:9' ? { format: x.format } : {}),
+  newPlan({ idea: String(x.idea || '').slice(0, 12000), ...(x.look ? { look: String(x.look) } : {}), ...(x.format === '9:16' || x.format === '16:9' ? { format: x.format } : {}),
     references: (Array.isArray(x.references) ? x.references : []).slice(0, 8).map(r => ({ id: String(r.id || ''), title: String(r.title || ''), author: String(r.author || ''), url: String(r.url || ''), poster: String(r.poster || ''), tags: Array.isArray(r.tags) ? r.tags.map(String) : [], prompt: String(r.prompt || ''), keep: String(r.keep || t('plan.ref.keep.def')) })) });
   if (state.view === 'plan') render(); else setView('plan');
   root.querySelector('#planIdea')?.focus();

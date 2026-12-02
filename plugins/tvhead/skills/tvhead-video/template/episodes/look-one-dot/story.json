@@ -37,6 +37,7 @@
           "ru": "Сначала — цель",
           "en": "Start with the goal"
         },
+        "visual": {"type": "statement", "value": {"ru": "Одна цель", "en": "One goal"}, "label": {"ru": "Скажи, что зритель должен понять", "en": "Say what the viewer should understand"}},
         "detail": {
           "ru": "Одно действие на сцену",
           "en": "One action per scene"
@@ -68,6 +69,7 @@
           "ru": "Данные",
           "en": "Give context"
         },
+        "visual": {"type": "flow", "lines": [{"ru": "Исходный материал", "en": "Source material"}, {"ru": "Факты и примеры", "en": "Facts and examples"}, {"ru": "Сценарий", "en": "Script"}]},
         "detail": {
           "ru": "Материал, из которого строим",
           "en": "What the next step builds on"
@@ -95,6 +97,7 @@
           "ru": "Ограничения",
           "en": "Show the limits"
         },
+        "visual": {"type": "compare", "lines": [{"ru": "Зритель должен увидеть", "en": "Viewer needs to see"}, {"ru": "Зрителю достаточно услышать", "en": "Viewer can hear"}]},
         "detail": {
           "ru": "Покажи границы задачи",
           "en": "Show what fits in the frame"
@@ -126,6 +129,7 @@
           "ru": "Готово, если…",
           "en": "Done when…"
         },
+        "visual": {"type": "statement", "value": {"ru": "Проверь итог", "en": "Check the result"}, "label": {"ru": "Понятен ли кадр без озвучки?", "en": "Does the frame read without audio?"}},
         "detail": {
           "ru": "Проверь, что получилось",
           "en": "Check the result"

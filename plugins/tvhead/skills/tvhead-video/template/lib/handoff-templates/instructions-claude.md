@@ -16,7 +16,7 @@ Use the **tvhead-video** skill, section "App jobs", to write `{{jobDir}}/story.j
 3. Read `{{jobDir}}/brief.json` and every image in `{{jobDir}}/refs/`.
 4. {{planNote}}
 5. {{referencesNote}}
-6. Design the cast and world (`references/cast-and-world.md`), write `story.json`: copy from the brief {{copyFields}}; every scene has `say` as `{{sayShape}}` and a `note` as `{ "en": "...", "ru": "..." }`. {{themeNote}}
+6. For illustrated looks, design the cast and world (`references/cast-and-world.md`), write `story.json`: copy from the brief {{copyFields}}; every scene has `say` as `{{sayShape}}` and a `note` as `{ "en": "...", "ru": "..." }`. {{themeNote}}
 7. `node app/bridge.mjs storyboard {{id}}`, then Read `{{jobDir}}/build/{{firstLang}}/sheet.png`, the cast sheet and `build/proposal.md`; fix obvious problems once and run it again.
 
 ## Constraints

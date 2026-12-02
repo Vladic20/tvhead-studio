@@ -22,7 +22,7 @@ const I18N = {
     'world.ph': 'Где всё происходит: «ночной город под дождём», «офис», «космос», «школа»…', 'world.aria': 'Идеи окружения',
     'invent': 'Остальное Claude придумает сам — по смыслу темы', 'more': 'Голос, субтитры, режим',
     'voice.default': 'по умолчанию: {v}', 'voice.aria': 'ID голоса {l}', 'voice.pick': 'Подобрать',
-    'captions': 'Субтитры в кадре', 'autorender': 'Рендерить сразу, без проверки раскадровки', 'engine': 'Кто делает ролик',
+    'captions': 'Субтитры в кадре', 'autorender': 'Рендерить автоматически после проверки', 'engine': 'Кто делает ролик',
     'engine.session': 'Claude в моей сессии (чат)', 'engine.cli': 'Claude Code CLI в фоне (автономно)',
     'notes': 'Пожелания', 'notes.ph': 'Тон, концовка, что обязательно показать, ссылки на факты…',
     'send': 'Отправить Claude', 'sending': 'Отправляю…', 'sent.cli': 'Claude CLI уже пишет раскадровку.', 'sent.listening': 'Claude получил бриф.',
@@ -31,6 +31,9 @@ const I18N = {
     'vdlg.listen': 'слушать', 'vdlg.take': 'Взять', 'vdlg.none': 'Ничего не нашлось', 'vdlg.hint': 'Свой голос: склонируй на fish.audio и вставь ID из ссылки fish.audio/m/&lt;id&gt;.', 'vdlg.close': 'Закрыть',
     'jobs.aria': 'Задания',
     'status.brief': 'ждёт Claude', 'status.storyboarding': 'пишется раскадровка', 'status.storyboard': 'проверь раскадровку', 'status.revise': 'правки у Claude', 'status.rendering': 'рендер', 'status.done': 'готово', 'status.error': 'ошибка',
+    'review.paused': 'Автоматический рендер приостановлен', 'review.visuals': 'Проверьте наполнение кадров',
+    'review.missing': '{lang} · В кадрах {scenes} нет содержательной графики. Проверьте раскадровку или отправьте правки.',
+    'review.variety': '{lang} · Для шести и более кадров используйте хотя бы три разные композиции.',
     'step.brief': 'Бриф', 'step.storyboarding': 'Раскадровка', 'step.storyboard': 'Проверка', 'step.rendering': 'Рендер', 'step.done': 'Готово',
     'meta.style': 'палитра', 'meta.look': 'вид',
     'look.stick': "Стикмен", 'look.stick.d': "Классика: линии на белом или чёрном, до трёх акцентов", 'look.beanie': "Зик", 'look.beanie.d': "Красная шапка и жёлтая футболка: техно-студия или кино", 'look.prehistoric': "Пещерные времена", 'look.prehistoric.d': "Шкуры, костры, грубый контур, чёрный юмор", 'look.cozy': "Уютные истории", 'look.cozy.d': "Белые фигурки в цветных местах, новая локация в каждом блоке", 'look.history': "История", 'look.history.d': "Эдо, Египет, Рим: костюмы эпох, расписные фоны", 'theme.stick-light': "Белый лист", 'theme.stick-dark': "Чёрный лист", 'theme.zeke': "Студия Зика", 'theme.prehistoric': "Охра", 'theme.cozy': "Уют", 'theme.history': "Эпохи", 'music.tribal': "Племенная", 'music.koto': "Кото", 'music.hint.tribal': "Барабаны, деревянные щелчки, низкий гул — для пещерных историй", 'music.hint.koto': "Пентатоника щипковых и мягкое тайко — для истории и Востока", 'brief.arc': "Арка сюжета", 'arc.auto': "Авто", 'arc.heartbeat': "Сердцебиение: крючок → миф → секрет → правда → вопрос", 'arc.payoff': "Короткая история: завязка → нарастание → развязка", 'dir.proposal': "Режиссёрский план", 'dir.prompts': "Промпты для ИИ-видео",
@@ -132,7 +135,7 @@ const I18N = {
     'world.ph': 'Where it happens: “a rainy city at night”, “an office”, “outer space”, “a school”…', 'world.aria': 'Setting ideas',
     'invent': 'Let Claude invent the rest from the topic’s meaning', 'more': 'Voice, captions, mode',
     'voice.default': 'default: {v}', 'voice.aria': 'Voice ID {l}', 'voice.pick': 'Browse',
-    'captions': 'Burn captions into the video', 'autorender': 'Render right away, skip storyboard review', 'engine': 'Who makes the video',
+    'captions': 'Burn captions into the video', 'autorender': 'Render automatically after checks', 'engine': 'Who makes the video',
     'engine.session': 'Claude in my session (chat)', 'engine.cli': 'Claude Code CLI in the background (autonomous)',
     'notes': 'Notes', 'notes.ph': 'Tone, ending, must-show moments, links to facts…',
     'send': 'Send to Claude', 'sending': 'Sending…', 'sent.cli': 'Claude CLI is already writing the storyboard.', 'sent.listening': 'Claude got the brief.',
@@ -141,6 +144,9 @@ const I18N = {
     'vdlg.listen': 'listen', 'vdlg.take': 'Use', 'vdlg.none': 'Nothing found', 'vdlg.hint': 'Your own voice: clone it on fish.audio and paste the ID from the link fish.audio/m/&lt;id&gt;.', 'vdlg.close': 'Close',
     'jobs.aria': 'Jobs',
     'status.brief': 'waiting for Claude', 'status.storyboarding': 'writing storyboard', 'status.storyboard': 'review storyboard', 'status.revise': 'Claude is revising', 'status.rendering': 'rendering', 'status.done': 'done', 'status.error': 'error',
+    'review.paused': 'Automatic rendering is paused', 'review.visuals': 'Review the graphics',
+    'review.missing': '{lang} · Scenes {scenes} are missing visual content. Review the board or send revisions.',
+    'review.variety': '{lang} · Use at least three compositions in a storyboard of six or more scenes.',
     'step.brief': 'Brief', 'step.storyboarding': 'Storyboard', 'step.storyboard': 'Review', 'step.rendering': 'Render', 'step.done': 'Done',
     'meta.style': 'palette', 'meta.look': 'look',
     'look.stick': "Stickman", 'look.stick.d': "Classic lines on white or black, up to three accents", 'look.beanie': "Zeke", 'look.beanie.d': "Red beanie and yellow tee: tech studio or cinematic", 'look.prehistoric': "Prehistoric", 'look.prehistoric.d': "Hides, campfires, rough lines, dark comedy", 'look.cozy': "Cozy stories", 'look.cozy.d': "White figures in colourful places, a new location every block", 'look.history': "History", 'look.history.d': "Edo, Egypt, Rome: period costumes, painted backdrops", 'theme.stick-light': "White page", 'theme.stick-dark': "Black page", 'theme.zeke': "Zeke studio", 'theme.prehistoric': "Ochre", 'theme.cozy': "Cozy", 'theme.history': "Eras", 'music.tribal': "Tribal", 'music.koto': "Koto", 'music.hint.tribal': "Drums, wooden clicks, a low drone — for prehistoric stories", 'music.hint.koto': "Pentatonic plucks and soft taiko — for history and the East", 'brief.arc': "Story arc", 'arc.auto': "Auto", 'arc.heartbeat': "Heartbeat: hook → myth → secret → truth → question", 'arc.payoff': "Short story: setup → escalation → payoff", 'dir.proposal': "Director's proposal", 'dir.prompts': "AI-video prompts",
@@ -430,4 +436,15 @@ Object.assign(I18N.en, {
   'archive.toggle': 'Archive appearance', 'archive.title': 'The look library',
   'archive.shelf': 'Look previews', 'archive.prev': 'Previous look', 'archive.next': 'Next look',
   'archive.use': 'Use this look', 'archive.apply': 'In the brief', 'archive.start': 'Start with an idea'
+});
+
+Object.assign(I18N.ru, {
+  'production.card.visual-value': 'Цифра или фраза',
+  'production.card.visual-label': 'Подпись графики',
+  'production.card.visual-lines': 'Строки графики, по одной на строку',
+});
+Object.assign(I18N.en, {
+  'production.card.visual-value': 'Number or phrase',
+  'production.card.visual-label': 'Graphic label',
+  'production.card.visual-lines': 'Graphic text, one entry per line',
 });
